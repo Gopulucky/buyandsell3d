@@ -60,7 +60,7 @@ async function visit({ state = 'full', authenticated = false, colorScheme = 'lig
     if (path.endsWith('/suggestions')) return send({ products: [product], categories: ['Home Decor'] });
     if (path.endsWith('/products')) {
       current.catalogueRequests.push(Object.fromEntries(new URL(request.url()).searchParams));
-      return send(current.productCount ? products.slice(0, current.productCount) : products);
+      return send(products.slice(0, current.productCount ?? products.length));
     }
     if (/\/products\/\d+$/.test(path)) return send(product);
     if (path.endsWith('/users/me')) return send({ id: 99, email: 'qa@example.test', role: 'customer' });
@@ -103,9 +103,23 @@ try {
   assert.equal(await page.evaluate(() => document.querySelector('.home-hero').nextElementSibling.id), 'featured');
   assert.equal(await page.locator('.storefront canvas').count(), 0);
   assert.equal(await page.locator('[data-reveal]').count(), 0);
-  const tiles = page.locator('.home-tiles');
-  assert.equal(await tiles.getByRole('link', { name: /Printed products/ }).getAttribute('href'), '/marketplace?format=physical');
-  assert.equal(await tiles.getByRole('link', { name: /Digital models/ }).getAttribute('href'), '/marketplace?format=digital');
+  // The live side of the shop is the solid button; printing, not open yet, is outlined and marked Soon.
+  const actions = page.locator('.home-actions');
+  const browse = actions.getByRole('link', { name: 'Browse digital models', exact: true });
+  const soon = actions.getByRole('link', { name: /^Printed products\s*Soon$/ });
+  assert.equal(await browse.getAttribute('href'), '/marketplace?format=digital');
+  assert.equal(await soon.getAttribute('href'), '/marketplace?format=physical');
+  assert.deepEqual(await actions.getByRole('link').evaluateAll(els => els.map(el => el.getAttribute('data-emphasis'))), ['primary', 'secondary']);
+  const face = (locator) => locator.evaluate(el => { const s = getComputedStyle(el); return [s.backgroundColor, s.color, s.boxShadow, s.borderTopWidth]; });
+  assert.deepEqual((await face(browse)).slice(0, 3), ['rgb(11, 79, 86)', 'rgb(255, 255, 255)', 'none']);
+  assert.deepEqual(await face(soon), ['rgba(0, 0, 0, 0)', 'rgb(11, 79, 86)', 'none', '1px']);
+  assert.equal(await browse.locator('svg').count(), 1);
+  const ask = page.locator('.home-hero-ask');
+  const askGap = await page.evaluate(() => document.querySelector('.home-hero-ask').getBoundingClientRect().top - document.querySelector('.home-actions').getBoundingClientRect().bottom);
+  assert.ok(askGap >= 16 && askGap <= 20, `request link sits ${askGap}px under the buttons`);
+  assert.equal(await ask.evaluate(el => getComputedStyle(el).textDecorationLine), 'none');
+  await ask.hover();
+  assert.equal(await ask.evaluate(el => getComputedStyle(el).textDecorationLine), 'underline');
   assert.equal(await page.getByRole('heading', { name: 'How shopping works' }).count(), 0);
   assert.equal(await page.getByRole('heading', { name: 'Popular creators' }).count(), 0);
   assert.equal(await page.getByRole('navigation', { name: 'Shop by category' }).getByRole('link', { name: 'Home Decor' }).count(), 1);
@@ -205,10 +219,33 @@ try {
   assert.equal(await page.getByText('Printability passed').count(), 0, 'cards carry no repeated badge');
   assert.equal(await page.getByRole('button', { name: 'Follow', exact: true }).count(), 0);
   assert.equal(await page.locator('.market-product a button').count(), 0);
+  // This grid has printable listings, so the Digital/Printed tags stay and no file tag is added.
+  assert.equal(await page.locator('.market-product-badge--file').count(), 0);
+  assert.deepEqual(await card.evaluate(el => { const s = getComputedStyle(el); return [s.borderTopLeftRadius, s.borderTopWidth, s.boxShadow]; }), ['16px', '1px', 'none']);
+  // The whole card opens the product; the heart and the creator link keep their own targets.
+  const hit = (selector) => card.locator(selector).first().evaluate(el => {
+    el.scrollIntoView({ block: 'center' });
+    const box = el.getBoundingClientRect();
+    const target = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2).closest('a, button');
+    return target?.getAttribute('href') ?? target?.getAttribute('aria-label') ?? null;
+  });
+  assert.equal(await hit('.market-product-price'), '/marketplace/9001', 'the price area opens the product');
+  assert.equal(await hit('.market-product-category'), '/marketplace/9001', 'the category line opens the product');
+  assert.equal(await hit('.market-product-save'), 'Save Sample bench to wishlist');
+  assert.equal(await hit('.market-product-creator a'), '/creators/7');
+  assert.equal(await hit('.market-product-view'), '/marketplace/9001');
   const media = await card.locator('.market-product-image').evaluate(el => ({ ratio: el.clientWidth / el.clientHeight, fit: getComputedStyle(el.querySelector('img')).objectFit }));
   assert.ok(Math.abs(media.ratio - 4 / 3) < 0.03, `card picture is not 4:3 (${media.ratio})`);
   assert.equal(media.fit, 'contain', 'renders are never cropped');
   assert.equal(await card.locator('.market-product-image img').evaluate(el => getComputedStyle(el).padding), '0px', 'the picture runs to the card edges');
+  // Point at the price by position: the title link lies over it on purpose.
+  await card.locator('.market-product-price').scrollIntoViewIfNeeded();
+  const priceBox = await card.locator('.market-product-price').boundingBox();
+  await page.mouse.move(priceBox.x + priceBox.width / 2, priceBox.y + priceBox.height / 2);
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.market-product-view')).backgroundColor === 'rgb(11, 79, 86)');
+  assert.equal(await card.locator('.market-product-view').evaluate(el => getComputedStyle(el).color), 'rgb(255, 255, 255)');
+  await page.mouse.click(priceBox.x + priceBox.width / 2, priceBox.y + priceBox.height / 2);
+  await page.waitForURL('**/marketplace/9001');
   await page.goto(base, { waitUntil: 'domcontentloaded' });
   await visible(page.getByRole('link', { name: 'View Sample bench', exact: true }));
   // The storefront speaks to buyers: no creator/partner promotion outside one quiet footer link.
@@ -223,10 +260,12 @@ try {
   assert.equal(await page.getByRole('menuitem', { name: 'Sell with buy&sell3d' }).count(), 0);
   await page.keyboard.press('Escape');
   checks.push('Customer storefront: no seller section on home, no creator/partner footer columns, one footer "Sell on buy&sell3d" link, no "Sell with buy&sell3d" in the customer account menu.');
-  await page.locator('.home-tiles').getByRole('link', { name: /Digital models/ }).click();
+  await page.locator('.home-actions').getByRole('link', { name: 'Browse digital models', exact: true }).click();
   await page.waitForURL('**/marketplace?format=digital');
   await visible(page.getByRole('heading', { name: 'Digital models', exact: true }));
-  await visible(page.locator('.market-product-badge').first().filter({ hasText: /^Digital model$/ }));
+  // Every card here is a download, so the tag names the file type instead.
+  await visible(page.locator('.market-product-badge').first().filter({ hasText: /^STL$/ }));
+  assert.equal(await page.locator('.market-product-badge--digital, .market-product-badge--physical').count(), 0);
   assert.match(await page.locator('.market-product-price').first().innerText(), /^₹120(?![\d.])/);
   assert.equal(current.catalogueRequests.at(-1).format, 'digital');
   await page.locator('.market-product').first().getByRole('link', { name: 'View product', exact: true }).click();
@@ -243,13 +282,13 @@ try {
   await visible(page.getByRole('link', { name: 'Cart, 1 item', exact: true }));
   await page.goto(base, { waitUntil: 'domcontentloaded' });
   await visible(page.getByRole('link', { name: 'View Sample bench', exact: true }));
-  checks.push('Products-first home with two format tiles; cards lead to the product page; digital catalogue sends explicit purchase_type; duplicate additions preserve unique-item cart count.');
+  checks.push('Products-first home with a primary and a secondary format button; cards lead to the product page; digital catalogue sends explicit purchase_type; duplicate additions preserve unique-item cart count.');
 
   for (const [width, height] of [[320,812], [375,812], [768,1024], [1280,800], [1440,900], [1920,1080]]) {
     await page.setViewportSize({width,height});
     await page.evaluate(() => { window.scrollTo(0, 0); return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); });
     const metrics = await page.evaluate(() => ({ width: innerWidth, page: document.documentElement.scrollWidth,
-      tileTop: document.querySelector('.home-tiles').getBoundingClientRect().top,
+      tileTop: document.querySelector('.home-actions').getBoundingClientRect().top,
       card: [...document.querySelectorAll('.storefront .market-product')].find(el => el.getClientRects().length).getBoundingClientRect().top,
       h1: document.querySelector('h1').getBoundingClientRect().bottom,
       font: getComputedStyle(document.querySelector('h1')).fontFamily,
@@ -272,22 +311,22 @@ try {
     // leading with what can be bought today.
     const type = await page.evaluate(() => ({ h1: parseFloat(getComputedStyle(document.querySelector('.home-hero h1')).fontSize),
       gap: parseFloat(getComputedStyle(document.querySelector('.home-hero-lead')).marginTop),
-      tiles: [...document.querySelectorAll('.home-hero .home-tile')].map(t => [t.querySelector('strong').innerText, t.offsetHeight]) }));
+      buttons: [...document.querySelectorAll('.home-actions a')].map(a => [a.innerText.replace(/\s+/g, ' ').trim(), a.offsetHeight]) }));
     assert.ok(type.h1 >= 36 && (width < 1024 || type.h1 >= 56), `headline is only ${type.h1}px at ${width}px`);
     assert.ok(type.gap >= 12, `sentence sits against the headline at ${width}px`);
-    assert.deepEqual(type.tiles.map(t => t[0]), ['Digital models', 'Printed products']);
-    assert.ok(type.tiles.every(t => t[1] <= 96), `format buttons are too tall at ${width}px: ${JSON.stringify(type.tiles)}`);
-    // Linux renders the same fonts a few percent wider than Windows. Each name must still sit on
-    // one line with that to spare, or the buttons grow a line on some machines only.
-    const widened = await page.addStyleTag({ content: '.home-hero .home-tile { letter-spacing: 0.03em; }' });
-    const lines = await page.locator('.home-hero .home-tile strong').evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))));
-    assert.deepEqual(lines, [1, 1], `a format name wraps at ${width}px with slightly wider text`);
+    assert.deepEqual(type.buttons.map(b => b[0]), ['Browse digital models', 'Printed products Soon']);
+    assert.ok(type.buttons.every(b => b[1] >= 44 && b[1] <= 48), `hero buttons are not 44-48px at ${width}px: ${JSON.stringify(type.buttons)}`);
+    // Linux renders the same fonts a few percent wider than Windows. Each label must still sit on
+    // one line, inside its button, with that to spare.
+    const widened = await page.addStyleTag({ content: '.home-actions a { letter-spacing: 0.03em; }' });
+    assert.ok(await page.locator('.home-actions a').evaluateAll(els => els.every(el => el.offsetHeight <= 48 && el.scrollWidth <= el.clientWidth)),
+      `a hero label wraps or spills at ${width}px with slightly wider text`);
     await widened.evaluate(el => el.remove());
     assert.match(metrics.font, /space_?grotesk|space grotesk/i);
     assert.ok(metrics.brandLoaded, `brand display font not loaded: ${metrics.font}`);
     await page.screenshot({path:`${out}/fixture-home-${width}.png`, fullPage: width === 375 || width === 1440});
   }
-  checks.push('320/375/768/1280/1440/1920px: no page overflow; heading, format tiles and the first product on the first screen; brand font loaded.');
+  checks.push('320/375/768/1280/1440/1920px: no page overflow; heading, format buttons and the first product on the first screen; brand font loaded.');
 
   await page.setViewportSize({width:375,height:812});
   await page.getByRole('button', { name: 'Open menu', exact: true }).click();
@@ -337,7 +376,7 @@ try {
     await visible(v.page.getByRole('link', { name: 'View Sample bench', exact: true }));
     await v.page.evaluate(() => document.fonts.ready);
     await settleImages(v.page);
-    const pair = await v.page.locator('.home-tile--printed').evaluate(el => ({ color: getComputedStyle(el).color, bg: getComputedStyle(el).backgroundColor }));
+    const pair = await v.page.locator('.home-actions [data-emphasis="primary"]').evaluate(el => ({ color: getComputedStyle(el).color, bg: getComputedStyle(el).backgroundColor }));
     const ratio = contrast(pair.color, pair.bg);
     assert.ok(ratio >= 4.5, `${scheme} primary contrast ${ratio}`);
     await v.page.keyboard.press('Tab');
@@ -514,23 +553,35 @@ try {
   const open = await visit({ state: 'printed' });
   await visible(open.page.getByRole('link', { name: 'View Sample bench', exact: true }));
   assert.equal(await open.page.getByRole('button', { name: 'Tell us what you’d like us to make' }).count(), 0);
-  assert.match(await open.page.locator('.home-tile--printed').innerText(), /Delivered in India/);
+  // Once prints can be bought they lead, nothing says Soon, and downloads become the second button.
+  assert.deepEqual(await open.page.locator('.home-actions a').evaluateAll(els => els.map(el => [el.innerText.trim(), el.dataset.emphasis, el.getAttribute('href')])), [
+    ['Shop printed products', 'primary', '/marketplace?format=physical'],
+    ['Browse digital models', 'secondary', '/marketplace?format=digital'],
+  ]);
   await open.context.close();
   checks.push('Audience popup: no card on the home page; opens on request; saves each step with the visitor id; contact step needs email and consent; no overflow at 375px; the request button is hidden once printing is open.');
 
-  // Motion welcome: nothing waits to appear, and pointing at a card lifts its printed block.
+  // Motion welcome: nothing waits to appear, and pointing at a card lifts it.
   const motion = await visit({ reducedMotion: 'no-preference', viewport: { width: 1280, height: 640 } });
   await visible(motion.page.getByRole('link', { name: 'View Sample bench', exact: true }));
   assert.equal(await motion.page.locator('[data-reveal]').count(), 0);
   const block = motion.page.locator('.market-product--card >> visible=true').first();
-  const rest = await block.evaluate(el => getComputedStyle(el).boxShadow);
-  assert.notEqual(rest, 'none', 'cards stand on printed layers');
+  assert.equal(await block.evaluate(el => getComputedStyle(el).boxShadow), 'none', 'cards are flat at rest');
   await block.hover();
   const handle = await block.elementHandle();
-  await motion.page.waitForFunction(([el, before]) => getComputedStyle(el).boxShadow !== before, [handle, rest]);
+  await motion.page.waitForFunction(el => { const s = getComputedStyle(el); return s.boxShadow !== 'none' && s.transform !== 'none'; }, handle);
   await motion.context.close();
   assert.deepEqual(motion.errors, []);
-  checks.push('Cards stand on printed layers that lift on hover; nothing is hidden waiting to appear.');
+  checks.push('Cards are flat and lift on hover; nothing is hidden waiting to appear.');
+
+  // The printed-products page offers a way to be told, and it opens the request form.
+  const notify = await visit();
+  notify.current.productCount = 0;
+  await notify.page.goto(`${base}/marketplace?format=physical`, { waitUntil: 'domcontentloaded' });
+  await notify.page.getByRole('button', { name: 'Get notified at launch', exact: true }).click();
+  await visible(notify.page.locator('[data-flow="audience"][data-state="open"]'));
+  await notify.context.close();
+  checks.push('Printed products, coming soon: "Get notified at launch" opens the request form.');
 
   writeFileSync(`${out}/results.json`, JSON.stringify({ base, checks, passed: checks.length, fixtureBrowserBypassesCSP: true }, null, 2));
   console.log(JSON.stringify({ passed: checks.length, checks }, null, 2));

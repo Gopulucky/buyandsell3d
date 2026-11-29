@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import { homeSections } from "@/lib/home-sections";
 import { orderCategories } from "@/lib/categories";
 import { storeAvailability, trustItems } from "@/lib/store-availability";
-import type { HomepageData, ProductCardData } from "@/lib/marketplace";
+import { showsFormatTags, type HomepageData, type ProductCardData } from "@/lib/marketplace";
 import { Button } from "@/components/ui/button";
 import { ProductGridSkeleton } from "@/components/ui/skeleton";
 import { ProductCard } from "@/components/shared/product-card";
@@ -58,7 +58,7 @@ function ProductSection({ title, products, rail = false }: { title: string; prod
         </div>
         <div ref={scrollRef} className={rail ? "home-rail" : "catalogue-grid home-grid"} tabIndex={rail ? 0 : undefined}
           role={rail ? "region" : undefined} aria-label={rail ? `${title}, scroll to explore` : undefined} onScroll={rail ? updateEdges : undefined}>
-          {products.map(product => <ProductCard key={product.id} p={product} />)}
+          {products.map(product => <ProductCard key={product.id} p={product} showType={showsFormatTags(products)} />)}
         </div>
       </div>
     </section>

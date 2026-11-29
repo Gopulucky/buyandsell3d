@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 import { useCountry } from "@/stores/region-store";
 import { toast } from "sonner";
-import { availableFormats, productImage, productThumb, purchasePrice, type ProductCardData, type PurchaseType } from "@/lib/marketplace";
+import { availableFormats, fileFormat, productImage, productThumb, purchasePrice, type ProductCardData, type PurchaseType } from "@/lib/marketplace";
 import { displayPrice } from "@/lib/region";
 import { ProductImage } from "@/components/shared/product-image";
 
@@ -22,19 +22,26 @@ export function ProductCard({
   p,
   className,
   format,
+  showType = false,
 }: {
   p: ProductCardData;
   className?: string;
   /** The product type the shopper is filtering by, if any. */
   format?: string;
+  /** Tag Digital/Printed; grids set it with showsFormatTags. Otherwise a download shows its file type. */
+  showType?: boolean;
 }) {
   const { isAuthenticated } = useAuthStore();
   const country = useCountry();
   const href = `/marketplace/${p.id}`;
 
-  // Tags and one price: the format being filtered, or else everything on offer.
+  // One price: the format being filtered, or else everything on offer.
   const offered = availableFormats(p).filter((value) => !format || value === format);
   const words = offered.length > 1 ? SHORT_BADGES : BADGES;
+  const file = offered.includes("digital") ? fileFormat(p) : undefined;
+  const tags = showType
+    ? offered.map((value) => ({ kind: value, label: words[value] }))
+    : file ? [{ kind: "file", label: file }] : [];
   const lowest = offered
     .map((value) => ({ value, amount: purchasePrice(p, value) }))
     .filter((entry): entry is { value: PurchaseType; amount: number } => entry.amount !== undefined)
@@ -54,8 +61,8 @@ export function ProductCard({
           <ProductImage src={productThumb(p)} fallbackSrc={productImage(p)} title={p.title} />
         </Link>
         {p.is_featured && <span className="market-product-featured">Featured</span>}
-        {offered.length > 0 && <span className="market-product-badges">
-          {offered.map((value) => <span key={value} className={`market-product-badge market-product-badge--${value}`}>{words[value]}</span>)}
+        {tags.length > 0 && <span className="market-product-badges">
+          {tags.map((tag) => <span key={tag.kind} className={`market-product-badge market-product-badge--${tag.kind}`}>{tag.label}</span>)}
         </span>}
         <Button type="button" variant="outline" size="icon" className="market-product-save"
           aria-label={`Save ${p.title} to wishlist`} onClick={() => void save()}>

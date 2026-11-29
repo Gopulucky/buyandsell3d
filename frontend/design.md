@@ -10,9 +10,9 @@ and recorded below. `src/lib/brand.ts` holds the shared identity and copy.
 - Shape: Catalogue under a short text hero. Minimal: white space, thin rules, no
   decoration, no scroll storytelling.
 - Theme: existing buy&sell3d brand; restrained colour, motion with a job.
-- Signature: printed layers. Product cards and the two hero buttons stand on a stack
-  of thin lines, like a solid 3D print, and lift when pointed at (`motion.css`).
-  It is the one bold detail; keep everything around it quiet.
+- Cards and buttons are flat (owner's choice, 2026-11-29). The printed-layer edge, a
+  stack of thin lines under a face, is no longer used: in a four-column grid it read as
+  stacks or bundles. Keep it for bundle or collection cards, if those arrive.
 - Beside the hero text: the owner's brand photograph.
 - No catalogue data: the hero stays; the rows show an honest loading, empty or error state.
 - Keep actual content, links and API wiring. Never invent products or social proof.
@@ -32,11 +32,11 @@ unchanged (`slate-*`, `violet-*`, `ember-*`), only their values;
 - 30% Deep Petrol Teal (`violet-*`, `primary`): `#0B4F56` with white text; Mist Teal
   `#E6F0F1` as its tint. Dark: Bright Teal `#2DD4BF` with dark ink.
 - 10% Filament Amber (`ember-*`): `#E86A17`; dark `#FB923C`. Buy now, cart count,
-  notification dot, the wordmark `&`, chip hover and the line under a hovered card.
+  notification dot, the wordmark `&` and chip hover.
   Always dark ink on it (`text-ember-foreground`): white on this amber is only 3.2:1.
   Soft tint `#FFF1E6` with `#B84D08` text for Featured tags.
 - Format colours (`--format-*`): printed is solid petrol with white text, digital is
-  mist with petrol text. The home tiles and the card tags use the same two.
+  mist with petrol text, on the card tags. Hero buttons follow importance, not format.
 - Amber is a fill, never text on white. Text and solid selected borders use
   `ember-ink` (`#B84D08`); translucent `ember/NN` tints are decorative.
 - Warning amber is a yellow-ochre (`#C99A06`, ink `#7A5600`), held 15° of hue
@@ -93,10 +93,16 @@ unchanged (`slate-*`, `violet-*`, `ember-*`), only their values;
   and the catalogue; the chosen one is solid teal. The row scrolls sideways.
 - Grid: 4 columns from 64rem, 3 from 40rem, 2 below (`.catalogue-grid`), also used for
   creator pages and Similar designs.
-- Card: 4:3 picture, edge to edge, shown whole (`object-fit: contain`), one tag per format, wishlist heart,
+- Card: 4:3 picture, edge to edge, shown whole (`object-fit: contain`), wishlist heart,
   uppercase category, name, creator, one price ("From" when two formats), one "View
-  product" button. No rating, Featured label or Add to cart on the card.
-- The printed-layer edge sits under the whole card.
+  product" button. A featured listing adds one tag; no rating or Add to cart.
+- Card face: flat, 1rem corners, 1px border. Pointing at it lifts it 3px with a soft
+  shadow and fills "View product" solid teal.
+- The whole card opens the product (the title link is stretched over it). The heart
+  and the creator's name keep their own targets.
+- Picture tag: "Digital" / "Printed" only when that grid has printable listings and is
+  not filtered to one format (`showsFormatTags`). Otherwise a download shows its file
+  type (STL, 3MF), and nothing when the listing gives none.
 - Prices drop empty paise (`₹249`, `₹249.50`).
 - The pager shows only when there is more than one page.
 
@@ -126,14 +132,18 @@ unchanged (`slate-*`, `violet-*`, `ember-*`), only their values;
 Order, top to bottom: header with search, category chips, a short hero, a "New
 arrivals" row of product cards, a "Trending" row, a trust strip. The hero holds the
 headline "Ideas you can hold.", one sentence that promises delivery only when printed
-orders work (`heroSentence` in `src/lib/store-availability.ts`) and the Printed
-products and Digital models buttons (Digital first while printing is closed), with the brand photograph (parcel and desk
+orders work (`heroSentence` in `src/lib/store-availability.ts`) and two buttons, with the brand photograph (parcel and desk
 organiser, `public/hero/`) beside it on wide screens and below it on phones. It is an
 AI-made scene the owner supplied, shown whole; replace it with a real photograph of
 a real order when there is one. Targets, checked by `scripts/marketplace-smoke.mjs`:
 a product card begins on the first screen at 320-1920 px and fewer than 80 words come
 before it.
 
+- Hero buttons: the first is solid teal, the second outlined. While printing is closed:
+  "Browse digital models" (download icon), then "Printed products" with a "Soon" pill.
+  Once open: "Shop printed products", then "Browse digital models". One line each,
+  48px high, side by side where they fit and stacked below 35rem. "Tell us what you'd
+  like us to make" sits 16px below in muted text, underlined on hover and focus.
 - Home uses the same product card as the catalogue; the catalogue adds only the type
   tabs and sorting.
 - First row: four, three, or two by two. Trending scrolls with its arrows and shows no
@@ -176,14 +186,13 @@ before it.
 
 ## Motion and imagery
 
-Styles are in `src/styles/marketplace/motion.css` (cards, hero, header) and `pages.css`.
+Styles are in `src/styles/marketplace/motion.css` (cards, hero) and `pages.css`.
 
-- Nothing animates on scroll or load. The only motion answers a person: a card or
-  hero button lifts on hover and focus, buttons press, menus open.
+- Nothing animates on scroll or load. The only motion answers a person: a card lifts
+  on hover and focus, a hero button gains a soft shadow, buttons press, menus open.
 - The header is solid white (carbon at night); nothing shows through it.
 - Animate `transform` and `box-shadow` only here; rail scrolling respects reduced motion.
 - Category links are chips; hovering one outlines it in tangerine.
-- A card names each format once, in its price rows.
 - Uploaded product media is the source for hero and card images.
 - Failed images show a labelled fallback.
 - The existing gradient wordmark remains a brand asset, not heading decoration.

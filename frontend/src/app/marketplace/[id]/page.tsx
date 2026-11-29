@@ -15,7 +15,7 @@ import { track } from "@/lib/track-client";
 import { displayPrice } from "@/lib/region";
 import { useCountry } from "@/stores/region-store";
 import { FollowButton } from "@/components/creator/follow-button";
-import { availableFormats, defaultFormat, purchasePrice, startingPrice, type PurchaseType, type ProductCardData } from "@/lib/marketplace";
+import { availableFormats, defaultFormat, purchasePrice, showsFormatTags, startingPrice, type PurchaseType, type ProductCardData } from "@/lib/marketplace";
 import { buildGallery } from "@/lib/product-gallery";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { FormatPicker } from "@/components/product/format-picker";
@@ -512,7 +512,7 @@ export default function ProductDetailPage() {
           <section className="product-section product-section--wide" aria-labelledby="similar-heading">
             <h2 id="similar-heading">Similar designs</h2>
             <div className="catalogue-grid">
-              {(similarProducts as ProductCardData[]).map((p) => <ProductCard key={p.id} p={p} />)}
+              {(similarProducts as ProductCardData[]).map((p) => <ProductCard key={p.id} p={p} showType={showsFormatTags(similarProducts as ProductCardData[])} />)}
             </div>
           </section>
         )}

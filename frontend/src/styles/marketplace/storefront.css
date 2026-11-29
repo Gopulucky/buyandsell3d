@@ -85,14 +85,19 @@
 @media (min-width: 64rem) { .catalogue-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* ---- The full product card ------------------------------------------------- */
-.market-product--card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--store-radius); margin-bottom: 12px; }
-.market-product--card .market-product-image { aspect-ratio: 4 / 3; border-radius: calc(var(--store-radius) - 1px) calc(var(--store-radius) - 1px) 0 0; border-bottom: 1px solid var(--color-border); }
+.market-product--card { position: relative; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 1rem; }
+/* The title's link stretches over the whole card; the heart, creator and button sit above it. */
+.market-product--card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.market-product--card h3 a:hover { text-decoration: none; }
+.market-product--card :is(.market-product-creator a, .market-product-view) { position: relative; z-index: 1; }
+.market-product--card .market-product-image { aspect-ratio: 4 / 3; border-radius: calc(1rem - 1px) calc(1rem - 1px) 0 0; border-bottom: 1px solid var(--color-border); }
 /* Renders and photos are shown whole, never cropped. */
 .market-product--card .market-product-image img { object-fit: contain; }
 .market-product-badges { position: absolute; inset-block-end: var(--space-xs); inset-inline-start: var(--space-xs); display: flex; gap: 0.25rem; pointer-events: none; }
 .market-product-badge { padding: 0.1875rem 0.625rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 500; }
 .market-product-badge--physical { background: var(--format-physical); color: var(--format-physical-ink); }
 .market-product-badge--digital { background: var(--format-digital); color: var(--format-digital-ink); }
+.market-product-badge--file { background: var(--color-card); color: var(--color-foreground); border: 1px solid var(--color-border); }
 .market-product--card .market-product-info { padding: var(--space-md); gap: 0.25rem; }
 .market-product-category { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted-foreground); }
 .market-product--card .market-product-creator { margin-top: 0; }
@@ -101,17 +106,7 @@
 .market-product-price { display: flex; flex-direction: column; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.3; }
 .market-product-price small { font-size: 0.75rem; font-weight: 400; color: var(--color-muted-foreground); }
 .market-product-view { min-height: 2.75rem; padding-inline: var(--space-md); border-color: var(--color-primary); color: var(--color-primary-ink); }
-.market-product-view:hover { background: var(--color-primary); color: var(--color-primary-foreground); }
-.home-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--store-gap); }
-.home-tile { display: flex; align-items: center; gap: var(--space-lg); min-height: 7.5rem; padding: var(--space-lg) var(--space-xl); border-radius: var(--store-radius); transition: opacity var(--store-duration) var(--store-ease), border-color var(--store-duration) var(--store-ease); }
-.home-tile svg { flex-shrink: 0; }
-.home-tile strong { display: block; font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; line-height: 1.15; }
-.home-tile small { display: block; margin-top: 0.25rem; font-size: var(--store-body); }
-.home-tile--printed { background: var(--format-physical); color: var(--format-physical-ink); }
-.home-tile--printed:hover { opacity: 0.92; }
-.home-tile--digital { background: var(--format-digital); color: var(--format-digital-ink); border: 1px solid transparent; }
-.home-tile--digital small { color: var(--color-muted-foreground); }
-.home-tile--digital:hover { border-color: var(--color-primary-ink); }
+.market-product--card:is(:hover, :focus-within) .market-product-view { background: var(--color-primary); color: var(--color-primary-foreground); }
 .home-products.store-section { padding-block: var(--space-xl) var(--space-sm); }
 .home-products .store-section-head { margin-bottom: var(--space-md); align-items: center; }
 .home-products .store-section-head h2 { font-size: clamp(1.25rem, 1rem + 0.8vw, 1.625rem); }
@@ -122,11 +117,6 @@
   .home-trust ul { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
 }
 @media (max-width: 35rem) {
-  .home-tiles { gap: var(--space-sm); }
-  .home-tile { flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-sm); min-height: 6.5rem; padding: var(--space-md); }
-  .home-tile svg { width: 1.75rem; height: 1.75rem; }
-  .home-tile strong { font-size: 1.0625rem; }
-  .home-tile small { font-size: var(--store-small); }
 }
 
 /* ---- Catalogue on a phone: two across, the same card made tighter ---------- */

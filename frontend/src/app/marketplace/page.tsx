@@ -6,7 +6,8 @@ import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { api } from "@/lib/api";
-import { type HomepageData, type ProductCardData } from "@/lib/marketplace";
+import { showsFormatTags, type HomepageData, type ProductCardData } from "@/lib/marketplace";
+import { openAudiencePopup } from "@/lib/audience-schedule";
 import { storeAvailability } from "@/lib/store-availability";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -133,9 +134,9 @@ function MarketplaceContent() {
             className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-ember-ink/30 bg-ember-surface px-3 text-sm font-medium text-ember-ink hover:border-ember-ink">{chip.label}<X size={14} aria-hidden="true" /></button>)}
         </div>}
         {isLoading ? <ProductGridSkeleton count={8} /> : isError ? <div role="alert" className="store-state"><h2>The catalogue couldn’t load.</h2><p>Please try again. Your choices have been kept.</p><Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>{isFetching ? "Trying again…" : "Try again"}</Button></div> : <>
-          <div className="catalogue-grid">{products.map(p => <ProductCard key={p.id} p={p} format={format} />)}</div>
+          <div className="catalogue-grid">{products.map(p => <ProductCard key={p.id} p={p} format={format} showType={showsFormatTags(products, format)} />)}</div>
           {!products.length && (printedComingSoon
-            ? <div className="store-state" data-state="printed-coming-soon"><h2>Printed products are coming soon.</h2><p>We are still setting up printing and delivery, so finished prints can’t be ordered yet. Digital model files are available now.</p><div className="flex flex-wrap gap-x-6"><Link href="/#waitlist" className="market-text-link">Get notified at launch</Link><Link href="/marketplace?format=digital" className="market-text-link">Browse digital models</Link></div></div>
+            ? <div className="store-state" data-state="printed-coming-soon"><h2>Printed products are coming soon.</h2><p>We are still setting up printing and delivery, so finished prints can’t be ordered yet. Digital model files are available now.</p><div className="flex flex-wrap gap-x-6"><button type="button" className="market-text-link cursor-pointer" onClick={openAudiencePopup}>Get notified at launch</button><Link href="/marketplace?format=digital" className="market-text-link">Browse digital models</Link></div></div>
             : <div className="store-state"><h2>No products match these filters.</h2><p>Try another category or product type. New designs appear as creators publish them.</p><Link href="/marketplace" className="market-text-link">Show all products</Link></div>)}
           {paged && <nav aria-label="Catalogue pages" className="flex items-center justify-center gap-4 mt-10"><Button variant="outline" onClick={() => goToPage(page - 1)} disabled={page === 1}>Previous page</Button><span className="text-sm">Page {page}</span><Button variant="outline" onClick={() => goToPage(page + 1)} disabled={!hasNext}>Next page</Button></nav>}
         </>}

@@ -27,12 +27,9 @@
   --store-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --store-focus: var(--color-violet-11);
   --motion-hover: 220ms;
-  /* Printed layers: the lines that make cards and hero buttons look solid. */
-  --layer-line: var(--color-slate-7);
-  --layer-gap: var(--color-slate-1);
   --store-action: var(--color-violet-9);
   --store-action-ink: #FFFFFF;
-  /* One look per format, used by the home tiles and the card tags. */
+  /* One look per format, used by the card tags. */
   --format-physical: var(--color-violet-9);
   --format-physical-ink: #FFFFFF;
   --format-digital: var(--color-primary-surface);
