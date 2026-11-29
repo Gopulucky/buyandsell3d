@@ -10,6 +10,19 @@ import { useRegionStore } from "@/stores/region-store";
 
 let sessionGeneration = 0;
 
+/**
+ * Drop everything cached for the previous session. Not `clear()`: that deletes queries
+ * a page is still waiting on without telling it, so it shows "Loading" for ever.
+ * Resetting empties them, tells the page and fetches again. Call it only after the
+ * stored token has changed, or the refetch would use the old account's.
+ */
+function forgetSessionData() {
+  const client = getQueryClient();
+  client.getMutationCache().clear();
+  client.removeQueries({ type: "inactive" });
+  void client.resetQueries();
+}
+
 export interface User {
   id: number;
   email: string;
@@ -42,7 +55,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   setAuth: (token: string, user: User, provider = "password") => {
     sessionGeneration += 1;
-    getQueryClient().clear();
     useCartStore.getState().setItemCount(0);
     localStorage.setItem("token", token);
     localStorage.setItem("user", JSON.stringify(user));
@@ -50,11 +62,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // A saved country follows the shopper to a new device.
     useRegionStore.getState().adopt(user.country);
     set({ token, user, isAuthenticated: true, hydrated: true });
+    forgetSessionData();
   },
 
   logout: () => {
     sessionGeneration += 1;
-    getQueryClient().clear();
     useCartStore.getState().setItemCount(0);
     const provider = localStorage.getItem("auth_provider");
     if (provider === "firebase") void import("@/lib/firebase").then((sdk) => sdk.firebaseSignOut()).catch(() => {});
@@ -62,6 +74,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     localStorage.removeItem("user");
     localStorage.removeItem("auth_provider");
     set({ token: null, user: null, isAuthenticated: false });
+    forgetSessionData();
   },
 
   hydrate: () => {
