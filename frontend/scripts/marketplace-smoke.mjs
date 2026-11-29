@@ -67,10 +67,12 @@ async function visit({ state = 'full', authenticated = false, colorScheme = 'lig
     }
     if (path.endsWith('/products')) {
       current.catalogueRequests.push(Object.fromEntries(new URL(request.url()).searchParams));
+      // As on the live site: the catalogue answers after the sign-in has been refused.
+      if (current.expired) await new Promise(resolve => setTimeout(resolve, 800));
       return send(products.slice(0, current.productCount ?? products.length));
     }
     if (/\/products\/\d+$/.test(path)) return send(product);
-    if (path.endsWith('/users/me')) return send({ id: 99, email: 'qa@example.test', role: 'customer' });
+    if (path.endsWith('/users/me')) return current.expired ? send({ detail: 'Could not validate credentials' }, 401) : send({ id: 99, email: 'qa@example.test', role: 'customer' });
     if (path.endsWith('/cart/items') && request.method() === 'POST') {
       current.posts.push(request.postDataJSON());
       return send({ items: [{ id: 1, product_id: 9001, quantity: current.posts.length }] });
@@ -658,6 +660,17 @@ try {
   await visible(notify.page.locator('[data-flow="audience"][data-state="open"]'));
   await notify.context.close();
   checks.push('Printed products, coming soon: "Get notified at launch" opens the request form.');
+
+  // A sign-in the server no longer accepts signs the visitor out; the page they are on
+  // must still fill with products instead of loading for ever.
+  const stale = await visit({ authenticated: true });
+  stale.current.expired = true;
+  await stale.page.goto(`${base}/marketplace`, { waitUntil: 'domcontentloaded' });
+  await stale.page.getByRole('link', { name: 'View Sample bench', exact: true }).waitFor({ state: 'visible', timeout: 12000 });
+  await stale.page.locator('nav.site-header').getByRole('button', { name: 'Sign in', exact: true }).waitFor();
+  assert.equal(await stale.page.evaluate(() => localStorage.getItem('token')), null, 'the refused token is forgotten');
+  await stale.context.close();
+  checks.push('Expired sign-in: the visitor is signed out and the catalogue still loads.');
 
   writeFileSync(`${out}/results.json`, JSON.stringify({ base, checks, passed: checks.length, fixtureBrowserBypassesCSP: true }, null, 2));
   console.log(JSON.stringify({ passed: checks.length, checks }, null, 2));
