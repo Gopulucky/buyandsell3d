@@ -60,7 +60,7 @@ const product = {
 
 const other = { ...product, id: 9101, title: 'QA tile set', versions: [{ is_latest: true, file_format: 'STL' }], media: [] };
 
-async function open(reducedMotion, { signedIn = false, checkout = false, saved = [], viewport = { width: 1280, height: 800 } } = {}) {
+async function open(reducedMotion, { signedIn = false, checkout = false, saved = [], viewport = { width: 1280, height: 800 }, model = { answer: true } } = {}) {
   const wishlist = new Set(saved);
   const writes = [];
   const context = await browser.newContext({ reducedMotion, bypassCSP: true, viewport });
@@ -70,6 +70,7 @@ async function open(reducedMotion, { signedIn = false, checkout = false, saved =
   });
   await context.route('http://fixture.test/**', (route) => {
     const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('.stl') && !model.answer) return new Promise(() => {});
     if (path.endsWith('.stl')) return route.fulfill({ body: stl, contentType: 'model/stl', headers: { 'access-control-allow-origin': '*' } });
     return route.fulfill({ body: swatch(path.includes('front') ? '#0E5E6F' : '#FF7A1A'), contentType: 'image/svg+xml', headers: { 'access-control-allow-origin': '*' } });
   });
@@ -128,17 +129,31 @@ try {
   assert.equal(await page.locator('[data-flow="format-note"]').innerText(), 'Instant digital download (STL) · Personal Use licence');
   assert.deepEqual(await page.getByRole('list', { name: 'Quick specs' }).getByRole('listitem').allInnerTexts(),
     ['STL · 2 KB', '80 × 120 × 160 mm', 'No supports', 'Printability: Passed']);
+  // Notes open as small popovers next to what they explain: nothing moves, one at a time.
   const checked = page.getByText('It is not a test print', { exact: false });
+  const allowed = page.getByText('Reselling or sharing the file', { exact: false });
+  const buy = page.getByRole('button', { name: 'Buy now' });
+  const askCheck = page.locator('[data-spec="printability"]').getByRole('button', { name: 'What was checked?' });
+  const askLicence = page.locator('[data-flow="format-note"]').getByRole('button', { name: 'What\u2019s allowed?' });
   assert.equal(await checked.isVisible(), false);
-  await page.getByText('What was checked?').click();
+  const unopened = await buy.boundingBox();
+  await askCheck.click();
   await checked.waitFor();
-  await page.getByText('What’s allowed?').or(page.getByText("What's allowed?")).first().click();
-  await page.getByText('Reselling or sharing the file', { exact: false }).waitFor();
+  assert.deepEqual(await buy.boundingBox(), unopened, 'opening a note does not move Buy now');
+  const panel = await page.locator('[data-flow="info-popover"]:popover-open').boundingBox();
+  assert.ok(panel.x >= 0 && panel.x + panel.width <= 1280 && panel.y >= 0 && panel.y + panel.height <= 800, `note is on screen: ${JSON.stringify(panel)}`);
+  const mark = await askCheck.boundingBox();
+  assert.ok(Math.abs(panel.y - (mark.y + mark.height)) < 24 || Math.abs((panel.y + panel.height) - mark.y) < 24, 'the note opens next to its button');
+  assert.ok(mark.width >= 24 && mark.height >= 24, 'a comfortable target');
+  await askLicence.click();
+  await allowed.waitFor();
+  await checked.waitFor({ state: 'hidden' });
+  await page.keyboard.press('Escape');
+  await allowed.waitFor({ state: 'hidden' });
   // No payment promise while the shop cannot take payment.
   assert.equal(await page.getByRole('list', { name: 'Payment' }).count(), 0);
   assert.equal(await page.getByRole('link', { name: 'File corrupted or not as described? We fix it or refund you.' }).getAttribute('href'), '/refund-policy');
-  await page.getByText('What was checked?').click();
-  await page.getByText('What’s allowed?').or(page.getByText("What's allowed?")).first().click();
+
   // The frame matches the renders, and nothing shows white around a picture.
   const stage = await page.locator('[data-flow="product-gallery"] > div').first().evaluate((el) => el.clientWidth / el.clientHeight);
   assert.ok(Math.abs(stage - 4 / 3) < 0.03, `gallery frame is not 4:3 (${stage})`);
@@ -213,7 +228,9 @@ try {
   const reviews = page.getByRole('region', { name: 'Reviews' });
   await reviews.getByText('No reviews yet.').waitFor();
   assert.equal(await reviews.getByRole('textbox').count(), 0);
-  assert.equal(await reviews.getByRole('link', { name: 'Sign in to write a review' }).count(), 1);
+  const ask = reviews.getByRole('link', { name: 'Sign in to write a review' });
+  assert.equal(await ask.count(), 1);
+  assert.deepEqual(await ask.evaluate((el) => [getComputedStyle(el).fontWeight, getComputedStyle(el).color === getComputedStyle(el.closest('p')).color]), ['400', true]);
   const row = page.getByRole('region', { name: 'More from gopuhardik' });
   assert.equal(await row.locator('.market-product').count(), 1, 'the creator\'s other design, not this one');
   assert.equal(await page.getByRole('button', { name: 'Add to cart', exact: true }).isEnabled(), true);
@@ -341,6 +358,36 @@ try {
   // Payment methods are named only once the shop can take payment.
   assert.deepEqual(await shopper.page.getByRole('list', { name: 'Payment' }).getByRole('listitem').allInnerTexts(), ['UPI', 'Cards', 'Netbanking', 'Secure checkout']);
   await shopper.context.close();
+
+  // --- The 3D preview needs nothing from other sites, and never spins for ever --------
+  const lone = await open('reduce');
+  const outside = [];
+  await lone.context.route(/githack|githubusercontent|jsdelivr|unpkg|gstatic/, (route) => { outside.push(route.request().url()); return new Promise(() => {}); });
+  // Hold the viewer's code back, to see what the shopper sees at once after asking for 3D.
+  await lone.page.route('**/_next/static/**/*.js', async (route) => { await new Promise((resolve) => setTimeout(resolve, 2500)); await route.continue(); });
+  await lone.page.getByRole('button', { name: 'View in 3D' }).click();
+  await lone.page.locator('[data-flow="product-gallery"]').getByRole('status').filter({ hasText: 'Loading 3D preview' }).waitFor({ timeout: 1500 });
+  await lone.page.locator('[data-flow="model-viewer"][data-state="ready"]').waitFor({ timeout: 30000 });
+  assert.deepEqual(outside, [], 'the viewer asks no third party for anything');
+  await lone.context.close();
+
+  const model = { answer: false };
+  const slow = await open('reduce', { model });
+  // The audience popup opens on its own after 15 seconds and would cover this wait.
+  await slow.page.evaluate(() => localStorage.setItem('3dv_audience_until', String(Date.now() + 86_400_000)));
+  await slow.page.reload();
+  await slow.page.getByRole('heading', { level: 1, name: 'QA dice tower' }).waitFor();
+  await slow.page.getByRole('button', { name: 'View in 3D' }).click();
+  await slow.page.getByRole('alert').filter({ hasText: '3D preview unavailable' }).waitFor({ timeout: 30000 });
+  const slowStage = slow.page.locator('[data-flow="product-gallery"]');
+  await slow.page.getByRole('button', { name: 'View the picture instead' }).click();
+  assert.equal(await slowStage.getAttribute('data-selected'), 'image');
+  await slowStage.getByRole('button', { name: 'Show 3d model' }).click();
+  model.answer = true;
+  await slow.page.getByRole('button', { name: 'Try again' }).click();
+  await slow.page.locator('[data-flow="model-viewer"][data-state="ready"]').waitFor({ timeout: 30000 });
+  assert.equal(await slow.page.getByRole('alert').filter({ hasText: '3D preview unavailable' }).count(), 0);
+  await slow.context.close();
 
   console.log('product-page-smoke: ok');
 } finally {

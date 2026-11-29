@@ -130,9 +130,16 @@ unchanged (`slate-*`, `violet-*`, `ember-*`), only their values;
   with price and "Buy now" appears while the real buttons are off screen.
 - Buy column order: name, creator, price, one pale-teal line saying what you get when
   there is a single format (a picker only when there are two), quick-spec pills (file,
-  size, supports, printability), "What was checked?" and "What's allowed?" notes, "Buy
+  size, supports, printability), "Buy
   now" (solid teal), "Add to cart" (pale teal) with the heart beside it, payment methods,
   delivery note, the refund promise.
+- "What was checked?" is an "i" button on the printability pill and "What's allowed?" one
+  on the licence line (`InfoPopover`): the note floats beside it, one at a time, and the
+  purchase column never moves.
+- The 3D viewer asks no other website for anything (lights are in the scene). It shows a
+  spinner from the click, gives up after 15 seconds, and then offers "Try again" and
+  "View the picture instead" (`preview-fallback.tsx`).
+- The review prompt for non-buyers is a muted sentence with a plain link.
 - Say only what is true. Pills and cells come from the listing (`src/lib/product-details.ts`);
   a missing fact gets no pill. The printability note describes what
   `backend/app/services/printability.py` really checks. The licence summary appears only
