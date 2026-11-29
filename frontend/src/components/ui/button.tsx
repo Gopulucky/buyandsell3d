@@ -14,8 +14,8 @@ const buttonVariants = cva(
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
           "border border-border bg-transparent hover:bg-accent hover:text-accent-foreground",
-        // Amber is for taking money only: Buy now, Checkout, Pay.
-        buy: "bg-ember text-ember-foreground hover:bg-ember-10",
+        // Buttons that take money (Buy now, Checkout, Pay): the same teal as every primary action.
+        buy: "bg-primary text-primary-foreground hover:bg-primary/90",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost:

@@ -88,7 +88,7 @@ export function MarketplaceHomeContent({ initialData, supportOpen = false }: { i
 
   return (
     <div className="storefront">
-      {categories.length > 0 && <div className="store-container home-categories">
+      {categories.length > 0 && <div className="store-container home-categories filter-bar">
         <ChipRow label="Shop by category" items={[
           { label: "All", href: "/marketplace" },
           ...orderCategories(categories.map(category => category.name)).map(name => ({ label: name, href: `/marketplace?category=${encodeURIComponent(name)}` })),

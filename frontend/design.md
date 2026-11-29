@@ -31,10 +31,12 @@ unchanged (`slate-*`, `violet-*`, `ember-*`), only their values;
   muted `#5A6570`. Dark: page `#0E1214`, cards `#171D21`, text `#E6EAEC`.
 - 30% Deep Petrol Teal (`violet-*`, `primary`): `#0B4F56` with white text; Mist Teal
   `#E6F0F1` as its tint. Dark: Bright Teal `#2DD4BF` with dark ink.
-- 10% Filament Amber (`ember-*`): `#E86A17`; dark `#FB923C`. Buy now, cart count,
-  notification dot, the wordmark `&` and chip hover.
-  Always dark ink on it (`text-ember-foreground`): white on this amber is only 3.2:1.
-  Soft tint `#FFF1E6` with `#B84D08` text for Featured tags.
+- 10% Filament Amber (`ember-*`): `#E86A17`; dark `#FB923C`. An accent only: cart count,
+  notification dot, the wordmark `&` and `3d`, review stars. Buttons that take money
+  (`variant="buy"`: Buy now, Checkout, Pay, Continue payment) are the primary teal
+  (owner's choice, 2026-11-29; they were amber). Where amber is a fill, put dark ink on
+  it (`text-ember-foreground`): white on this amber is only 3.2:1. Soft tint `#FFF1E6`
+  with `#B84D08` text for Featured tags.
 - Format colours (`--format-*`): printed is solid petrol with white text, digital is
   mist with petrol text, on the card tags. Hero buttons follow importance, not format.
 - Amber is a fill, never text on white. Text and solid selected borders use
@@ -84,13 +86,15 @@ unchanged (`slate-*`, `violet-*`, `ember-*`), only their values;
 
 ## Product cards and catalogue
 
-- Catalogue order: title and one line, category chips, product type tabs (All, Digital
+- Catalogue order: category chips, title and one line, product type tabs (All, Digital
   models, Printed products), count left and one Sort picker right, grid, pager. No side
   panel and no price or currency boxes; `min_price`, `max_price` and `currency` in a
   saved link still apply and show as removable chips.
 - The lead line promises prints only when they can be ordered.
 - Category chips (`components/marketplace/chip-row.tsx`) are the same on the home page
-  and the catalogue; the chosen one is solid teal. The row scrolls sideways.
+  and the catalogue; the chosen one is solid teal. The row scrolls sideways and stays
+  stuck under the header (`.filter-bar`). Choosing a category on the catalogue shows
+  the results from the top.
 - Grid: 4 columns from 64rem, 3 from 40rem, 2 below (`.catalogue-grid`), also used for
   creator pages and Similar designs.
 - Card: 4:3 picture, edge to edge, shown whole (`object-fit: contain`), wishlist heart,
@@ -100,6 +104,8 @@ unchanged (`slate-*`, `violet-*`, `ember-*`), only their values;
   shadow and fills "View product" solid teal.
 - The whole card opens the product (the title link is stretched over it). The heart
   and the creator's name keep their own targets.
+- Heart (`WishlistButton`, `useWishlist`): outline until saved, then filled red, on
+  cards and the product page. Pressing it again removes the item.
 - Picture tag: "Digital" / "Printed" only when that grid has printable listings and is
   not filtered to one format (`showsFormatTags`). Otherwise a download shows its file
   type (STL, 3MF), and nothing when the listing gives none.
@@ -108,23 +114,29 @@ unchanged (`slate-*`, `violet-*`, `ember-*`), only their values;
 
 ## Product page
 
-- Amber buttons only take money (`variant="buy"`: Buy now, Checkout, Pay, Continue
-  payment). Everything else that acts is teal or outline.
 - Gallery frame is 4:3 like the renders (square on phones), with no white behind pictures.
-- Same container as the catalogue. Two columns, about 60/40: viewer (3D model first)
-  and thumbnails; beside it the name, creator, price and buttons. On phones: name,
-  viewer, then the rest.
-- Viewer toolbar: zoom, fullscreen, settings, each 44px. Wireframe, grid, lighting,
-  auto-spin, reset and mesh counts live in the settings panel. Grid starts off. The view
-  pulls back in narrow frames so wide models are not cut off.
-- Buy column order: name, creator, price and licence, format, "Buy now" (tangerine),
-  "Add to cart" (outline), delivery note, quiet links. Shipping links only for printed
-  items.
-- Below, full width, once each: About this design, What’s included, Printing
-  specifications, Creator, Reviews, Similar designs. Section name at the side, content
-  beside it, separated by thin rules (no boxes). Rows come from
-  `src/lib/product-details.ts`; a fact the listing does not have gets no row. Never show
-  a default print setting as the creator’s advice.
+  A picture leads; the 3D viewer loads only on "View in 3D" (or the 3D thumbnail), or at
+  once when a listing has no picture.
+- Same container as the catalogue. Two columns, about 60/40: viewer and then the facts on
+  the left; the purchase column on the right stays on screen while they scroll. At 64rem
+  and below it is one column (name, viewer, price and buttons, facts), and a bottom bar
+  with price and "Buy now" appears while the real buttons are off screen.
+- Buy column order: name, creator, price, one pale-teal line saying what you get when
+  there is a single format (a picker only when there are two), quick-spec pills (file,
+  size, supports, printability), "What was checked?" and "What's allowed?" notes, "Buy
+  now" (solid teal), "Add to cart" (pale teal) with the heart beside it, payment methods,
+  delivery note, the refund promise.
+- Say only what is true. Pills and cells come from the listing (`src/lib/product-details.ts`);
+  a missing fact gets no pill. The printability note describes what
+  `backend/app/services/printability.py` really checks. The licence summary appears only
+  for licences the Terms describe. Payment methods show only when the API reports that
+  checkout works. The refund line repeats the refund policy.
+- Facts, once each: About this design, What's included (full list, with the exact file
+  you download), Printing specifications (cells), Creator (designs, month joined,
+  Report this listing), Reviews. Section name at the side from 90rem, above below that,
+  separated by thin rules.
+- Last, full width: one row of four (`src/lib/product-discovery.ts`): similar designs,
+  else more from the creator, else the same category.
 - Reviews name the buyer by first name or "Verified buyer", never an email.
 
 ## Home layout
@@ -192,7 +204,7 @@ Styles are in `src/styles/marketplace/motion.css` (cards, hero) and `pages.css`.
   on hover and focus, a hero button gains a soft shadow, buttons press, menus open.
 - The header is solid white (carbon at night); nothing shows through it.
 - Animate `transform` and `box-shadow` only here; rail scrolling respects reduced motion.
-- Category links are chips; hovering one outlines it in tangerine.
+- Category links are chips; hovering one outlines it in teal.
 - Uploaded product media is the source for hero and card images.
 - Failed images show a labelled fallback.
 - The existing gradient wordmark remains a brand asset, not heading decoration.

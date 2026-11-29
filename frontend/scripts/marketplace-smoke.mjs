@@ -32,7 +32,7 @@ async function visit({ state = 'full', authenticated = false, colorScheme = 'lig
   // The production CSP deliberately blocks a cross-port HTTP API on localhost.
   // Bypass it only inside this isolated fixture browser; deployment uses HTTPS.
   const context = await browser.newContext({ reducedMotion, colorScheme, viewport, bypassCSP: true });
-  const current = { state, posts: [], waitlist: [], audience: [], homepageRequests: 0, catalogueRequests: [] };
+  const current = { state, posts: [], waitlist: [], audience: [], homepageRequests: 0, catalogueRequests: [], wishlist: new Set(), wishlistWrites: [] };
   if (authenticated) await context.addInitScript(() => {
     localStorage.setItem('token', 'qa-only-token');
     localStorage.setItem('user', JSON.stringify({ id: 99, email: 'qa@example.test', role: 'customer' }));
@@ -41,7 +41,7 @@ async function visit({ state = 'full', authenticated = false, colorScheme = 'lig
   await context.route('**/api/**', async route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
-    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
     const send = (json, status = 200) => route.fulfill({ json, status, headers: { 'access-control-allow-origin': '*' } });
     if (path.endsWith('/homepage')) {
       current.homepageRequests++;
@@ -58,6 +58,13 @@ async function visit({ state = 'full', authenticated = false, colorScheme = 'lig
       return send({ status: 'joined' });
     }
     if (path.endsWith('/suggestions')) return send({ products: [product], categories: ['Home Decor'] });
+    if (path.includes('/api/wishlist')) {
+      const id = Number(path.split('/').pop());
+      if (request.method() === 'GET') return send([...current.wishlist].map(product_id => ({ product_id })));
+      current.wishlistWrites.push([request.method(), id]);
+      if (request.method() === 'POST') current.wishlist.add(id); else current.wishlist.delete(id);
+      return send({ product_id: id });
+    }
     if (path.endsWith('/products')) {
       current.catalogueRequests.push(Object.fromEntries(new URL(request.url()).searchParams));
       return send(products.slice(0, current.productCount ?? products.length));
@@ -246,6 +253,42 @@ try {
   assert.equal(await card.locator('.market-product-view').evaluate(el => getComputedStyle(el).color), 'rgb(255, 255, 255)');
   await page.mouse.click(priceBox.x + priceBox.width / 2, priceBox.y + priceBox.height / 2);
   await page.waitForURL('**/marketplace/9001');
+  // The heart on a card fills red when saved, only for that product, and takes it back.
+  await page.goto(`${base}/marketplace`, { waitUntil: 'domcontentloaded' });
+  const heart = page.getByRole('button', { name: 'Save Sample bench to wishlist', exact: true });
+  await visible(heart);
+  const pressed = (value) => page.waitForFunction(v => document.querySelector('.market-product-save')?.getAttribute('aria-pressed') === v, value);
+  assert.equal(await heart.getAttribute('aria-pressed'), 'false');
+  await heart.click();
+  await pressed('true');
+  await page.mouse.move(2, 2);
+  assert.deepEqual(await heart.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el.querySelector('svg')).fill]), ['rgb(220, 38, 38)', 'rgb(220, 38, 38)']);
+  assert.equal(await page.locator('.market-product-save[aria-pressed="true"]').count(), 1);
+  assert.equal(page.url(), `${base}/marketplace`, 'saving does not open the product');
+  await page.screenshot({ path: `${out}/heart-saved.png` });
+  await heart.click();
+  await pressed('false');
+  assert.deepEqual(current.wishlistWrites, [['POST', 9001], ['DELETE', 9001]]);
+  checks.push('Card heart: fills red when saved, empties when removed, and never opens the product.');
+  // The category row stays under the header while scrolling, and a choice starts the results at the top.
+  await page.setViewportSize({ width: 1280, height: 700 });
+  const bar = () => page.locator('.filter-bar').evaluate(el => Math.round(el.getBoundingClientRect().top));
+  for (const path of ['/marketplace', '/']) {
+    await page.goto(`${base}${path}`, { waitUntil: 'domcontentloaded' });
+    await visible(page.getByRole('link', { name: 'View Sample bench', exact: true }));
+    await page.evaluate(() => scrollTo(0, 900));
+    await page.waitForFunction(() => scrollY > 300);
+    assert.equal(await bar(), 64, `category row sticks under the header on ${path}`);
+  }
+  await page.goto(`${base}/marketplace`, { waitUntil: 'domcontentloaded' });
+  await visible(page.getByRole('link', { name: 'View Sample bench', exact: true }));
+  await page.evaluate(() => scrollTo(0, 900));
+  await page.screenshot({ path: `${out}/filter-stuck.png` });
+  await page.getByRole('navigation', { name: 'Shop by category' }).getByRole('link', { name: 'Gadgets' }).click();
+  await page.waitForURL('**category=Gadgets');
+  await page.waitForFunction(() => scrollY === 0);
+  checks.push('Category row: sticks under the header on home and catalogue; choosing one shows results from the top.');
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base, { waitUntil: 'domcontentloaded' });
   await visible(page.getByRole('link', { name: 'View Sample bench', exact: true }));
   // The storefront speaks to buyers: no creator/partner promotion outside one quiet footer link.

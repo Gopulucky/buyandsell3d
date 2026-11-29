@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -50,6 +50,14 @@ function MarketplaceContent() {
   // Only once the homepage data has loaded, so a slow request never flashes "coming soon".
   const printsClosed = shelf !== undefined && !storeAvailability(shelf.availability).printed;
   const printedComingSoon = format === "physical" && printsClosed;
+  // The category row stays on screen, so a shopper can be far down when they choose.
+  // Bring the new results into view from the top.
+  const shownCategory = useRef(category);
+  useEffect(() => {
+    if (shownCategory.current === category) return;
+    shownCategory.current = category;
+    window.scrollTo({ top: 0 });
+  }, [category]);
   const products = data.slice(0, PAGE_SIZE);
   const hasNext = data.length > PAGE_SIZE;
   const paged = page > 1 || hasNext;
@@ -95,6 +103,14 @@ function MarketplaceContent() {
 
   return (
     <div className="store-container catalogue">
+      {/* Directly under the header, and stays there while the results scroll. */}
+      <div className="filter-bar">
+        <ChipRow label="Shop by category" keepScroll items={[
+          { label: "All", href: choose("category", ""), current: !category },
+          ...categoryNames.map(name => ({ label: name, href: choose("category", name), current: category === name })),
+        ]} />
+      </div>
+
       <header className="catalogue-head">
         <h1 className="display">{title}</h1>
         <p>{lead}</p>
@@ -109,10 +125,6 @@ function MarketplaceContent() {
         <Input key={query} name="q" type="search" aria-label="Search catalogue" defaultValue={query} placeholder="Search 3D models and prints" className="min-h-11" />
       </form>
 
-      <ChipRow label="Shop by category" keepScroll items={[
-        { label: "All", href: choose("category", ""), current: !category },
-        ...categoryNames.map(name => ({ label: name, href: choose("category", name), current: category === name })),
-      ]} />
       <ChipRow label="Product type" variant="tabs" keepScroll items={[
         { label: "All", href: choose("format", ""), current: !format },
         { label: "Digital models", href: choose("format", "digital"), current: format === "digital" },

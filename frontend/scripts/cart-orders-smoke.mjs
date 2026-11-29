@@ -62,7 +62,7 @@ try {
   // ---- Cart, desktop ----
   await page.goto(`${base}/cart`, { waitUntil: 'domcontentloaded' });
   await page.locator('[data-line="11"]').waitFor({ timeout: 20000 });
-  assert.equal(await page.getByRole('button', { name: 'Checkout' }).first().evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(232, 106, 23)', 'checkout is a purchase button');
+  assert.equal(await page.getByRole('button', { name: 'Checkout' }).first().evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(11, 79, 86)', 'checkout is the primary teal button');
   assert.equal(counts.cart, 1, `navbar and page share one /api/cart/ request, saw ${counts.cart}`);
   assert.equal(counts.me, 1, `one /api/users/me request, saw ${counts.me}`);
   let text = await page.locator('main').innerText();

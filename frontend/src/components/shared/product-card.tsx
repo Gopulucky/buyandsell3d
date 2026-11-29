@@ -1,13 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Heart } from "lucide-react";
-import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useAuthStore } from "@/stores/auth-store";
+import { WishlistButton } from "@/components/shared/wishlist-button";
 import { useCountry } from "@/stores/region-store";
-import { toast } from "sonner";
 import { availableFormats, fileFormat, productImage, productThumb, purchasePrice, type ProductCardData, type PurchaseType } from "@/lib/marketplace";
 import { displayPrice } from "@/lib/region";
 import { ProductImage } from "@/components/shared/product-image";
@@ -31,7 +28,6 @@ export function ProductCard({
   /** Tag Digital/Printed; grids set it with showsFormatTags. Otherwise a download shows its file type. */
   showType?: boolean;
 }) {
-  const { isAuthenticated } = useAuthStore();
   const country = useCountry();
   const href = `/marketplace/${p.id}`;
 
@@ -48,12 +44,6 @@ export function ProductCard({
     .sort((a, b) => a.amount - b.amount);
   const price = lowest[0] ? displayPrice(lowest[0].amount, p.currency, country) : null;
 
-  const save = async () => {
-    if (!isAuthenticated) { toast.error("Sign in to save products to your wishlist."); return; }
-    try { await api.post(`/api/wishlist/${p.id}`); toast.success("Saved to wishlist."); }
-    catch { toast.error("Could not save this product. Try again."); }
-  };
-
   return (
     <article className={cn("market-product market-product--card", className)}>
       <div className="market-product-media">
@@ -64,10 +54,7 @@ export function ProductCard({
         {tags.length > 0 && <span className="market-product-badges">
           {tags.map((tag) => <span key={tag.kind} className={`market-product-badge market-product-badge--${tag.kind}`}>{tag.label}</span>)}
         </span>}
-        <Button type="button" variant="outline" size="icon" className="market-product-save"
-          aria-label={`Save ${p.title} to wishlist`} onClick={() => void save()}>
-          <Heart size={18} aria-hidden="true" />
-        </Button>
+        <WishlistButton productId={p.id} label={`Save ${p.title} to wishlist`} className="market-product-save" />
       </div>
       <div className="market-product-info">
         {p.category && <p className="market-product-category">{p.category}</p>}

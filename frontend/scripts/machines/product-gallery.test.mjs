@@ -7,10 +7,14 @@ const { startingPrice, defaultFormat } = await loadTs('src/lib/marketplace.ts');
 
 const image = (id, extra = {}) => ({ id, media_url: `/img/${id}.png`, media_type: 'image', ...extra });
 
-test('the 3D model is the first slide, then the uploaded images', () => {
-  const items = buildGallery({ media: [image(1), image(2)] }, '/m/preview.glb');
-  assert.deepEqual(items.map((item) => item.kind), ['model', 'image', 'image']);
-  assert.equal(items[0].url, '/m/preview.glb');
+test('the uploaded pictures come first, so something shows at once; then the 3D model', () => {
+  const items = buildGallery({ media: [image(1), image(2), { id: 3, media_url: '/clip.mp4' }] }, '/m/preview.glb');
+  assert.deepEqual(items.map((item) => item.kind), ['image', 'image', 'model', 'video']);
+  assert.equal(items[2].url, '/m/preview.glb');
+});
+
+test('with no picture the 3D model leads', () => {
+  assert.deepEqual(buildGallery({ media: [] }, '/m/preview.glb').map((item) => item.kind), ['model']);
 });
 
 test('without a 3D preview the gallery starts with the images', () => {

@@ -15,16 +15,15 @@ function isVideo(media: GalleryMedia): boolean {
 }
 
 /**
- * Everything a shopper can look at, in order: the 3D preview first (it is what
- * the listing sells), then the uploaded images with the primary one leading,
- * then videos. Every uploaded file is shown, so nothing a creator adds is hidden.
+ * Everything a shopper can look at, in order: the uploaded images with the
+ * primary one leading (a picture shows at once), then the 3D preview, then
+ * videos. Every uploaded file is shown, so nothing a creator adds is hidden.
  */
 export function buildGallery(
   product: { media?: GalleryMedia[] },
   modelUrl?: string | null,
 ): GalleryItem[] {
   const items: GalleryItem[] = [];
-  if (modelUrl) items.push({ key: "model", kind: "model", url: modelUrl });
 
   const media = product.media ?? [];
   const keyOf = (item: GalleryMedia, index: number) => `media-${item.id ?? index}`;
@@ -42,6 +41,7 @@ export function buildGallery(
       caption: item.caption?.trim() || undefined,
     });
   }
+  if (modelUrl) items.push({ key: "model", kind: "model", url: modelUrl });
   media.forEach((item, index) => {
     if (isVideo(item)) items.push({ key: keyOf(item, index), kind: "video", url: item.media_url });
   });

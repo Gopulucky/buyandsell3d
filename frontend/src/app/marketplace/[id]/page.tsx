@@ -1,21 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Star, Heart, Loader2, ChevronRight } from "lucide-react";
+import { Star, Loader2, ChevronRight, Check, Download, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
-import { includedRows, printRows, type DetailRow } from "@/lib/product-details";
+import { includedRows, licenceSummary, printabilityNote, printRows, quickSpecs, type DetailRow } from "@/lib/product-details";
+import { discoveryRow } from "@/lib/product-discovery";
+import { storeAvailability } from "@/lib/store-availability";
+import { WishlistButton } from "@/components/shared/wishlist-button";
 import { BUY_NOW_PARAM, BUY_NOW_VALUE, saveBuyNow } from "@/lib/buy-now";
 import { track } from "@/lib/track-client";
 import { displayPrice } from "@/lib/region";
 import { useCountry } from "@/stores/region-store";
 import { FollowButton } from "@/components/creator/follow-button";
-import { availableFormats, defaultFormat, purchasePrice, showsFormatTags, startingPrice, type PurchaseType, type ProductCardData } from "@/lib/marketplace";
+import { availableFormats, defaultFormat, purchasePrice, showsFormatTags, startingPrice, type HomepageData, type PurchaseType, type ProductCardData } from "@/lib/marketplace";
 import { buildGallery } from "@/lib/product-gallery";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { FormatPicker } from "@/components/product/format-picker";
@@ -89,18 +92,42 @@ export default function ProductDetailPage() {
     enabled: !!id,
   });
 
-  const { data: similarProducts = [] } = useQuery({
+  const similar = useQuery({
     queryKey: ["similar", id],
-    queryFn: () => api.get<any[]>(`/api/marketplace/products/${id}/similar`),
+    queryFn: () => api.get<ProductCardData[]>(`/api/marketplace/products/${id}/similar`),
     enabled: !!id,
   });
-
   const creatorId: number | undefined = product?.creator_id;
   const { data: creator } = useQuery({
     queryKey: ["creator", creatorId],
-    queryFn: () => api.get<{ name: string; product_count: number }>(`/api/creators/${creatorId}`),
+    queryFn: () => api.get<{ name: string; product_count: number; member_since?: string | null }>(`/api/creators/${creatorId}`),
     enabled: !!creatorId,
     retry: false,
+  });
+
+  // The row that ends the page: each source is asked only when the one before has nothing.
+  const others = (list?: ProductCardData[]) => (Array.isArray(list) ? list : []).filter((item) => item.id !== Number(id));
+  const noSimilar = similar.isFetched && !others(similar.data).length;
+  const byCreator = useQuery({
+    queryKey: ["product-more", "creator", creatorId],
+    queryFn: () => api.get<ProductCardData[]>(`/api/creators/${creatorId}/products`, { limit: "5" }),
+    enabled: noSimilar && !!creatorId,
+    retry: false,
+  });
+  const noneByCreator = noSimilar && !!product && (!creatorId || byCreator.isFetched) && !others(byCreator.data).length;
+  const byCategory = useQuery({
+    queryKey: ["product-more", "category", product?.category],
+    queryFn: () => api.get<ProductCardData[]>("/api/marketplace/products", { category: product.category, limit: "5" }),
+    enabled: noneByCreator && !!product?.category,
+    retry: false,
+  });
+
+  // What the shop may promise about payment (same data as the home page).
+  const { data: shelf } = useQuery({
+    queryKey: ["homepage"],
+    queryFn: () => api.get<HomepageData>("/api/marketplace/homepage"),
+    retry: false,
+    staleTime: 5 * 60 * 1000,
   });
 
   const {
@@ -131,19 +158,6 @@ export default function ProductDetailPage() {
       refetchReviews();
     } catch (reason) {
       toast.error(reason instanceof ApiError ? reason.message : "Your review was not saved. Try again.");
-    }
-  };
-
-  const handleAddToWishlist = async () => {
-    if (!isAuthenticated) {
-      toast.error("Please login to add to wishlist");
-      return;
-    }
-    try {
-      await api.post(`/api/wishlist/${id}`);
-      toast.success("Added to wishlist!");
-    } catch {
-      toast.error("Failed to add to wishlist");
     }
   };
 
@@ -192,6 +206,16 @@ export default function ProductDetailPage() {
   const viewedId = product?.id;
   useEffect(() => {
     if (viewedId) track("product_view", { productId: viewedId });
+  }, [viewedId]);
+  // On narrow screens a bar keeps Buy now in reach while the real buttons are off screen.
+  const buyButtons = useRef<HTMLDivElement>(null);
+  const [buyOffScreen, setBuyOffScreen] = useState(false);
+  useEffect(() => {
+    const element = buyButtons.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => setBuyOffScreen(!entry.isIntersecting));
+    observer.observe(element);
+    return () => observer.disconnect();
   }, [viewedId]);
   const [viewerTracked, setViewerTracked] = useState(false);
   const trackViewerOpened = () => {
@@ -256,6 +280,18 @@ export default function ProductDetailPage() {
   // Delivery wording follows the format being bought.
   const sellsDigital = offeredFormats.includes("digital") && purchaseType !== "physical";
   const needsShipping = offeredFormats.includes("physical") && purchaseType !== "digital";
+  // One format means nothing to choose: a line says what you get instead of a lone radio button.
+  const onlyFormat = offeredFormats.length === 1 ? offeredFormats[0] : null;
+  const licence = licenceSummary(product.license_type);
+  const specs = quickSpecs(product);
+  const checkNote = printabilityNote(product);
+  const takesPayment = storeAvailability(shelf?.availability).checkout;
+  const more = discoveryRow({
+    productId: product.id, creatorName: product.creator_name, category: product.category,
+    similar: others(similar.data), byCreator: others(byCreator.data), byCategory: others(byCategory.data),
+  });
+  const joined = creator?.member_since ? new Date(creator.member_since).toLocaleDateString("en-IN", { month: "long", year: "numeric" }) : null;
+  const reportLink = <Link href="/grievances#report" className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline">Report this listing</Link>;
 
   return (
     <MarketplaceShell>
@@ -268,12 +304,13 @@ export default function ProductDetailPage() {
 
         <div className="product-layout">
           {/* Every view of the product: 3D model, photos, videos */}
-          <div className="product-media" onPointerDownCapture={trackViewerOpened}>
+          <div className="product-media">
             <ProductGallery
               key={product.id}
               items={gallery}
               title={product.title}
               renderModel={(url) => <Advanced3DViewer url={url} />}
+              onModelOpen={trackViewerOpened}
             />
           </div>
 
@@ -315,16 +352,28 @@ export default function ProductDetailPage() {
                   You are charged <span className="font-medium text-foreground tabular-nums">{shownPrice.charged}</span> (INR). Shown in your currency as an estimate.
                 </p>
               )}
-              <p className="mt-1 text-sm text-muted-foreground">
-                {purchaseType === "digital" ? "Digital model, one-time purchase"
-                  : purchaseType === "physical" ? "Finished print, shipping added at checkout"
-                  : offeredFormats.length > 1 ? "Choose a format to see its exact price." : ""}
-              </p>
-              {product.license_type && <p className="text-sm text-muted-foreground">Licence: {product.license_type}</p>}
+              {!onlyFormat && (
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {purchaseType === "digital" ? "Digital model, one-time purchase"
+                    : purchaseType === "physical" ? "Finished print, shipping added at checkout"
+                    : offeredFormats.length > 1 ? "Choose a format to see its exact price." : ""}
+                </p>
+              )}
+              {!onlyFormat && product.license_type && <p className="text-sm text-muted-foreground">Licence: {product.license_type}</p>}
             </div>
 
             <div>
-              {offeredFormats.length > 0 ? (
+              {onlyFormat ? (
+                <p className="format-note" data-flow="format-note">
+                  <Download size={16} aria-hidden="true" />
+                  <span>
+                    {onlyFormat === "digital"
+                      ? `Instant digital download${latestVersion?.file_format ? ` (${latestVersion.file_format})` : ""}`
+                      : "Finished print, shipping added at checkout"}
+                    {product.license_type ? ` · ${product.license_type} licence` : ""}
+                  </span>
+                </p>
+              ) : offeredFormats.length > 0 ? (
                 <FormatPicker
                   product={product}
                   formats={offeredFormats}
@@ -340,6 +389,35 @@ export default function ProductDetailPage() {
               {purchaseType && !canPurchase && <p role="status" className="text-sm mt-2">This format does not have a purchasable price yet.</p>}
               {product.currency === "USD" && <p className="text-sm mt-2">Legacy USD listing. INR checkout requires the creator to reprice it.</p>}
             </div>
+
+            {specs.length > 0 && (
+              <ul className="quick-specs" aria-label="Quick specs">
+                {specs.map((spec) => <li key={spec.key} data-spec={spec.key}>{spec.key === "printability" && <Check size={14} aria-hidden="true" />}{spec.label}</li>)}
+              </ul>
+            )}
+            {(checkNote || licence) && (
+              <div className="note-links">
+                {checkNote && (
+                  <details className="note">
+                    <summary>What was checked?</summary>
+                    <div>
+                      <p>{checkNote.summary}</p>
+                      {checkNote.issues.length > 0 && <ul className="mt-2 list-disc pl-4">{checkNote.issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>}
+                    </div>
+                  </details>
+                )}
+                {licence && (
+                  <details className="note">
+                    <summary>What&apos;s allowed?</summary>
+                    <div>
+                      <p><strong>Allowed:</strong> {licence.allowed}</p>
+                      <p><strong>Not allowed:</strong> {licence.notAllowed}</p>
+                      <Link href="/terms" className="mt-1 inline-flex min-h-11 items-center underline">Terms of Service</Link>
+                    </div>
+                  </details>
+                )}
+              </div>
+            )}
 
             {/* Print options only appear once a physical print is chosen */}
             {purchaseType === "physical" && (
@@ -385,28 +463,36 @@ export default function ProductDetailPage() {
 
             {/* Buying this one thing comes first; collecting for later second. */}
             <div className="flex flex-col gap-2">
-              <Button variant="buy" onClick={handleBuyNow} disabled={!canPurchase || adding} className="w-full" size="lg">
-                Buy now
-              </Button>
-              <Button variant="outline" onClick={handleAddToCart} disabled={!canPurchase || adding} aria-busy={adding} className="w-full" size="lg">
-                {adding ? "Adding…" : "Add to cart"}
-              </Button>
+              <div ref={buyButtons} className="flex flex-col gap-2">
+                <Button variant="buy" onClick={handleBuyNow} disabled={!canPurchase || adding} className="w-full" size="lg">
+                  Buy now
+                </Button>
+                <div className="flex gap-2">
+                  <Button variant="outline" onClick={handleAddToCart} disabled={!canPurchase || adding} aria-busy={adding} size="lg"
+                    className="flex-1 border-transparent bg-primary-surface text-primary-ink hover:border-primary hover:bg-primary-surface hover:text-primary-ink">
+                    {adding ? "Adding…" : "Add to cart"}
+                  </Button>
+                  <WishlistButton productId={product.id} label="Save to wishlist" className="h-12 w-12 shrink-0" />
+                </div>
+              </div>
               <p role="status" className="text-sm text-muted-foreground empty:hidden">{cartMessage}</p>
+              {takesPayment && (
+                <ul className="pay-strip" aria-label="Payment">
+                  <li>UPI</li><li>Cards</li><li>Netbanking</li><li><Lock size={12} aria-hidden="true" />Secure checkout</li>
+                </ul>
+              )}
               {sellsDigital && <p className="text-sm text-muted-foreground">Download the file from your orders once payment is confirmed.</p>}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-5 border-t border-border pt-2 text-sm text-muted-foreground">
-              <button type="button" onClick={handleAddToWishlist} className="inline-flex min-h-11 items-center gap-2 hover:text-foreground">
-                <Heart size={16} aria-hidden="true" /> Save to wishlist
-              </button>
-              <Link href="/refund-policy" className="inline-flex min-h-11 items-center underline">Returns and refunds</Link>
-              {needsShipping && <Link href="/shipping" className="inline-flex min-h-11 items-center underline">Shipping</Link>}
-              <Link href="/grievances#report" className="inline-flex min-h-11 items-center underline">Report this listing</Link>
+              <p className="flex flex-wrap gap-x-5 text-sm text-muted-foreground">
+                {/* The promise is the refund policy's own, for digital files. */}
+                <Link href="/refund-policy" className="inline-flex min-h-11 items-center underline">
+                  {sellsDigital ? "File corrupted or not as described? We fix it or refund you." : "Returns and refunds"}
+                </Link>
+                {needsShipping && <Link href="/shipping" className="inline-flex min-h-11 items-center underline">Shipping</Link>}
+              </p>
             </div>
           </div>
-        </div>
 
-        <div className="product-details">
+          <div className="product-details">
           {product.description && (
             <section className="product-section" aria-labelledby="about-heading">
               <h2 id="about-heading">About this design</h2>
@@ -433,26 +519,31 @@ export default function ProductDetailPage() {
           {printing.length > 0 && (
             <section className="product-section" aria-labelledby="printing-heading">
               <h2 id="printing-heading">Printing specifications</h2>
-              <DetailTable rows={printing} />
+              <dl className="spec-cells">
+                {printing.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
+              </dl>
             </section>
           )}
 
-          {product.creator_id && product.creator_name && (
+          {product.creator_id && product.creator_name ? (
             <section className="product-section" aria-labelledby="creator-heading">
               <h2 id="creator-heading">Creator</h2>
-              <div className="flex flex-wrap items-center gap-4 max-w-2xl">
-                <Avatar className="h-12 w-12">
-                  <AvatarFallback className="bg-primary-surface text-primary-ink font-semibold">{product.creator_name.slice(0, 1).toUpperCase()}</AvatarFallback>
-                </Avatar>
-                <div className="mr-auto min-w-0">
-                  <p className="font-display font-semibold">{product.creator_name}</p>
-                  {creator && <p className="text-sm text-muted-foreground">{creator.product_count} {creator.product_count === 1 ? "design" : "designs"}</p>}
+              <div>
+                <div className="flex flex-wrap items-center gap-4 max-w-2xl">
+                  <Avatar className="h-12 w-12">
+                    <AvatarFallback className="bg-primary-surface text-primary-ink font-semibold">{product.creator_name.slice(0, 1).toUpperCase()}</AvatarFallback>
+                  </Avatar>
+                  <div className="mr-auto min-w-0">
+                    <p className="font-display font-semibold">{product.creator_name}</p>
+                    {creator && <p className="text-sm text-muted-foreground">{creator.product_count} {creator.product_count === 1 ? "design" : "designs"}{joined ? `, joined ${joined}` : ""}</p>}
+                  </div>
+                  <FollowButton creatorId={product.creator_id} creatorName={product.creator_name} size="sm" next={`/marketplace/${product.id}`} />
+                  <Link href={`/creators/${product.creator_id}`} className="inline-flex min-h-11 items-center text-sm font-medium underline">View profile</Link>
                 </div>
-                <FollowButton creatorId={product.creator_id} creatorName={product.creator_name} size="sm" next={`/marketplace/${product.id}`} />
-                <Link href={`/creators/${product.creator_id}`} className="inline-flex min-h-11 items-center text-sm font-medium underline">View profile</Link>
+                {reportLink}
               </div>
             </section>
-          )}
+          ) : <div className="border-t border-border pt-2">{reportLink}</div>}
 
           <section id="reviews" className="product-section" aria-labelledby="reviews-heading">
             <h2 id="reviews-heading">Reviews</h2>
@@ -506,17 +597,28 @@ export default function ProductDetailPage() {
             )}
             </div>
           </section>
+          </div>
         </div>
 
-        {similarProducts.length > 0 && (
-          <section className="product-section product-section--wide" aria-labelledby="similar-heading">
-            <h2 id="similar-heading">Similar designs</h2>
+        {more && (
+          <section className="product-section product-section--wide" aria-labelledby="more-heading">
+            <h2 id="more-heading">{more.title}</h2>
             <div className="catalogue-grid">
-              {(similarProducts as ProductCardData[]).map((p) => <ProductCard key={p.id} p={p} showType={showsFormatTags(similarProducts as ProductCardData[])} />)}
+              {more.products.map((p) => <ProductCard key={p.id} p={p} showType={showsFormatTags(more.products)} />)}
             </div>
           </section>
         )}
       </div>
+
+      {canPurchase && buyOffScreen && (
+        <div className="product-buybar" data-flow="buy-bar">
+          <div className="min-w-0">
+            <p className="truncate text-sm text-muted-foreground">{product.title}</p>
+            <p className="text-lg font-semibold tabular-nums">{shownPrice?.main}</p>
+          </div>
+          <Button variant="buy" onClick={handleBuyNow} disabled={adding} size="lg" className="shrink-0">Buy now</Button>
+        </div>
+      )}
     </MarketplaceShell>
   );
 }
