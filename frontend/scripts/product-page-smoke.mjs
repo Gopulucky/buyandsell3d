@@ -114,27 +114,36 @@ try {
     return { beside: title.left >= gallery.right, share: gallery.width / layout.width, under: Math.abs(details.width - gallery.width) <= 1 && title.left >= details.right };
   });
   assert.ok(columns.beside, 'the title sits in the purchase column, beside the viewer');
-  assert.ok(columns.share > 0.55 && columns.share < 0.62, `viewer takes about 60% (${columns.share})`);
+  assert.ok(columns.share > 0.64, `the viewer takes most of the width (${columns.share})`);
+  const side = await page.evaluate(() => {
+    const [buy, media] = ['.product-buy', '.product-media'].map((s) => document.querySelector(s).getBoundingClientRect());
+    return { width: Math.round(buy.width), gap: Math.round(buy.left - media.right), position: getComputedStyle(document.querySelector('.product-buy')).position };
+  });
+  assert.ok(side.width <= 360, `purchase column is ${side.width}px`);
+  assert.ok(side.gap >= 40 && side.gap <= 48, `gap is ${side.gap}px`);
+  assert.equal(side.position, 'static', 'the purchase column scrolls with the page');
   assert.ok(columns.under, 'the facts sit under the viewer, leaving the purchase column its own side');
 
-  // One palette: the money button is solid teal, the cart button pale mint.
+  // Add to cart leads in solid teal; Buy now is a quiet outline under it.
   const fill = (name) => page.getByRole('button', { name }).first().evaluate((el) => getComputedStyle(el).backgroundColor);
   await page.getByRole('button', { name: /^Follow/ }).waitFor();
-  assert.equal(await fill('Buy now'), 'rgb(11, 79, 86)');
-  assert.equal(await fill('Add to cart'), 'rgb(230, 240, 241)');
+  assert.equal(await fill('Add to cart'), 'rgb(11, 79, 86)');
+  assert.equal(await fill('Buy now'), 'rgba(0, 0, 0, 0)');
+  assert.deepEqual(await page.getByRole('button', { name: 'Buy now' }).evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).borderTopWidth]), ['rgb(11, 79, 86)', '1px']);
   assert.equal(await fill(/^Follow/), 'rgb(11, 79, 86)');
   // The buy buttons are on the first screen, and a lone format is a line, not a radio button.
-  assert.ok((await page.getByRole('button', { name: 'Add to cart' }).boundingBox()).y + 48 <= 800, 'buy buttons above the fold');
+  assert.ok((await page.getByRole('button', { name: 'Buy now' }).boundingBox()).y + 44 <= 800, 'buy buttons above the fold');
   assert.equal(await page.getByRole('radio', { name: /Digital model file/ }).count(), 0);
-  assert.equal(await page.locator('[data-flow="format-note"]').innerText(), 'Instant digital download (STL) · Personal Use licence');
-  assert.deepEqual(await page.getByRole('list', { name: 'Quick specs' }).getByRole('listitem').allInnerTexts(),
-    ['STL · 2 KB', '80 × 120 × 160 mm', 'No supports', 'Printability: Passed']);
+  // One quiet line instead of a banner and a row of pills.
+  assert.equal((await page.locator('[data-flow="buy-summary"]').innerText()).replace(/\s+/g, ' ').trim(), 'Instant STL download (2 KB) Personal Use licence · Printability passed');
+  assert.equal(await page.getByRole('list', { name: 'Quick specs' }).count(), 0);
+  assert.equal(await page.locator('[data-flow="buy-summary"]').evaluate((el) => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
   // Notes open as small popovers next to what they explain: nothing moves, one at a time.
   const checked = page.getByText('It is not a test print', { exact: false });
   const allowed = page.getByText('Reselling or sharing the file', { exact: false });
   const buy = page.getByRole('button', { name: 'Buy now' });
-  const askCheck = page.locator('[data-spec="printability"]').getByRole('button', { name: 'What was checked?' });
-  const askLicence = page.locator('[data-flow="format-note"]').getByRole('button', { name: 'What\u2019s allowed?' });
+  const askCheck = page.locator('[data-flow="buy-summary"]').getByRole('button', { name: 'What was checked?' });
+  const askLicence = page.locator('[data-flow="buy-summary"]').getByRole('button', { name: 'What\u2019s allowed?' });
   assert.equal(await checked.isVisible(), false);
   const unopened = await buy.boundingBox();
   await askCheck.click();
@@ -157,6 +166,12 @@ try {
   // The frame matches the renders, and nothing shows white around a picture.
   const stage = await page.locator('[data-flow="product-gallery"] > div').first().evaluate((el) => el.clientWidth / el.clientHeight);
   assert.ok(Math.abs(stage - 4 / 3) < 0.03, `gallery frame is not 4:3 (${stage})`);
+
+  // The wider viewer still matches the renders on a common laptop screen: no strips beside the picture.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const wide = await page.locator('[data-flow="product-gallery"] > div').first().evaluate((el) => el.clientWidth / el.clientHeight);
+  assert.ok(Math.abs(wide - 4 / 3) < 0.01, `gallery frame is not 4:3 at 1440x900 (${wide})`);
+  await page.setViewportSize({ width: 1280, height: 800 });
 
   const order = await page.evaluate(() => {
     const top = (selector) => document.querySelector(selector)?.getBoundingClientRect().top;
@@ -190,7 +205,7 @@ try {
     return { size: s.fontSize, weight: s.fontWeight, tracking: s.letterSpacing, figures: s.fontVariantNumeric, color: s.color };
   });
   const amount = await typeOf('[data-flow="product-price"] > p');
-  assert.deepEqual([amount.size, amount.weight, amount.tracking, amount.figures], ['32px', '700', '-0.64px', 'tabular-nums']);
+  assert.deepEqual([amount.size, amount.weight, amount.tracking, amount.figures], ['28px', '700', '-0.56px', 'tabular-nums']);
   const [key, value] = [await typeOf('.spec-table dt'), await typeOf('.spec-table dd')];
   assert.deepEqual([key.size, value.size, value.weight, value.figures], ['13px', '15px', '600', 'tabular-nums']);
   assert.notEqual(key.color, value.color);
@@ -212,7 +227,7 @@ try {
   for (const fact of ['PLA, PETG', '0.2 mm', 'Not required']) assert.ok(printing.includes(fact), fact);
   // One clear purchase order, no repeated seller line, nothing about shipping a file.
   const buttons = await page.locator('[data-flow="buy-box"] button').allInnerTexts();
-  assert.deepEqual(buttons.map((t) => t.trim()).filter((t) => /^(Buy now|Add to cart)$/.test(t)), ['Buy now', 'Add to cart']);
+  assert.deepEqual(buttons.map((t) => t.trim()).filter((t) => /^(Buy now|Add to cart)$/.test(t)), ['Add to cart', 'Buy now']);
   assert.equal(await page.getByText('Sold by', { exact: false }).count(), 0);
   assert.equal(await page.getByRole('link', { name: 'Shipping', exact: true }).locator('visible=true').count(), 1, 'only the footer links shipping');
   await page.getByRole('button', { name: 'Save to wishlist', exact: true }).waitFor();
@@ -241,12 +256,10 @@ try {
   assert.equal(await page.getByRole('button', { name: 'Show less' }).getAttribute('aria-expanded'), 'true');
   await page.getByRole('button', { name: 'Show less' }).click();
 
-  // Reading further down, price and Buy now stay beside the facts.
+  // Reading further down, nothing follows the reader.
   await page.locator('#reviews').scrollIntoViewIfNeeded();
-  for (const target of [page.getByRole('button', { name: 'Buy now' }), page.locator('[data-flow="product-price"]')]) {
-    const spot = await target.boundingBox();
-    assert.ok(spot.y >= 64 && spot.y + spot.height <= 800, `stays on screen while reading: ${JSON.stringify(spot)}`);
-  }
+  const left = await page.getByRole('button', { name: 'Buy now' }).boundingBox();
+  assert.ok(left.y + left.height < 64, `the buttons scroll away with the page: ${JSON.stringify(left)}`);
   assert.equal(await page.locator('[data-flow="buy-bar"]').isVisible(), false, 'no bottom bar on a wide screen');
   await page.evaluate(() => scrollTo(0, 0));
 
@@ -322,11 +335,17 @@ try {
   // One column on a phone: name, then the viewer, then price and buttons.
   const stack = await phone.page.evaluate(() => ['h1', '[data-flow="product-gallery"]', '[data-flow="product-price"]'].map((q) => document.querySelector(q).getBoundingClientRect().top));
   assert.ok(stack[0] < stack[1] && stack[1] < stack[2], `phone order is name, viewer, price: ${stack}`);
-  // Buy now is below the fold here, so the bottom bar offers it; it steps aside for the real buttons.
+  // Add to cart is on the first phone screen, so no bar yet. Reading on, the bar offers it,
+  // and steps aside again for the real buttons.
   const bar = phone.page.locator('[data-flow="buy-bar"]');
+  const real = await phone.page.locator('[data-flow="buy-box"]').getByRole('button', { name: 'Add to cart' }).boundingBox();
+  assert.ok(real.y + real.height / 2 <= 812, `Add to cart shows on the first phone screen: ${real.y}`);
+  assert.equal(await bar.count(), 0);
+  await phone.page.locator('#reviews').evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await bar.waitFor();
-  assert.match(await bar.innerText(), /QA dice tower[\s\S]*₹199[\s\S]*Buy now/);
-  await phone.page.locator('[data-flow="buy-box"]').getByRole('button', { name: 'Buy now' }).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  assert.match(await bar.innerText(), /QA dice tower[\s\S]*₹199[\s\S]*Add to cart/);
+  assert.equal(await bar.getByRole('button', { name: 'Buy now' }).count(), 0);
+  await phone.page.locator('[data-flow="buy-box"]').getByRole('button', { name: 'Add to cart' }).evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await bar.waitFor({ state: 'detached' });
   await phone.page.evaluate(() => scrollTo(0, 0));
   await phone.page.getByRole('button', { name: 'View in 3D' }).click();

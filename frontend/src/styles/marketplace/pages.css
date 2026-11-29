@@ -24,12 +24,11 @@
   .page-head--compact .page-title { font-size: 1.25rem; }
 }
 
-/* ---- Product page: viewer and facts on the left, the purchase column stays on the right */
-.product-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto 1fr; column-gap: var(--space-2xl); align-items: start; }
+/* ---- Product page: viewer and facts on the left, a narrow purchase column that scrolls with them */
+.product-layout { display: grid; grid-template-columns: minmax(0, 1fr) 22.5rem; grid-template-rows: auto 1fr; column-gap: 3rem; align-items: start; }
 .product-media { grid-column: 1; grid-row: 1; min-width: 0; }
-/* Taller than the window (open notes, print options): it scrolls on its own. */
-.product-buy { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: var(--space-sm); position: sticky; top: 5rem; max-height: calc(100vh - 6rem); overflow-y: auto; scrollbar-width: thin; padding: 0.25rem; min-width: 0; }
-.product-buy > * { flex-shrink: 0; }
+/* Not pinned: it stays with the pictures and the reader leaves it behind. */
+.product-buy { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
 .product-details { grid-column: 1; grid-row: 2; margin-top: var(--store-stack); min-width: 0; }
 /* Each section: a ruled top, its name, its content. Side by side once there is room. */
 .product-section { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-md); border-top: 1px solid var(--color-border); padding-block: var(--store-stack); }
@@ -59,12 +58,12 @@
 .gallery-3d { position: absolute; z-index: 1; inset-block-end: var(--space-sm); inset-inline-end: var(--space-sm); display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding-inline: var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-full); background: var(--color-card); color: var(--color-primary-ink); font-size: var(--store-small); font-weight: 600; cursor: pointer; }
 .gallery-3d:hover { border-color: var(--color-primary); }
 
-/* ---- Buy column: what you get, quick facts, trust lines -------------------- */
-.format-note { display: flex; align-items: center; gap: var(--space-xs); padding: 0.625rem 0.875rem; border-radius: var(--radius-lg); background: var(--color-primary-surface); color: var(--color-primary-ink); font-size: var(--store-small); font-weight: 500; }
-.format-note svg { flex-shrink: 0; }
-.quick-specs { display: flex; flex-wrap: wrap; gap: 0.375rem; }
-.quick-specs li { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-full); background: var(--color-card); font-size: 0.8125rem; font-weight: 500; font-variant-numeric: tabular-nums; }
-.quick-specs svg { color: var(--color-primary-ink); }
+/* ---- Buy column: one quiet line of facts, then the trust lines ------------- */
+.buy-summary { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.375rem; row-gap: 0.5rem; font-size: 0.8125rem; color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; }
+.buy-summary > div { display: inline-flex; align-items: center; gap: 0.375rem; }
+/* What you get takes the first line; licence and check share the second. */
+.buy-summary > [data-part="delivery"] { flex-basis: 100%; }
+.buy-summary .info-trigger { width: 1.5rem; height: 1.5rem; margin: -0.25rem 0 -0.25rem -0.25rem; }
 /* A small "i" beside the thing it explains; its note floats and moves nothing. */
 .info-trigger { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; margin: -0.25rem -0.375rem -0.25rem 0; border-radius: var(--radius-full); color: var(--color-primary-ink); cursor: pointer; }
 .info-trigger:hover { background: var(--color-primary-surface); }
@@ -72,7 +71,6 @@
 .info-popover strong { color: var(--color-foreground); font-weight: 600; }
 .info-popover a { display: inline-block; margin-top: var(--space-xs); color: var(--color-primary-ink); }
 .info-issues { margin-top: var(--space-xs); padding-inline-start: 1rem; list-style: disc; }
-.format-note .info-trigger { margin-block: -0.25rem; }
 .pay-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem var(--space-md); font-size: 0.8125rem; color: var(--color-muted-foreground); }
 .pay-strip li { display: inline-flex; align-items: center; gap: 0.25rem; }
 .spec-cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-sm); }
@@ -80,8 +78,7 @@
 .spec-cells dt { font-size: 0.8125rem; color: var(--color-muted-foreground); }
 .spec-cells dd { font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 /* The price anchors the purchase column. */
-.product-price { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--color-foreground); }
-@media (max-width: 40rem) { .product-price { font-size: 1.75rem; } }
+.product-price { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--color-foreground); }
 
 /* Phones and tablets: price and Buy now stay in reach once the buttons are off screen. */
 .product-buybar { display: none; }

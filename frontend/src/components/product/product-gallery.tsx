@@ -34,7 +34,7 @@ export function ProductGallery({
 
   if (!selected) {
     return (
-      <div className="aspect-square sm:aspect-[4/3] max-h-[78vh] w-full rounded-[var(--store-radius)] border border-border bg-muted flex items-center justify-center text-muted-foreground">
+      <div className="aspect-square sm:aspect-[4/3] max-h-[85vh] w-full rounded-[var(--store-radius)] border border-border bg-muted flex items-center justify-center text-muted-foreground">
         No preview available
       </div>
     );
@@ -50,7 +50,7 @@ export function ProductGallery({
   return (
     <div data-flow="product-gallery" data-selected={selected.kind} className="space-y-3">
       {/* 4:3, the shape of the renders; square on a phone so the 3D view has room. */}
-      <div className="relative aspect-square sm:aspect-[4/3] max-h-[78vh] w-full rounded-[var(--store-radius)] border border-border overflow-hidden bg-muted">
+      <div className="relative aspect-square sm:aspect-[4/3] max-h-[85vh] w-full rounded-[var(--store-radius)] border border-border overflow-hidden bg-muted">
         {/* The viewer stays mounted while an image is shown, so coming back keeps the model and the camera. */}
         {model && (modelOpened || selected.kind === "model") && (
           <div className={cn("absolute inset-0", selected.kind !== "model" && "hidden")} onPointerDownCapture={onModelOpen}>
