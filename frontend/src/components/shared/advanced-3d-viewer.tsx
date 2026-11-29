@@ -3,11 +3,12 @@
 import { useEffect, useState, useRef, useReducer, type Dispatch, type ElementRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Stage, Grid } from "@react-three/drei";
+import { PreviewBoundary, PreviewLoading, PreviewUnavailable } from "@/components/shared/preview-fallback";
 import * as THREE from "three";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
 import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { Maximize, Minimize, RotateCcw, BoxSelect, Moon, Orbit, Grid3X3, SunMedium, Loader2, Settings2, ZoomIn, ZoomOut } from "lucide-react";
+import { Maximize, Minimize, RotateCcw, BoxSelect, Moon, Orbit, Grid3X3, SunMedium, Settings2, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -18,6 +19,10 @@ import {
 /** How close and how far the camera may go from the model, so a shopper cannot zoom inside it or lose it. */
 const MIN_DISTANCE = 30;
 const MAX_DISTANCE = 320;
+const LOAD_TIMEOUT_MS = 15_000;
+// Lights are drawn here, not downloaded: a lighting file from another website left the
+// preview loading for ever on networks that could not reach it.
+const LIGHTS = { studio: { sky: 2.2, sun: 2.2, fill: 1.4 }, soft: { sky: 3.2, sun: 0.8, fill: 1.2 } } as const;
 
 /**
  * Models are framed for a roughly square picture. In a narrower one (a phone) the
@@ -57,7 +62,13 @@ function Model({
       dispatch({ type: "FAILED", reason: "unsupported" });
       return;
     }
-    const fail = () => { if (!cancelled) dispatch({ type: "FAILED", reason: "failed" }); };
+    const request = new AbortController();
+    const fail = () => {
+      window.clearTimeout(patience);
+      if (!cancelled) dispatch({ type: "FAILED", reason: "failed" });
+    };
+    // A preview is small. If it has not arrived by now, say so instead of spinning.
+    const patience = window.setTimeout(() => { fail(); cancelled = true; request.abort(); }, LOAD_TIMEOUT_MS);
 
     const handleLoaded = (obj: THREE.BufferGeometry | THREE.Group) => {
       let polyCount = 0;
@@ -85,27 +96,21 @@ function Model({
       }
 
       if (cancelled) return;
+      window.clearTimeout(patience);
       dispatch({ type: "LOADED", stats: { polyCount, vertices } });
       setGeometry(obj);
     };
 
-    if (extension === "stl") {
-      const loader = new STLLoader();
-      loader.load(url, (geo) => {
-        geo.center();
-        handleLoaded(geo);
-      }, undefined, fail);
-    } else if (extension === "obj") {
-      const loader = new OBJLoader();
-      loader.load(url, (group) => {
-        handleLoaded(group);
-      }, undefined, fail);
-    } else if (extension === "glb" || extension === "gltf") {
-      // The public preview mesh the server generates for every upload is a .glb.
-      // Without this branch the marketplace viewer showed an empty box for any
-      // product whose preview had been generated.
-      const loader = new GLTFLoader();
-      loader.load(url, (gltf) => {
+    const parse = async (data: ArrayBuffer) => {
+      if (extension === "stl") {
+        const geometry = new STLLoader().parse(data);
+        geometry.center();
+        handleLoaded(geometry);
+      } else if (extension === "obj") {
+        handleLoaded(new OBJLoader().parse(new TextDecoder().decode(data)));
+      } else {
+        // The public preview mesh the server generates for every upload is a .glb.
+        const gltf = await new GLTFLoader().parseAsync(data, THREE.LoaderUtils.extractUrlBase(url));
         // The server shrinks every public preview so its longest side is 1 unit
         // (so it can't be used to recover true dimensions), but this scene's
         // camera and grid are sized for models tens of units across. Without
@@ -114,7 +119,7 @@ function Model({
         const wrapper = new THREE.Group();
         gltf.scene.rotation.x = -Math.PI / 2;
         wrapper.add(gltf.scene);
-        const slate = new THREE.MeshStandardMaterial({ color: "#52666f", metalness: 0.3, roughness: 0.7 });
+        const slate = new THREE.MeshStandardMaterial({ color: "#52666f", metalness: 0.1, roughness: 0.75 });
         wrapper.traverse((child) => {
           if ((child as THREE.Mesh).isMesh) (child as THREE.Mesh).material = slate;
         });
@@ -125,9 +130,18 @@ function Model({
         wrapper.scale.setScalar(k);
         wrapper.position.copy(box.getCenter(new THREE.Vector3())).multiplyScalar(-k);
         handleLoaded(wrapper);
-      }, undefined, fail);
-    }
-    return () => { cancelled = true; };
+      }
+    };
+
+    fetch(url, { signal: request.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(`Preview file: ${response.status}`);
+        return response.arrayBuffer();
+      })
+      .then(parse)
+      .catch(fail);
+
+    return () => { cancelled = true; window.clearTimeout(patience); request.abort(); };
   }, [url, dispatch]);
 
   if (!geometry) return null;
@@ -137,8 +151,8 @@ function Model({
       <mesh geometry={geometry}>
         <meshStandardMaterial 
           color={wireframe ? "#0b4f56" : "#52666f"} 
-          metalness={0.3} 
-          roughness={0.7} 
+          metalness={0.1} 
+          roughness={0.75} 
           wireframe={wireframe} 
         />
       </mesh>
@@ -156,8 +170,11 @@ function Model({
   return <primitive object={geometry} />;
 }
 
-export function Advanced3DViewer({ url }: { url: string }) {
+export function Advanced3DViewer({ url, onShowPicture }: { url: string; onShowPicture?: () => void }) {
   const [viewer, dispatch] = useReducer(viewerReducer, initialViewerState);
+  // Each retry starts the scene and the download again from nothing.
+  const [attempt, setAttempt] = useState(0);
+  const retry = () => { dispatch({ type: "LOAD" }); setAttempt((n) => n + 1); };
   const stats = viewer.status === "ready" ? viewer.stats : { polyCount: 0, vertices: 0 };
   const [isFullscreen, setIsFullscreen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -169,7 +186,7 @@ export function Advanced3DViewer({ url }: { url: string }) {
   );
   const [hintSeen, setHintSeen] = useState(false);
   const [wireframe, setWireframe] = useState(false);
-  const [lighting, setLighting] = useState<"studio" | "city" | "warehouse">("studio");
+  const [lighting, setLighting] = useState<keyof typeof LIGHTS>("studio");
   // Off to begin with, so the object stands on a clean backdrop.
   const [showGrid, setShowGrid] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -234,22 +251,8 @@ export function Advanced3DViewer({ url }: { url: string }) {
         isFullscreen ? "h-screen w-screen z-50" : "w-full h-full"
       )}
     >
-      {viewer.status === "loading" && (
-        <div role="status" className="absolute inset-0 z-10 flex items-center justify-center gap-2 text-sm text-muted-foreground pointer-events-none">
-          <Loader2 className="animate-spin" size={18} aria-hidden="true" />
-          Loading 3D preview…
-        </div>
-      )}
-      {viewer.status === "error" && (
-        <div role="alert" className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1 p-6 text-center bg-muted/60">
-          <p className="font-medium text-foreground">This 3D preview can&apos;t be shown.</p>
-          <p className="text-sm text-muted-foreground">
-            {viewer.reason === "unsupported"
-              ? "This file format can't be previewed in the browser."
-              : "The preview didn't load. Refresh to try again."}
-          </p>
-        </div>
-      )}
+      {viewer.status === "loading" && <PreviewLoading />}
+      {viewer.status === "error" && <PreviewUnavailable reason={viewer.reason} onRetry={retry} onShowPicture={onShowPicture} />}
 
       {/* Tells a first-time visitor what their hands can do, then gets out of the way. */}
       {viewer.status === "ready" && !hintSeen && (
@@ -272,7 +275,7 @@ export function Advanced3DViewer({ url }: { url: string }) {
               ["Spin automatically", "Auto-spin", Orbit, controls.autoRotate, () => controlsDispatch({ type: "TOGGLE_ROTATE" })],
               ["Wireframe", "Wireframe", BoxSelect, wireframe, () => setWireframe(!wireframe)],
               ["Grid", "Grid", Grid3X3, showGrid, () => setShowGrid(!showGrid)],
-              ["Change lighting", lighting === "studio" ? "Lighting: studio" : "Lighting: city", lighting === "studio" ? SunMedium : Moon, undefined, () => setLighting(l => l === "studio" ? "city" : "studio")],
+              ["Change lighting", `Lighting: ${lighting}`, lighting === "studio" ? SunMedium : Moon, undefined, () => setLighting(l => l === "studio" ? "soft" : "studio")],
             ] as const).map(([name, text, Icon, pressed, act]) => (
               <button key={name} type="button" aria-label={name} aria-pressed={pressed} onClick={act}
                 className="flex min-h-10 w-full items-center gap-2 rounded-md px-2 text-sm hover:bg-muted aria-pressed:text-primary-ink aria-pressed:font-medium">
@@ -307,8 +310,13 @@ export function Advanced3DViewer({ url }: { url: string }) {
         </div>
       </div>
 
+      <PreviewBoundary key={attempt} fallback={null} onError={() => dispatch({ type: "FAILED", reason: "failed" })}>
       <Canvas camera={{ position: [0, 0, 150], fov: 50 }} style={{ touchAction: wheelZoom ? "none" : "pan-y" }}>
-        <Stage environment={lighting} intensity={0.5}>
+        {/* Sky and floor, a key light from above, and a fill from below so undersides are not black. */}
+        <hemisphereLight args={["#ffffff", "#b9c0ca", LIGHTS[lighting].sky]} />
+        <directionalLight position={[60, 90, 80]} intensity={LIGHTS[lighting].sun} />
+        <directionalLight position={[-50, -60, 70]} intensity={LIGHTS[lighting].fill} />
+        <Stage environment={null} intensity={0.5}>
           <Model url={url} wireframe={wireframe} dispatch={dispatch} />
         </Stage>
         <FitToFrame />
@@ -327,6 +335,7 @@ export function Advanced3DViewer({ url }: { url: string }) {
           onStart={touch}
         />
       </Canvas>
+      </PreviewBoundary>
     </div>
   );
 }

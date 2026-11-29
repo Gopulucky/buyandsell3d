@@ -21,7 +21,7 @@ export function ProductGallery({
 }: {
   items: GalleryItem[];
   title: string;
-  renderModel: (url: string) => ReactNode;
+  renderModel: (url: string, showPicture?: () => void) => ReactNode;
   /** The shopper asked for, or touched, the 3D view. */
   onModelOpen?: () => void;
 }) {
@@ -41,6 +41,7 @@ export function ProductGallery({
   }
 
   const imageCount = items.filter((item) => item.kind === "image").length;
+  const picture = items.find((item) => item.kind === "image");
   const select = (item: GalleryItem) => {
     setSelectedKey(item.key);
     if (item.kind === "model") { setModelOpened(true); onModelOpen?.(); }
@@ -53,7 +54,7 @@ export function ProductGallery({
         {/* The viewer stays mounted while an image is shown, so coming back keeps the model and the camera. */}
         {model && (modelOpened || selected.kind === "model") && (
           <div className={cn("absolute inset-0", selected.kind !== "model" && "hidden")} onPointerDownCapture={onModelOpen}>
-            {renderModel(model.url)}
+            {renderModel(model.url, picture && (() => setSelectedKey(picture.key)))}
           </div>
         )}
         {model && selected.kind === "image" && (

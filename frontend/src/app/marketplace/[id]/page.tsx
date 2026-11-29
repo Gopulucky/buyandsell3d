@@ -13,6 +13,8 @@ import { includedRows, licenceSummary, printabilityNote, printRows, quickSpecs, 
 import { discoveryRow } from "@/lib/product-discovery";
 import { storeAvailability } from "@/lib/store-availability";
 import { WishlistButton } from "@/components/shared/wishlist-button";
+import { InfoPopover } from "@/components/shared/info-popover";
+import { PreviewBoundary, PreviewLoading, PreviewUnavailable } from "@/components/shared/preview-fallback";
 import { BUY_NOW_PARAM, BUY_NOW_VALUE, saveBuyNow } from "@/lib/buy-now";
 import { track } from "@/lib/track-client";
 import { displayPrice } from "@/lib/region";
@@ -41,7 +43,7 @@ const Advanced3DViewer = dynamic(
   () => import("@/components/shared/advanced-3d-viewer").then((m) => m.Advanced3DViewer),
   {
     ssr: false,
-    loading: () => <div className="h-full w-full animate-pulse rounded-xl bg-muted" aria-label="Loading 3D viewer" />,
+    loading: () => <PreviewLoading />,
   }
 );
 // --- Review Schema ---
@@ -290,6 +292,13 @@ export default function ProductDetailPage() {
     productId: product.id, creatorName: product.creator_name, category: product.category,
     similar: others(similar.data), byCreator: others(byCreator.data), byCategory: others(byCategory.data),
   });
+  const licenceNote = licence && (
+    <InfoPopover label="What’s allowed?">
+      <p><strong>Allowed:</strong> {licence.allowed}</p>
+      <p><strong>Not allowed:</strong> {licence.notAllowed}</p>
+      <Link href="/terms" className="underline">Terms of Service</Link>
+    </InfoPopover>
+  );
   const joined = creator?.member_since ? new Date(creator.member_since).toLocaleDateString("en-IN", { month: "long", year: "numeric" }) : null;
   const reportLink = <Link href="/grievances#report" className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline">Report this listing</Link>;
 
@@ -309,7 +318,11 @@ export default function ProductDetailPage() {
               key={product.id}
               items={gallery}
               title={product.title}
-              renderModel={(url) => <Advanced3DViewer url={url} />}
+              renderModel={(url, showPicture) => (
+                <PreviewBoundary fallback={<PreviewUnavailable onShowPicture={showPicture} />}>
+                  <Advanced3DViewer url={url} onShowPicture={showPicture} />
+                </PreviewBoundary>
+              )}
               onModelOpen={trackViewerOpened}
             />
           </div>
@@ -359,12 +372,12 @@ export default function ProductDetailPage() {
                     : offeredFormats.length > 1 ? "Choose a format to see its exact price." : ""}
                 </p>
               )}
-              {!onlyFormat && product.license_type && <p className="text-sm text-muted-foreground">Licence: {product.license_type}</p>}
+              {!onlyFormat && product.license_type && <div className="flex items-center gap-1 text-sm text-muted-foreground">Licence: {product.license_type}{licenceNote}</div>}
             </div>
 
             <div>
               {onlyFormat ? (
-                <p className="format-note" data-flow="format-note">
+                <div className="format-note" data-flow="format-note">
                   <Download size={16} aria-hidden="true" />
                   <span>
                     {onlyFormat === "digital"
@@ -372,7 +385,8 @@ export default function ProductDetailPage() {
                       : "Finished print, shipping added at checkout"}
                     {product.license_type ? ` · ${product.license_type} licence` : ""}
                   </span>
-                </p>
+                  {licenceNote}
+                </div>
               ) : offeredFormats.length > 0 ? (
                 <FormatPicker
                   product={product}
@@ -392,33 +406,19 @@ export default function ProductDetailPage() {
 
             {specs.length > 0 && (
               <ul className="quick-specs" aria-label="Quick specs">
-                {specs.map((spec) => <li key={spec.key} data-spec={spec.key}>{spec.key === "printability" && <Check size={14} aria-hidden="true" />}{spec.label}</li>)}
+                {specs.map((spec) => (
+                  <li key={spec.key} data-spec={spec.key}>
+                    {spec.key === "printability" && <Check size={14} aria-hidden="true" />}{spec.label}
+                    {spec.key === "printability" && checkNote && (
+                      <InfoPopover label="What was checked?">
+                        <p>{checkNote.summary}</p>
+                        {checkNote.issues.length > 0 && <ul className="info-issues">{checkNote.issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>}
+                      </InfoPopover>
+                    )}
+                  </li>
+                ))}
               </ul>
             )}
-            {(checkNote || licence) && (
-              <div className="note-links">
-                {checkNote && (
-                  <details className="note">
-                    <summary>What was checked?</summary>
-                    <div>
-                      <p>{checkNote.summary}</p>
-                      {checkNote.issues.length > 0 && <ul className="mt-2 list-disc pl-4">{checkNote.issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>}
-                    </div>
-                  </details>
-                )}
-                {licence && (
-                  <details className="note">
-                    <summary>What&apos;s allowed?</summary>
-                    <div>
-                      <p><strong>Allowed:</strong> {licence.allowed}</p>
-                      <p><strong>Not allowed:</strong> {licence.notAllowed}</p>
-                      <Link href="/terms" className="mt-1 inline-flex min-h-11 items-center underline">Terms of Service</Link>
-                    </div>
-                  </details>
-                )}
-              </div>
-            )}
-
             {/* Print options only appear once a physical print is chosen */}
             {purchaseType === "physical" && (
               <div className="space-y-4">
@@ -566,12 +566,13 @@ export default function ProductDetailPage() {
               </ul>
             )}
 
-            <p className="mt-3 text-sm text-muted-foreground">Only people who bought this design can review it.</p>
-            {!isAuthenticated ? (
-              <Link href={`/login?next=${encodeURIComponent(`/marketplace/${product.id}`)}`} className="inline-flex min-h-11 items-center text-sm font-medium underline">Sign in to write a review</Link>
-            ) : !reviewOpen ? (
-              <Button type="button" variant="outline" className="mt-2" onClick={() => setReviewOpen(true)}>Write a review</Button>
-            ) : (
+            {/* A quiet note: most visitors have not bought it, so this is not their next step. */}
+            <p className="mt-3 text-sm text-muted-foreground">
+              Only people who bought this design can review it.{" "}
+              {!isAuthenticated && <Link href={`/login?next=${encodeURIComponent(`/marketplace/${product.id}`)}`} className="inline-block py-3 underline">Sign in to write a review</Link>}
+              {isAuthenticated && !reviewOpen && <button type="button" onClick={() => setReviewOpen(true)} className="inline-block py-3 underline">Write a review</button>}
+            </p>
+            {isAuthenticated && reviewOpen && (
               <form onSubmit={handleSubmit(submitReview)} className="mt-4 max-w-lg space-y-4">
                 <fieldset>
                   <legend className="mb-1 text-sm font-medium">Rating</legend>
