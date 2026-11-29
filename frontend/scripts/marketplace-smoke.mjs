@@ -130,6 +130,24 @@ try {
   assert.equal(await page.getByRole('heading', { name: 'How shopping works' }).count(), 0);
   assert.equal(await page.getByRole('heading', { name: 'Popular creators' }).count(), 0);
   assert.equal(await page.getByRole('navigation', { name: 'Shop by category' }).getByRole('link', { name: 'Home Decor' }).count(), 1);
+  // Type: a tight display headline, a short readable sentence, one semibold button label.
+  const hero = await page.evaluate(() => {
+    const css = (s) => getComputedStyle(document.querySelector(s));
+    // Measured with the CSS ch unit itself, inside the sentence, so it uses the same font.
+    const probe = document.querySelector('.home-hero-lead').appendChild(document.createElement('span'));
+    probe.style.cssText = 'display:block;width:10ch';
+    const ch = probe.getBoundingClientRect().width / 10;
+    probe.remove();
+    const h1 = css('.home-hero h1'), lead = css('.home-hero-lead'), button = css('.home-actions a');
+    return { leading: parseFloat(h1.lineHeight) / parseFloat(h1.fontSize), tracking: parseFloat(h1.letterSpacing) / parseFloat(h1.fontSize),
+      lead: [parseFloat(lead.fontSize), Math.round(parseFloat(lead.lineHeight) / parseFloat(lead.fontSize) * 10) / 10, Math.round(parseFloat(lead.maxWidth) / ch)],
+      button: [button.fontSize, button.fontWeight] };
+  });
+  assert.ok(hero.leading >= 1.05 && hero.leading <= 1.1, `headline line height ${hero.leading}`);
+  assert.ok(hero.tracking <= -0.02 && hero.tracking >= -0.031, `headline tracking ${hero.tracking}em`);
+  assert.ok(hero.lead[0] >= 16 && hero.lead[0] <= 18 && hero.lead[1] === 1.6, `lead ${hero.lead}`);
+  assert.ok(Math.abs(hero.lead[2] - 46) <= 1, `lead is capped at ${hero.lead[2]}ch`);
+  assert.deepEqual(hero.button, ['15px', '600']);
   // The drawn wordmark in header and footer: ink letters, amber "&" and "3d", read as the name.
   const marks = await page.evaluate(() => [...document.querySelectorAll('nav.site-header .wordmark, footer .wordmark')].map(mark => {
     const art = mark.querySelector('svg');
@@ -216,6 +234,20 @@ try {
   assert.deepEqual(await paint('.market-product-badge--digital'), ['rgb(230, 240, 241)', 'rgb(11, 79, 86)']);
   assert.deepEqual(await paint('.market-product-badge--physical'), ['rgb(11, 79, 86)', 'rgb(255, 255, 255)']);
   assert.equal(await card.locator('.market-product-category').textContent(), 'Home Decor');
+  const type = (selector) => card.locator(selector).first().evaluate(el => { const s = getComputedStyle(el); return [s.fontSize, s.fontWeight]; });
+  assert.deepEqual(await type('.market-product-category'), ['11px', '500']);
+  assert.equal(await card.locator('.market-product-category').evaluate(el => getComputedStyle(el).letterSpacing), '0.88px');
+  assert.deepEqual(await type('h3'), ['16px', '600']);
+  assert.deepEqual(await type('.market-product-creator'), ['13px', '400']);
+  // A one-line and a two-line title: creators, prices and buttons still line up across the row.
+  const aligned = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll('.catalogue-grid .market-product')].slice(0, 4);
+    cards[1].querySelector('h3 a').textContent = 'A much longer sample model name that certainly runs onto a second line and beyond';
+    const tops = (s) => new Set(cards.map(c => Math.round(c.querySelector(s).getBoundingClientRect().top))).size;
+    return [tops('.market-product-creator'), tops('.market-product-price'), tops('.market-product-view'), Math.round(cards[0].querySelector('h3').getBoundingClientRect().height)];
+  });
+  assert.deepEqual(aligned.slice(0, 3), [1, 1, 1], 'rows line up');
+  assert.equal(aligned[3], 42, 'a short title keeps the room of two lines');
   assert.match(await card.locator('.market-product-price').innerText(), /From\s*₹120(?![\d.])/);
   assert.equal(await card.getByRole('link', { name: 'QA catalogue', exact: true }).getAttribute('href'), '/creators/7');
   assert.equal(await card.getByRole('link', { name: 'View product', exact: true }).getAttribute('href'), '/marketplace/9001');
@@ -262,6 +294,7 @@ try {
   await heart.click();
   await pressed('true');
   await page.mouse.move(2, 2);
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.market-product-save')).color === 'rgb(220, 38, 38)');
   assert.deepEqual(await heart.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el.querySelector('svg')).fill]), ['rgb(220, 38, 38)', 'rgb(220, 38, 38)']);
   assert.equal(await page.locator('.market-product-save[aria-pressed="true"]').count(), 1);
   assert.equal(page.url(), `${base}/marketplace`, 'saving does not open the product');

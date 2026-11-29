@@ -334,7 +334,7 @@ export default function ProductDetailPage() {
             </div>
 
             <div data-flow="product-price" data-state={selectedPrice != null ? "chosen" : fromPrice != null ? "from" : "none"}>
-              <p className="text-3xl font-semibold tabular-nums text-foreground">
+              <p className="product-price">
                 {selectedPrice != null ? (
                   shownPrice?.main
                 ) : fromPrice != null ? (
@@ -353,7 +353,7 @@ export default function ProductDetailPage() {
                 </p>
               )}
               {!onlyFormat && (
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="mt-2 text-sm text-muted-foreground">
                   {purchaseType === "digital" ? "Digital model, one-time purchase"
                     : purchaseType === "physical" ? "Finished print, shipping added at checkout"
                     : offeredFormats.length > 1 ? "Choose a format to see its exact price." : ""}
@@ -497,7 +497,7 @@ export default function ProductDetailPage() {
             <section className="product-section" aria-labelledby="about-heading">
               <h2 id="about-heading">About this design</h2>
               <div>
-              <p id="product-description" className={cn("max-w-[70ch] whitespace-pre-line leading-relaxed text-muted-foreground", !descriptionOpen && "line-clamp-5")}>
+              <p id="product-description" className={cn("max-w-[60ch] whitespace-pre-line leading-[1.65] text-muted-foreground", !descriptionOpen && "line-clamp-5")}>
                 {product.description}
               </p>
               {product.description.length > 260 && (
