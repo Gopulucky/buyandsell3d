@@ -95,10 +95,14 @@ def add_cart_item(
         CartItem.cart_id == cart.id, 
         CartItem.product_id == item_in.product_id
     ).all()
+    digital = payments.is_digital_line(product, item_in.selected_config)
     existing_item = next((item for item in variants
-                          if (item.selected_config or {}) == (item_in.selected_config or {})), None)
+                          if (item.selected_config or {}) == (item_in.selected_config or {})
+                          or (digital and payments.is_digital_line(product, item.selected_config))), None)
 
-    if existing_item:
+    if digital and existing_item:
+        existing_item.quantity = 1  # already in the cart: one licence is all there is to buy
+    elif existing_item:
         if existing_item.quantity + item_in.quantity > 100:
             raise HTTPException(400, "Maximum quantity is 100 per option")
         existing_item.quantity += item_in.quantity
@@ -106,7 +110,7 @@ def add_cart_item(
         new_item = CartItem(
             cart_id=cart.id,
             product_id=item_in.product_id,
-            quantity=item_in.quantity,
+            quantity=1 if digital else item_in.quantity,
             selected_config=item_in.selected_config
         )
         db.add(new_item)
@@ -129,7 +133,7 @@ def update_cart_item(
     if item_in.quantity <= 0:
         db.delete(item)
     else:
-        item.quantity = item_in.quantity
+        item.quantity = 1 if payments.is_digital_line(item.product, item.selected_config) else item_in.quantity
         
     db.commit()
     return load_cart(db, current_user.id)

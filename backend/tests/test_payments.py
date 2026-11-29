@@ -112,7 +112,7 @@ def razorpay(configured, monkeypatch):
 def test_decimal_unit_rounding_and_selected_format_price():
     service = payments()
     assert service.minor_units("29.005") == 2901
-    assert service.price_line(line())["line_minor"] == 5802
+    assert service.price_line(line())["line_minor"] == 2901  # a download: one licence, even on a line of two
     assert service.price_line(line("physical"))["line_minor"] == 24100
 
 
@@ -301,7 +301,7 @@ def seed_cart(db):
     user = User(email="buyer@example.com", hashed_password="unused")
     db.add(user)
     db.flush()
-    item = Product(title="Model", creator_id=user.id, currency="INR", price=29.005,
+    item = Product(title="Model", creator_id=user.id, currency="INR", price=58.02,
                    base_print_price=120.50, status="published", safety_review_status="approved",
                    is_mode_2_active=True, digital_download_enabled=True, is_mode_3_active=True)
     db.add(item)
@@ -309,7 +309,7 @@ def seed_cart(db):
     cart = Cart(user_id=user.id)
     db.add(cart)
     db.flush()
-    db.add(CartItem(cart_id=cart.id, product_id=item.id, quantity=2, selected_config={"purchase_type": "digital"}))
+    db.add(CartItem(cart_id=cart.id, product_id=item.id, quantity=1, selected_config={"purchase_type": "digital"}))
     db.commit()
     return user, item
 
@@ -450,7 +450,7 @@ def test_cart_keeps_digital_and_physical_variants_separate(payment_db):
     add_cart_item(CartItemCreate(product_id=item.id, selected_config={"purchase_type": "physical"}), payment_db, user)
     add_cart_item(CartItemCreate(product_id=item.id, selected_config={"purchase_type": "digital"}), payment_db, user)
     rows = payment_db.query(CartItem).all()
-    assert sorted((row.selected_config["purchase_type"], row.quantity) for row in rows) == [("digital", 3), ("physical", 1)]
+    assert sorted((row.selected_config["purchase_type"], row.quantity) for row in rows) == [("digital", 1), ("physical", 1)]
 
 
 def test_legacy_customer_confirmation_cannot_mark_paid():
@@ -492,7 +492,7 @@ def test_resume_only_retrieves_own_existing_payment(payment_db, razorpay):
     response = service.resume_payment(payment_db, user, snapshot.id)
     assert response["razorpay_order_id"] == "order_bound"
     assert response["payment_status"] == "attempted"
-    assert response["items"] == [{"title": "Model", "purchase_type": "digital", "quantity": 2, "unit_price": 29.01}]
+    assert response["items"] == [{"title": "Model", "purchase_type": "digital", "quantity": 1, "unit_price": 58.02}]
     with pytest.raises(HTTPException) as failure:
         service.resume_payment(payment_db, NS(id=user.id + 1), snapshot.id)
     assert failure.value.status_code == 404
@@ -641,10 +641,19 @@ def start(db, user, key, **extra):
     return payments().start_payment(db, user, CheckoutRequest(idempotency_key=key, **extra))
 
 
-def set_cart_quantity(db, quantity):
+def add_second_download(db):
+    """The shopper keeps shopping: a second download at 29.01 joins the cart."""
     from app.models.cart import CartItem
-    db.query(CartItem).one().quantity = quantity
+    from app.models.product import Product
+    first = db.query(CartItem).one()
+    item = Product(title="Second model", creator_id=db.get(Product, first.product_id).creator_id, currency="INR",
+                   price=29.01, status="published", safety_review_status="approved",
+                   is_mode_2_active=True, digital_download_enabled=True)
+    db.add(item)
+    db.flush()
+    db.add(CartItem(cart_id=first.cart_id, product_id=item.id, quantity=1, selected_config={"purchase_type": "digital"}))
     db.commit()
+    return item
 
 
 def age(db, order_id, minutes=20):
@@ -653,15 +662,15 @@ def age(db, order_id, minutes=20):
     db.commit()
 
 
-def test_cart_survives_checkout_and_only_the_paid_quantity_leaves_it(payment_db, razorpay):
+def test_cart_survives_checkout_and_only_what_was_paid_for_leaves_it(payment_db, razorpay):
     service = payments()
     from app.models.cart import CartItem
     user, _ = seed_cart(payment_db)
     result = start(payment_db, user, "cart-stays-1")
-    assert payment_db.query(CartItem).one().quantity == 2
-    set_cart_quantity(payment_db, 3)  # the customer keeps shopping while the hold is open
+    assert payment_db.query(CartItem).one().quantity == 1
+    later = add_second_download(payment_db)  # the customer keeps shopping while the hold is open
     service.process_event(payment_db, webhook_event(entity=payment(order_id=result["razorpay_order_id"])))
-    assert payment_db.query(CartItem).one().quantity == 1  # only the 2 that were paid for are gone
+    assert payment_db.query(CartItem).one().product_id == later.id  # only what was paid for is gone
 
 
 def test_paying_an_unchanged_cart_empties_it(payment_db, razorpay):
@@ -686,7 +695,7 @@ def test_changing_the_cart_replaces_the_hold(payment_db, razorpay):
     from app.models.order import Order
     user, _ = seed_cart(payment_db)
     first = start(payment_db, user, "first-attempt1")
-    set_cart_quantity(payment_db, 3)
+    add_second_download(payment_db)
     second = start(payment_db, user, "second-attempt")
     assert second["order_id"] != first["order_id"] and second["amount_minor"] == 8703
     assert payment_db.get(Order, first["order_id"]).status == "cancelled"
@@ -698,7 +707,7 @@ def test_replacing_a_hold_is_refused_while_a_payment_is_in_flight(payment_db, ra
     user, _ = seed_cart(payment_db)
     first = start(payment_db, user, "first-attempt1")
     razorpay.payments["pay_1"] = payment(order_id=first["razorpay_order_id"], status="authorized")
-    set_cart_quantity(payment_db, 3)
+    add_second_download(payment_db)
     with pytest.raises(HTTPException) as failure:
         start(payment_db, user, "second-attempt")
     assert failure.value.status_code == 409
@@ -895,7 +904,8 @@ def test_cart_lines_say_why_they_cannot_be_bought(payment_db):
     payment_db.commit()
     assert load_cart(payment_db, user.id).items[0].unavailable_reason == "A product in your cart is no longer available"
     product.status = "published"
-    payment_db.query(CartItem).one().selected_config = {"purchase_type": "physical"}
+    item = payment_db.query(CartItem).one()
+    item.selected_config, item.quantity = {"purchase_type": "physical"}, 2
     stock_row = StockItem(product_id=product.id, seller_id=user.id, on_hand=1)
     payment_db.add(stock_row)
     payment_db.commit()

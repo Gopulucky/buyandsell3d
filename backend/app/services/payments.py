@@ -95,6 +95,16 @@ def _request(method: str, path: str, *, json=None, params=None) -> dict:
         raise ProviderError("Razorpay returned an unreadable response") from error
 
 
+def is_digital_line(product, config) -> bool:
+    """Whether a cart line is a file download. A line with no format counts only when
+    a download is all the listing offers."""
+    kind = (config or {}).get("purchase_type")
+    if kind:
+        return kind == "digital"
+    digital = bool(product.is_mode_2_active and product.digital_download_enabled)
+    return digital and not (product.is_mode_3_active or product.is_mode_4_active)
+
+
 def price_line(item) -> dict:
     product = item.product
     if product.currency != "INR":
@@ -117,8 +127,10 @@ def price_line(item) -> dict:
     config["purchase_type"] = kind
     config["product_title"] = product.title
     config.pop("buy_now", None)  # only direct_line may set this; a cart line cannot claim it
-    return {"product_id": item.product_id, "quantity": item.quantity,
-            "unit_minor": unit, "line_minor": unit * item.quantity, "selected_config": config}
+    # One buyer needs one licence: a download is never charged twice, whatever the line holds.
+    quantity = 1 if kind == "digital" else item.quantity
+    return {"product_id": item.product_id, "quantity": quantity,
+            "unit_minor": unit, "line_minor": unit * quantity, "selected_config": config}
 
 
 def direct_line(db: Session, direct) -> dict:
@@ -219,6 +231,9 @@ def consume_cart(db: Session, order: Order) -> None:
             if remaining <= 0:
                 break
             if item.product_id == line.product_id and (item.selected_config or {}).get("purchase_type") == kind:
+                if kind == "digital":
+                    db.delete(item)  # owned now, even if an older cart line said two
+                    continue
                 taken = min(item.quantity, remaining)
                 remaining -= taken
                 item.quantity -= taken

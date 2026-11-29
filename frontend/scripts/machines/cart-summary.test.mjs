@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadTs } from '../load-ts.mjs';
 
-const { summarizeCart, withQuantity, unitPrice, MAX_QUANTITY } = await loadTs('src/lib/cart-summary.ts');
+const { summarizeCart, withQuantity, unitPrice, lineQuantity, MAX_QUANTITY } = await loadTs('src/lib/cart-summary.ts');
 
 const product = { id: 1, title: 'Bracket', price: 100, base_print_price: 300, currency: 'INR', is_mode_2_active: true, digital_download_enabled: true, is_mode_3_active: true };
 const line = (id, quantity, purchase_type, over = {}) => ({ id, quantity, selected_config: purchase_type ? { purchase_type } : null, product: { ...product, id, ...over } });
@@ -13,12 +13,19 @@ test('prices each line by its chosen format', () => {
   assert.equal(unitPrice(line(1, 1, undefined)), undefined);
 });
 
+test('a digital file counts once, whatever quantity an older cart holds', () => {
+  assert.equal(lineQuantity(line(1, 3, 'digital')), 1);
+  assert.equal(lineQuantity(line(1, 3, 'physical')), 3);
+  const s = summarizeCart([line(1, 3, 'digital')], null);
+  assert.deepEqual([s.itemCount, s.subtotal, s.total], [1, 100, 100]);
+});
+
 test('sums quantities and totals', () => {
-  const s = summarizeCart([line(1, 2, 'digital'), line(2, 1, 'physical')], null);
+  const s = summarizeCart([line(1, 2, 'physical'), line(2, 1, 'digital')], null);
   assert.equal(s.itemCount, 3);
-  assert.equal(s.subtotal, 500);
+  assert.equal(s.subtotal, 700);
   assert.equal(s.discount, 0);
-  assert.equal(s.total, 500);
+  assert.equal(s.total, 700);
   assert.equal(s.currency, 'INR');
   assert.equal(s.issue, null);
   assert.equal(s.canCheckout, true);
@@ -64,7 +71,7 @@ test('withQuantity changes one line, drops it at zero and clamps the top', () =>
 
 test('a line the server says cannot be bought stays visible, blocks checkout and is left out of the total', () => {
   const unavailable = { ...line(2, 1, 'physical'), unavailable_reason: 'Out of stock' };
-  const s = summarizeCart([line(1, 2, 'digital'), unavailable], null);
+  const s = summarizeCart([line(1, 2, 'physical', { base_print_price: 100 }), unavailable], null);
   assert.equal(s.issue, 'unavailable');
   assert.equal(s.unavailableCount, 1);
   assert.equal(s.canCheckout, false);

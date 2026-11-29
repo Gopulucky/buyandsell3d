@@ -217,7 +217,7 @@ try {
     await page.locator('[data-line="12"]').waitFor({ timeout: 20000 });
     assert.equal(await page.locator('[data-line="12"] [data-unavailable]').innerText(), 'Out of stock');
     assert.equal(await page.locator('[data-line="11"] [data-unavailable]').count(), 0);
-    assert.match(await page.locator('[data-total]').innerText(), /58(?![d.])/, 'only the buyable line is in the total');
+    assert.match(await page.locator('[data-total]').innerText(), /29(?![\d.])/, 'only the buyable line is in the total, one licence of it');
     assert.equal(await page.getByRole('button', { name: 'Checkout' }).last().isDisabled(), true);
     assert.equal(await page.locator('[data-flow="cart"]').getAttribute('data-state'), 'blocked');
     await context.close();
