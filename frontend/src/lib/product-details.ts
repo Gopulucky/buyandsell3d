@@ -70,16 +70,22 @@ export function includedRows(
   ]);
 }
 
-/** The few facts a buyer checks first, as short pills. Same rule as the tables: no guesses. */
-export function quickSpecs(product: { versions?: Version[] | null; print_settings?: PrintSettings }): { key: string; label: string }[] {
+/**
+ * The one quiet line beside the price: what you get, the licence and the check.
+ * `format` is null while two formats are on offer, since the picker then says what you get.
+ */
+export function purchaseSummary(
+  product: { versions?: Version[] | null; license_type?: string | null },
+  format: "digital" | "physical" | null,
+): { key: "delivery" | "licence" | "printability"; label: string }[] {
   const version = latest(product);
-  const supports = printRows(product.print_settings).find((row) => row.label === "Supports")?.value;
   const check = version?.printability_report?.status;
-  const entries: [string, string | undefined][] = [
-    ["file", version?.file_format ? [version.file_format, version.file_size ? fileSize(version.file_size) : ""].filter(Boolean).join(" · ") : undefined],
-    ["size", sizeText(version)],
-    ["supports", supports === "Not required" ? "No supports" : supports === "Required" ? "Needs supports" : undefined],
-    ["printability", check && CHECKS[check] ? `Printability: ${CHECKS[check]}` : undefined],
+  const bytes = version?.file_size ? ` (${fileSize(version.file_size)})` : "";
+  const entries: ["delivery" | "licence" | "printability", string | undefined][] = [
+    ["delivery", format === "digital" ? `Instant ${version?.file_format || "digital"} download${bytes}`
+      : format === "physical" ? "Finished print, shipping added at checkout" : undefined],
+    ["licence", product.license_type ? `${product.license_type} licence` : undefined],
+    ["printability", check && CHECKS[check] ? `Printability ${CHECKS[check].toLowerCase()}` : undefined],
   ];
   return entries.flatMap(([key, label]) => (label ? [{ key, label }] : []));
 }

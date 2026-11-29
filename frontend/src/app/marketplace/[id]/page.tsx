@@ -6,10 +6,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Star, Loader2, ChevronRight, Check, Download, Lock } from "lucide-react";
+import { Star, Loader2, ChevronRight, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
-import { includedRows, licenceSummary, printabilityNote, printRows, quickSpecs, type DetailRow } from "@/lib/product-details";
+import { includedRows, licenceSummary, printabilityNote, printRows, purchaseSummary, type DetailRow } from "@/lib/product-details";
 import { discoveryRow } from "@/lib/product-discovery";
 import { storeAvailability } from "@/lib/store-availability";
 import { WishlistButton } from "@/components/shared/wishlist-button";
@@ -285,7 +285,7 @@ export default function ProductDetailPage() {
   // One format means nothing to choose: a line says what you get instead of a lone radio button.
   const onlyFormat = offeredFormats.length === 1 ? offeredFormats[0] : null;
   const licence = licenceSummary(product.license_type);
-  const specs = quickSpecs(product);
+  const summary = purchaseSummary(product, onlyFormat);
   const checkNote = printabilityNote(product);
   const takesPayment = storeAvailability(shelf?.availability).checkout;
   const more = discoveryRow({
@@ -330,7 +330,7 @@ export default function ProductDetailPage() {
           <div className="product-buy" data-flow="buy-box">
             {/* On a phone this block moves above the pictures. */}
             <div className="product-heading">
-              <h1 className="display text-2xl sm:text-3xl lg:text-4xl">{product.title}</h1>
+              <h1 className="display text-2xl lg:text-[1.75rem]">{product.title}</h1>
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
               {product.creator_name && (
                 <p>By{" "}{product.creator_id
@@ -372,53 +372,45 @@ export default function ProductDetailPage() {
                     : offeredFormats.length > 1 ? "Choose a format to see its exact price." : ""}
                 </p>
               )}
-              {!onlyFormat && product.license_type && <div className="flex items-center gap-1 text-sm text-muted-foreground">Licence: {product.license_type}{licenceNote}</div>}
             </div>
 
-            <div>
-              {onlyFormat ? (
-                <div className="format-note" data-flow="format-note">
-                  <Download size={16} aria-hidden="true" />
-                  <span>
-                    {onlyFormat === "digital"
-                      ? `Instant digital download${latestVersion?.file_format ? ` (${latestVersion.file_format})` : ""}`
-                      : "Finished print, shipping added at checkout"}
-                    {product.license_type ? ` · ${product.license_type} licence` : ""}
-                  </span>
-                  {licenceNote}
-                </div>
-              ) : offeredFormats.length > 0 ? (
-                <FormatPicker
-                  product={product}
-                  formats={offeredFormats}
-                  value={purchaseType}
-                  country={country}
-                  onChange={format => { setChosenFormat(format); setCartMessage(""); }}
-                />
-              ) : (
-                <p role="status" className="text-sm text-muted-foreground">
-                  This listing can&apos;t be bought yet. The creator hasn&apos;t switched on a format.
-                </p>
-              )}
-              {purchaseType && !canPurchase && <p role="status" className="text-sm mt-2">This format does not have a purchasable price yet.</p>}
-              {product.currency === "USD" && <p className="text-sm mt-2">Legacy USD listing. INR checkout requires the creator to reprice it.</p>}
-            </div>
-
-            {specs.length > 0 && (
-              <ul className="quick-specs" aria-label="Quick specs">
-                {specs.map((spec) => (
-                  <li key={spec.key} data-spec={spec.key}>
-                    {spec.key === "printability" && <Check size={14} aria-hidden="true" />}{spec.label}
-                    {spec.key === "printability" && checkNote && (
+            {!onlyFormat && (
+              <div>
+                {offeredFormats.length > 0 ? (
+                  <FormatPicker
+                    product={product}
+                    formats={offeredFormats}
+                    value={purchaseType}
+                    country={country}
+                    onChange={format => { setChosenFormat(format); setCartMessage(""); }}
+                  />
+                ) : (
+                  <p role="status" className="text-sm text-muted-foreground">
+                    This listing can&apos;t be bought yet. The creator hasn&apos;t switched on a format.
+                  </p>
+                )}
+              </div>
+            )}
+            {summary.length > 0 && (
+              <div className="buy-summary" data-flow="buy-summary">
+                {summary.map((part, index) => (
+                  <div key={part.key} data-part={part.key}>
+                    <span>{part.label}</span>
+                    {part.key === "licence" && licenceNote}
+                    {part.key === "printability" && checkNote && (
                       <InfoPopover label="What was checked?">
                         <p>{checkNote.summary}</p>
                         {checkNote.issues.length > 0 && <ul className="info-issues">{checkNote.issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>}
                       </InfoPopover>
                     )}
-                  </li>
+                    {part.key === "licence" && index < summary.length - 1 && <span aria-hidden="true">·</span>}
+                  </div>
                 ))}
-              </ul>
+              </div>
             )}
+            {purchaseType && !canPurchase && <p role="status" className="text-sm">This format does not have a purchasable price yet.</p>}
+            {product.currency === "USD" && <p className="text-sm">Legacy USD listing. INR checkout requires the creator to reprice it.</p>}
+
             {/* Print options only appear once a physical print is chosen */}
             {purchaseType === "physical" && (
               <div className="space-y-4">
@@ -461,19 +453,19 @@ export default function ProductDetailPage() {
               </div>
             )}
 
-            {/* Buying this one thing comes first; collecting for later second. */}
+            {/* Calm order: collect first, with Buy now there for anyone in a hurry. */}
             <div className="flex flex-col gap-2">
               <div ref={buyButtons} className="flex flex-col gap-2">
-                <Button variant="buy" onClick={handleBuyNow} disabled={!canPurchase || adding} className="w-full" size="lg">
-                  Buy now
-                </Button>
                 <div className="flex gap-2">
-                  <Button variant="outline" onClick={handleAddToCart} disabled={!canPurchase || adding} aria-busy={adding} size="lg"
-                    className="flex-1 border-transparent bg-primary-surface text-primary-ink hover:border-primary hover:bg-primary-surface hover:text-primary-ink">
+                  <Button onClick={handleAddToCart} disabled={!canPurchase || adding} aria-busy={adding} className="flex-1">
                     {adding ? "Adding…" : "Add to cart"}
                   </Button>
-                  <WishlistButton productId={product.id} label="Save to wishlist" className="h-12 w-12 shrink-0" />
+                  <WishlistButton productId={product.id} label="Save to wishlist" className="h-11 w-11 shrink-0" />
                 </div>
+                <Button variant="outline" onClick={handleBuyNow} disabled={!canPurchase || adding}
+                  className="w-full border-primary/30 text-primary-ink hover:bg-primary-surface hover:text-primary-ink">
+                    Buy now
+                </Button>
               </div>
               <p role="status" className="text-sm text-muted-foreground empty:hidden">{cartMessage}</p>
               {takesPayment && (
@@ -481,13 +473,13 @@ export default function ProductDetailPage() {
                   <li>UPI</li><li>Cards</li><li>Netbanking</li><li><Lock size={12} aria-hidden="true" />Secure checkout</li>
                 </ul>
               )}
-              {sellsDigital && <p className="text-sm text-muted-foreground">Download the file from your orders once payment is confirmed.</p>}
-              <p className="flex flex-wrap gap-x-5 text-sm text-muted-foreground">
-                {/* The promise is the refund policy's own, for digital files. */}
-                <Link href="/refund-policy" className="inline-flex min-h-11 items-center underline">
+              {/* The promise is the refund policy's own, for digital files. */}
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {sellsDigital && "Download from your orders once payment is confirmed. "}
+                <Link href="/refund-policy" className="underline">
                   {sellsDigital ? "File corrupted or not as described? We fix it or refund you." : "Returns and refunds"}
                 </Link>
-                {needsShipping && <Link href="/shipping" className="inline-flex min-h-11 items-center underline">Shipping</Link>}
+                {needsShipping && <>{" "}<Link href="/shipping" className="underline">Shipping</Link></>}
               </p>
             </div>
           </div>
@@ -614,10 +606,11 @@ export default function ProductDetailPage() {
       {canPurchase && buyOffScreen && (
         <div className="product-buybar" data-flow="buy-bar">
           <div className="min-w-0">
-            <p className="truncate text-sm text-muted-foreground">{product.title}</p>
+            {/* What the tap did, since the message by the real buttons is off screen. */}
+            <p className="truncate text-sm text-muted-foreground">{cartMessage || product.title}</p>
             <p className="text-lg font-semibold tabular-nums">{shownPrice?.main}</p>
           </div>
-          <Button variant="buy" onClick={handleBuyNow} disabled={adding} size="lg" className="shrink-0">Buy now</Button>
+          <Button onClick={handleAddToCart} disabled={adding} aria-busy={adding} className="shrink-0">{adding ? "Adding…" : "Add to cart"}</Button>
         </div>
       )}
     </MarketplaceShell>

@@ -65,7 +65,7 @@ unchanged (`slate-*`, `violet-*`, `ember-*`), only their values;
   hero headline 700, line height 1.07, tracking -0.03em; hero sentence 18px, 1.6, at most
   46ch; hero buttons one 15px semibold label. Card: category 11px/500 uppercase, 0.08em;
   title 16px/600 (15px on phones), 1.3, always two lines tall so rows align; creator 13px.
-  Product page: price 32px/700 (28px on phones), -0.02em; description at most 60ch, 1.65;
+  Product page: price 28px/700, -0.02em; description at most 60ch, 1.65;
   fact tables and cells 13px muted keys, 15px/600 values.
 - Prices and measurements use tabular figures.
   Buttons and chips are pill shaped; text fields and pickers have 12px corners (`rounded-lg`).
@@ -124,24 +124,24 @@ unchanged (`slate-*`, `violet-*`, `ember-*`), only their values;
 - Gallery frame is 4:3 like the renders (square on phones), with no white behind pictures.
   A picture leads; the 3D viewer loads only on "View in 3D" (or the 3D thumbnail), or at
   once when a listing has no picture.
-- Same container as the catalogue. Two columns, about 60/40: viewer and then the facts on
-  the left; the purchase column on the right stays on screen while they scroll. At 64rem
-  and below it is one column (name, viewer, price and buttons, facts), and a bottom bar
-  with price and "Buy now" appears while the real buttons are off screen.
-- Buy column order: name, creator, price, one pale-teal line saying what you get when
-  there is a single format (a picker only when there are two), quick-spec pills (file,
-  size, supports, printability), "Buy
-  now" (solid teal), "Add to cart" (pale teal) with the heart beside it, payment methods,
-  delivery note, the refund promise.
-- "What was checked?" is an "i" button on the printability pill and "What's allowed?" one
-  on the licence line (`InfoPopover`): the note floats beside it, one at a time, and the
+- Same container as the catalogue. Viewer and then the facts take the width; a narrow
+  purchase column (360px) sits 48px to the right and scrolls with the page, never pinned
+  (owner's choice, 2026-11-29: a pinned column felt pushy). At 64rem and below it is one
+  column (name, viewer, price and buttons, facts), and a bottom bar with price and "Add to
+  cart" appears while the real buttons are off screen.
+- Buy column order: name, creator, price (28px), a picker only when there are two formats,
+  two quiet lines ("Instant STL download (25 KB)", then "Personal Use licence · Printability
+  passed"), "Add to cart" (solid teal) with the heart beside it, "Buy now" (outlined),
+  payment methods, then one small paragraph: delivery and the refund promise.
+- "What was checked?" is an "i" button beside "Printability passed" and "What's allowed?" one
+  beside the licence (`InfoPopover`): the note floats beside it, one at a time, and the
   purchase column never moves.
 - The 3D viewer asks no other website for anything (lights are in the scene). It shows a
   spinner from the click, gives up after 15 seconds, and then offers "Try again" and
   "View the picture instead" (`preview-fallback.tsx`).
 - The review prompt for non-buyers is a muted sentence with a plain link.
-- Say only what is true. Pills and cells come from the listing (`src/lib/product-details.ts`);
-  a missing fact gets no pill. The printability note describes what
+- Say only what is true. The summary line and cells come from the listing
+  (`src/lib/product-details.ts`); a missing fact is left out. The printability note describes what
   `backend/app/services/printability.py` really checks. The licence summary appears only
   for licences the Terms describe. Payment methods show only when the API reports that
   checkout works. The refund line repeats the refund policy.
@@ -179,8 +179,12 @@ before it.
 
 ## Cart and orders
 
-- Cart: item rows (image, title, format, price, quantity stepper, Remove) beside a
-  "Price details" card; on phones the total and Checkout sit in a fixed bottom bar.
+- Cart: the header's width (`store-container`). Item rows beside a 320px "Price details"
+  card: image, title, format and price on the left, quantity and Remove on the right of
+  the same row (under the details on phones). The summary says "Subtotal (n items)". On
+  phones the total and Checkout sit in a fixed bottom bar.
+- A digital file is one licence: "1 licence" instead of a stepper. The server never adds
+  up or charges a second copy (`payments.is_digital_line`, `lineQuantity`).
   Totals and blocked states come from `src/lib/cart-summary.ts`.
 - Quantity changes show at once and sync in the background; the navbar badge and the
   cart page share one `["cart"]` query (`src/lib/use-cart.ts`).

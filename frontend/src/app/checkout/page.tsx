@@ -14,6 +14,7 @@ import { checkoutVisitor, track } from "@/lib/track-client";
 import { BUY_NOW_PARAM, BUY_NOW_VALUE, buyNowKey, directItemBody, readBuyNow, type BuyNowItem } from "@/lib/buy-now";
 import { HOLD_KEY } from "@/components/marketplace/hold-banner";
 import { purchasePrice, type ProductCardData } from "@/lib/marketplace";
+import { lineQuantity } from "@/lib/cart-summary";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -248,7 +249,7 @@ export default function CheckoutPage() {
           {(!resuming && !checkout ? items : []).map((item) => <div key={item.id} className="border-b pb-3">
             <p className="font-display font-medium">{item.product.title}</p>
             <p className="text-sm text-muted-foreground">{item.selected_config?.purchase_type === "physical" ? "Printed product" : item.selected_config?.purchase_type === "digital" ? "Digital download" : "Selected option"} · Quantity {item.quantity}</p>
-            <p className="font-data">{formatMoney((purchasePrice(item.product, item.selected_config?.purchase_type) ?? item.product.price ?? 0) * item.quantity, item.product.currency)}</p>
+            <p className="font-data">{formatMoney((purchasePrice(item.product, item.selected_config?.purchase_type) ?? item.product.price ?? 0) * lineQuantity(item), item.product.currency)}</p>
           </div>)}
           {checkout?.items.map((item, index) => <div key={index} className="border-b pb-3">
             <p className="font-display font-medium">{item.title}</p><p className="text-sm text-muted-foreground">{item.purchase_type === "physical" ? "Printed product" : "Digital download"} · Quantity {item.quantity}</p>

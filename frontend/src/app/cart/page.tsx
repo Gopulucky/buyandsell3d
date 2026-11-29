@@ -10,7 +10,7 @@ import { api } from "@/lib/api";
 import { productImage, productThumb } from "@/lib/marketplace";
 import { ThumbImage } from "@/components/shared/thumb-image";
 import { formatMoney } from "@/lib/currency";
-import { MAX_QUANTITY, summarizeCart, unitPrice, withQuantity, type CartLine, type Discount } from "@/lib/cart-summary";
+import { lineQuantity, MAX_QUANTITY, summarizeCart, unitPrice, withQuantity, type CartLine, type Discount } from "@/lib/cart-summary";
 import { CART_KEY, useCart, type Cart } from "@/lib/use-cart";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -139,29 +139,38 @@ export default function CartPage() {
     );
   } else {
     body = (
-      <div data-flow="cart" data-state={summary.canCheckout ? "ready" : "blocked"} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div data-flow="cart" data-state={summary.canCheckout ? "ready" : "blocked"} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8">
         <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           {lines.map((line) => {
             const price = unitPrice(line);
+            const quantity = lineQuantity(line);
+            const download = line.selected_config?.purchase_type === "digital";
             return (
               <li key={line.id} data-line={line.id} className="flex gap-3 p-3 sm:gap-4 sm:p-4">
                 <Link href={`/marketplace/${line.product.id}`} className="h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-muted sm:h-28 sm:w-28" aria-label={line.product.title}>
                   <ThumbImage thumb={productThumb(line.product)} original={productImage(line.product)} alt="" width={112} height={112} className="h-full w-full object-cover" />
                 </Link>
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <Link href={`/marketplace/${line.product.id}`} className="line-clamp-2 font-display font-semibold hover:underline">{line.product.title}</Link>
+                {/* Details on the left; quantity and Remove take the free width on the right. */}
+                <div className="flex min-w-0 flex-1 flex-col md:flex-row md:items-center md:gap-8">
+                  <div className="min-w-0 flex-1">
+                  <Link href={`/marketplace/${line.product.id}`} data-line-title className="line-clamp-2 w-fit font-display font-semibold hover:underline">{line.product.title}</Link>
                   <p className={price == null ? "mt-0.5 text-sm text-warning-ink" : "mt-0.5 text-sm text-muted-foreground"}>{formatLabel(line)}</p>
                   {line.unavailable_reason && <p data-unavailable className="mt-0.5 text-sm font-medium text-destructive">{line.unavailable_reason}</p>}
                   <p className={`mt-1 font-data text-lg font-semibold ${line.unavailable_reason ? "text-muted-foreground line-through" : ""}`}>
-                    {price == null ? "Price unavailable" : formatMoney(price * line.quantity, line.product.currency)}
-                    {price != null && line.quantity > 1 && <span className="ml-2 text-sm font-normal text-muted-foreground">{formatMoney(price, line.product.currency)} each</span>}
+                    {price == null ? "Price unavailable" : formatMoney(price * quantity, line.product.currency)}
+                    {price != null && quantity > 1 && <span className="ml-2 text-sm font-normal text-muted-foreground">{formatMoney(price, line.product.currency)} each</span>}
                   </p>
-                  <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-2">
-                    <div className="inline-flex items-center rounded-full border border-border" role="group" aria-label={`Quantity for ${line.product.title}`}>
+                  </div>
+                  <div data-line-controls className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 pt-2 md:flex-nowrap md:gap-x-8 md:pt-0">
+                    {download ? (
+                      <p className="flex min-h-11 items-center text-sm text-muted-foreground md:w-34 md:justify-center">1 licence</p>
+                    ) : (
+                    <div className="inline-flex w-34 items-center justify-between rounded-full border border-border" role="group" aria-label={`Quantity for ${line.product.title}`}>
                       <button type="button" aria-label="Decrease quantity" disabled={line.quantity <= 1} onClick={() => setQuantity(line, line.quantity - 1)} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-muted disabled:opacity-40"><Minus size={16} aria-hidden="true" /></button>
                       <span className="min-w-8 text-center font-data text-sm font-medium" aria-live="polite">{line.quantity}</span>
                       <button type="button" aria-label="Increase quantity" disabled={line.quantity >= MAX_QUANTITY} onClick={() => setQuantity(line, line.quantity + 1)} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-muted disabled:opacity-40"><Plus size={16} aria-hidden="true" /></button>
                     </div>
+                    )}
                     <button type="button" onClick={() => remove(line)} className="min-h-11 text-sm font-medium text-muted-foreground underline underline-offset-4 hover:text-destructive" aria-label={`Remove ${line.product.title}`}>Remove</button>
                   </div>
                 </div>
@@ -170,10 +179,10 @@ export default function CartPage() {
           })}
         </ul>
 
-        <aside aria-label="Price details" className="rounded-xl border border-border bg-card p-5 lg:sticky lg:top-24">
+        <aside aria-label="Price details" className="rounded-xl border border-border/80 bg-card p-5 lg:sticky lg:top-24">
           <h2 className="mb-4 font-display text-lg font-semibold">Price details</h2>
           <dl className="space-y-3 text-sm">
-            <div className="flex justify-between"><dt>Price ({summary.itemCount} {summary.itemCount === 1 ? "item" : "items"})</dt><dd className="font-data">{money(summary.subtotal)}</dd></div>
+            <div className="flex justify-between"><dt>Subtotal ({summary.itemCount} {summary.itemCount === 1 ? "item" : "items"})</dt><dd className="font-data">{money(summary.subtotal)}</dd></div>
             {summary.discount > 0 && discount && <div className="flex justify-between text-success-ink"><dt>Coupon {discount.code}</dt><dd className="font-data">−{money(summary.discount)}</dd></div>}
             <div className="flex justify-between"><dt>Delivery</dt><dd className="text-muted-foreground">Calculated at checkout</dd></div>
             <div className="flex justify-between border-t border-border pt-3 text-base font-semibold"><dt>Total</dt><dd className="font-data" data-total>{money(summary.total)}</dd></div>
@@ -205,7 +214,7 @@ export default function CartPage() {
 
   return (
     <MarketplaceShell>
-      <div className={`mx-auto max-w-6xl px-4 pt-6 sm:px-6 ${showBar ? "pb-32 lg:pb-16" : "pb-16"}`}>
+      <div className={`store-container pt-6 ${showBar ? "pb-32 lg:pb-16" : "pb-16"}`}>
         <div className="mb-5 flex items-baseline justify-between gap-4">
           <h1 className="font-display text-2xl font-semibold sm:text-3xl">
             Cart{showBar && <span className="ml-2 text-lg font-normal text-muted-foreground">({lines.length})</span>}

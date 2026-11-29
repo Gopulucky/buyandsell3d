@@ -36,11 +36,16 @@ export function unitPrice(line: CartLine): number | undefined {
   return purchasePrice(line.product, line.selected_config?.purchase_type);
 }
 
+/** A download is one licence per buyer, whatever quantity an older cart line holds. */
+export function lineQuantity(line: Pick<CartLine, "quantity" | "selected_config">): number {
+  return line.selected_config?.purchase_type === "digital" ? 1 : line.quantity;
+}
+
 /** Everything the cart's price card and checkout button need, in one place. */
 export function summarizeCart(lines: CartLine[], discount: Discount | null): CartSummary {
   const currencies = new Set(lines.map((line) => line.product.currency || "INR"));
   const currency = currencies.values().next().value || "INR";
-  const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
+  const itemCount = lines.reduce((sum, line) => sum + lineQuantity(line), 0);
   const prices = lines.map(unitPrice);
   const unpriced = prices.some((price) => price == null);
   const unavailableCount = lines.filter((line) => !!line.unavailable_reason).length;
@@ -51,7 +56,7 @@ export function summarizeCart(lines: CartLine[], discount: Discount | null): Car
   else if (unavailableCount > 0) issue = "unavailable";
 
   const subtotal = unpriced ? null
-    : lines.reduce((sum, line, i) => sum + (line.unavailable_reason ? 0 : (prices[i] as number) * line.quantity), 0);
+    : lines.reduce((sum, line, i) => sum + (line.unavailable_reason ? 0 : (prices[i] as number) * lineQuantity(line)), 0);
   let off = 0;
   if (subtotal != null && discount) {
     if (discount.percent_off) off = subtotal * (Math.min(Math.max(discount.percent_off, 0), 100) / 100);

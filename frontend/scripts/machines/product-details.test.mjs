@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadTs } from '../load-ts.mjs';
 
-const { includedRows, printRows, quickSpecs, printabilityNote, licenceSummary } = await loadTs('src/lib/product-details.ts');
+const { includedRows, printRows, purchaseSummary, printabilityNote, licenceSummary } = await loadTs('src/lib/product-details.ts');
 const rows = (list) => Object.fromEntries(list.map((row) => [row.label, row.value]));
 
 const version = { is_latest: true, file_format: 'STL', file_size: 1_258_291, printability_report: { status: 'pass', volume_mm3: 357300, dimensions: { x: 44, y: 35.4, z: 9 } } };
@@ -31,15 +31,16 @@ test('print settings come only from what was saved, in either stored shape', () 
   for (const nothing of [undefined, null, {}, { layer_height: 0, recommended_materials: [] }]) assert.deepEqual(printRows(nothing), []);
 });
 
-test('the quick facts beside the price are only what the listing has', () => {
-  const settings = { supports: 'none' };
-  assert.deepEqual(quickSpecs({ versions: [version], print_settings: settings }).map((spec) => spec.label),
-    ['STL · 1.2 MB', '44 × 35 × 9 mm', 'No supports', 'Printability: Passed']);
-  assert.deepEqual(quickSpecs({ versions: [version], print_settings: { supports_required: true } }).map((spec) => spec.label)[2], 'Needs supports');
-  // No saved print setting, no supports claim: a passed check does not mean "no supports".
-  assert.deepEqual(quickSpecs({ versions: [version], print_settings: {} }).map((spec) => spec.label),
-    ['STL · 1.2 MB', '44 × 35 × 9 mm', 'Printability: Passed']);
-  assert.deepEqual(quickSpecs({}), []);
+test('one quiet line beside the price says what you get, from the listing only', () => {
+  const line = (product, format) => purchaseSummary(product, format).map((part) => part.label);
+  const listing = { versions: [version], license_type: 'Personal Use' };
+  assert.deepEqual(line(listing, 'digital'), ['Instant STL download (1.2 MB)', 'Personal Use licence', 'Printability passed']);
+  assert.deepEqual(line(listing, 'physical'), ['Finished print, shipping added at checkout', 'Personal Use licence', 'Printability passed']);
+  // Two formats on offer: the picker says what you get, so the line does not.
+  assert.deepEqual(line(listing, null), ['Personal Use licence', 'Printability passed']);
+  const warned = { versions: [{ is_latest: true, printability_report: { status: 'warning' } }] };
+  assert.deepEqual(line(warned, 'digital'), ['Instant digital download', 'Printability passed with warnings']);
+  assert.deepEqual(line({ versions: [{ is_latest: true, printability_report: { status: 'pending' } }] }, null), []);
 });
 
 test('the printability result says what was checked, and lists any warnings', () => {

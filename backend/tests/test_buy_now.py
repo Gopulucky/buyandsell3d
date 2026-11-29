@@ -41,12 +41,12 @@ def pay(db, service, order):
 
 def test_direct_item_buys_only_that_product_and_ignores_the_cart(payment_db):
     service = payments()
-    user, cart_product = seed_cart(payment_db)  # cart: cart_product x2
+    user, cart_product = seed_cart(payment_db)  # cart: cart_product (digital)
     other = second_product(payment_db, user.id)
     order = service.prepare_order(payment_db, user, direct(other.id))
     assert [(i.product_id, i.quantity) for i in order.items] == [(other.id, 1)]
     assert order.amount_minor == 5000 and order.shipping_cost == 0
-    assert cart_lines(payment_db) == [(cart_product.id, "digital", 2)]
+    assert cart_lines(payment_db) == [(cart_product.id, "digital", 1)]
 
 
 def test_a_direct_order_works_with_an_empty_cart(payment_db):
@@ -68,18 +68,18 @@ def test_paying_a_direct_order_leaves_the_cart_untouched(payment_db):
     payment_db.commit()
     assert pay(payment_db, service, order) is True
     payment_db.commit()
-    assert cart_lines(payment_db) == [(cart_product.id, "digital", 2)]
+    assert cart_lines(payment_db) == [(cart_product.id, "digital", 1)]
 
 
 def test_paying_a_direct_order_for_a_product_also_in_the_cart_keeps_the_cart_line(payment_db):
     service = payments()
-    user, cart_product = seed_cart(payment_db)  # cart already holds cart_product x2 (digital)
+    user, cart_product = seed_cart(payment_db)  # cart already holds cart_product (digital)
     order = service.prepare_order(payment_db, user, direct(cart_product.id))
     order.razorpay_order_id = "order_x"
     payment_db.commit()
     assert pay(payment_db, service, order) is True
     payment_db.commit()
-    assert cart_lines(payment_db) == [(cart_product.id, "digital", 2)]
+    assert cart_lines(payment_db) == [(cart_product.id, "digital", 1)]
 
 
 def test_a_cart_hold_is_not_reused_for_a_direct_purchase_of_the_same_product(payment_db):
