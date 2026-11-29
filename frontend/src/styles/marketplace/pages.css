@@ -39,9 +39,10 @@
 .product-section--wide { display: block; padding-bottom: 0; }
 .product-section--wide > h2 { margin-bottom: var(--space-lg); }
 .spec-table { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-2xl); }
-.spec-table > div { display: flex; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-sm); border-bottom: 1px solid var(--color-border); font-size: var(--store-small); }
-.spec-table dt { color: var(--color-muted-foreground); }
-.spec-table dd { text-align: right; font-weight: 500; overflow-wrap: anywhere; }
+.spec-table > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); padding-block: var(--space-sm); border-bottom: 1px solid var(--color-border); }
+/* Quiet keys, strong values: the answer is read first. */
+.spec-table dt { font-size: 0.8125rem; color: var(--color-muted-foreground); }
+.spec-table dd { text-align: right; font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-foreground); overflow-wrap: anywhere; }
 @media (max-width: 64rem) {
   /* One column: the name, then the pictures, then price and buttons, then the facts. */
   .product-layout { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-md); }
@@ -75,7 +76,10 @@
 .spec-cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-sm); }
 .spec-cells > div { padding: 0.75rem 0.875rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-card); }
 .spec-cells dt { font-size: 0.8125rem; color: var(--color-muted-foreground); }
-.spec-cells dd { font-weight: 600; overflow-wrap: anywhere; }
+.spec-cells dd { font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* The price anchors the purchase column. */
+.product-price { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--color-foreground); }
+@media (max-width: 40rem) { .product-price { font-size: 1.75rem; } }
 
 /* Phones and tablets: price and Buy now stay in reach once the buttons are off screen. */
 .product-buybar { display: none; }

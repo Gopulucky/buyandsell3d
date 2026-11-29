@@ -61,6 +61,13 @@ unchanged (`slate-*`, `violet-*`, `ember-*`), only their values;
   designer supplies vector files, replace the paths. Never smaller than 20px high.
 - Space Grotesk: logo, headings, product names (class `.display` for titles, sentence
   case). Inter: navigation, descriptions, prices, buttons. Weights 400, 500, 600, 700.
+- Type sizes (owner's brief, 2026-11-29):
+  hero headline 700, line height 1.07, tracking -0.03em; hero sentence 18px, 1.6, at most
+  46ch; hero buttons one 15px semibold label. Card: category 11px/500 uppercase, 0.08em;
+  title 16px/600 (15px on phones), 1.3, always two lines tall so rows align; creator 13px.
+  Product page: price 32px/700 (28px on phones), -0.02em; description at most 60ch, 1.65;
+  fact tables and cells 13px muted keys, 15px/600 values.
+- Prices and measurements use tabular figures.
   Buttons and chips are pill shaped; text fields and pickers have 12px corners (`rounded-lg`).
 - Currency and measurements: Inter with tabular numerals.
 - Font variables belong on `html` so root theme aliases resolve correctly.

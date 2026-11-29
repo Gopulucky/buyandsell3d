@@ -256,7 +256,7 @@ export default function CheckoutPage() {
           </div>)}
           {checkout?.shipping_address && <p className="text-sm">Deliver to {checkout.shipping_address.name}, {checkout.shipping_address.street}, {checkout.shipping_address.city}, {checkout.shipping_address.state} {checkout.shipping_address.zip}, India.</p>}
           {checkout ? <><p>Your order details are saved. Payment is confirmed securely by the payment provider.</p>
-            <dl className="space-y-3 text-sm"><div className="flex justify-between"><dt>Items</dt><dd>{formatMoney(checkout.subtotal, checkout.currency)}</dd></div>
+            <dl className="space-y-3 text-sm tabular-nums"><div className="flex justify-between"><dt>Items</dt><dd>{formatMoney(checkout.subtotal, checkout.currency)}</dd></div>
               {checkout.subtotal + checkout.shipping_cost > checkout.total && <div className="flex justify-between"><dt>Discount</dt><dd>{formatMoney(checkout.subtotal + checkout.shipping_cost - checkout.total, checkout.currency)}</dd></div>}
               <div className="flex justify-between"><dt>Shipping</dt><dd>{formatMoney(checkout.shipping_cost, checkout.currency)}</dd></div>
               <div className="flex justify-between font-semibold text-base"><dt>Total to pay</dt><dd>{formatMoney(checkout.total, checkout.currency)}</dd></div></dl></> :

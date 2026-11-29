@@ -169,6 +169,27 @@ try {
   const price = page.locator('[data-flow="product-price"]');
   assert.equal(await price.getAttribute('data-state'), 'chosen', 'a single-format listing has its format chosen already');
   assert.match(await price.innerText(), /₹199(?![d.])/);
+  // Numbers are anchored and line up: a big tight price, quiet keys, strong values.
+  const typeOf = (selector) => page.locator(selector).first().evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { size: s.fontSize, weight: s.fontWeight, tracking: s.letterSpacing, figures: s.fontVariantNumeric, color: s.color };
+  });
+  const amount = await typeOf('[data-flow="product-price"] > p');
+  assert.deepEqual([amount.size, amount.weight, amount.tracking, amount.figures], ['32px', '700', '-0.64px', 'tabular-nums']);
+  const [key, value] = [await typeOf('.spec-table dt'), await typeOf('.spec-table dd')];
+  assert.deepEqual([key.size, value.size, value.weight, value.figures], ['13px', '15px', '600', 'tabular-nums']);
+  assert.notEqual(key.color, value.color);
+  assert.equal((await typeOf('.spec-cells dd')).figures, 'tabular-nums');
+  const about = await page.locator('#product-description').evaluate((el) => {
+    const s = getComputedStyle(el);
+    const probe = el.appendChild(Object.assign(document.createElement('span'), { textContent: '0'.repeat(10) }));
+    probe.style.whiteSpace = 'nowrap';
+    const ch = probe.getBoundingClientRect().width / 10;
+    probe.remove();
+    return { measure: parseFloat(s.maxWidth) / ch, leading: parseFloat(s.lineHeight) / parseFloat(s.fontSize) };
+  });
+  assert.ok(about.measure <= 61, `description measure is ${about.measure}ch`);
+  assert.ok(Math.abs(about.leading - 1.65) < 0.01, `description line height ${about.leading}`);
   // What the buyer gets, once each, before paying.
   const included = await page.getByRole('region', { name: "What's included" }).innerText();
   for (const fact of ['1 × STL file (2 KB)', '80 × 120 × 160 mm', '357.3 cm³', 'Passed', 'Personal Use', 'Download after payment']) assert.ok(included.includes(fact), fact);
@@ -308,6 +329,8 @@ try {
   await heart.click();
   await shopper.page.waitForFunction(() => document.querySelector('.product-buy .wishlist-button')?.getAttribute('aria-pressed') === 'true');
   await shopper.page.mouse.move(2, 2);
+  // The colour fades in over 200ms, so wait for it to arrive.
+  await shopper.page.waitForFunction(() => getComputedStyle(document.querySelector('.product-buy .wishlist-button')).color === 'rgb(220, 38, 38)');
   assert.deepEqual(await look(), ['true', 'rgb(220, 38, 38)', 'rgb(220, 38, 38)']);
   if (process.env.SMOKE_SHOTS) await shopper.page.screenshot({ path: `${process.env.SMOKE_SHOTS}/product-saved.png` });
   await shopper.page.reload();

@@ -101,8 +101,10 @@
 .market-product-badge--digital { background: var(--format-digital); color: var(--format-digital-ink); }
 .market-product-badge--file { background: var(--color-card); color: var(--color-foreground); border: 1px solid var(--color-border); }
 .market-product--card .market-product-info { padding: var(--space-md); gap: 0.25rem; }
-.market-product-category { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted-foreground); }
-.market-product--card .market-product-creator { margin-top: 0; }
+.market-product-category { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted-foreground); }
+.market-product--card .market-product-creator { margin-top: 0; font-size: 0.8125rem; }
+/* Always two lines tall, so creators, prices and buttons line up across a row. */
+.market-product--card h3 { font-size: 1rem; font-weight: 600; line-height: 1.3; min-height: 2.6em; }
 .market-product-buy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-top: auto; padding-top: var(--space-sm); border-top: 1px solid var(--color-border); }
 .market-product--card .market-product-info > :nth-last-child(2) { margin-bottom: var(--space-sm); }
 .market-product-price { display: flex; flex-direction: column; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.3; }
@@ -129,8 +131,8 @@
   .catalogue-head p { display: none; }
   .catalogue-controls { padding-block: var(--space-sm); }
   .market-product--card .market-product-info { padding: 0.625rem; }
-  .market-product--card h3 { font-size: var(--store-small); line-height: 1.3; }
-  .market-product--card .market-product-creator { font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .market-product--card h3 { font-size: 0.9375rem; }
+  .market-product--card .market-product-creator { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .market-product--card .market-product-badge { font-size: 0.6875rem; padding-inline: 0.5rem; }
   .market-product-buy { flex-direction: column; align-items: stretch; }
   .market-product-price { font-size: 1rem; }

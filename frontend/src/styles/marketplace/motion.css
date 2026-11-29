@@ -4,11 +4,11 @@
    (below them on a phone), with product cards still on the first screen. */
 .home-hero { padding-block: clamp(var(--space-md), 2.5vw, var(--space-xl)) var(--space-lg); }
 .home-hero-copy { max-width: 40rem; }
-.home-hero h1 { font-size: clamp(2.25rem, 1.1rem + 4.4vw, 4.75rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1; }
-.home-hero-lead { margin-top: var(--space-md); max-width: 32rem; font-size: 1.125rem; color: var(--color-muted-foreground); text-wrap: pretty; }
+.home-hero h1 { font-size: clamp(2.25rem, 1.1rem + 4.4vw, 4.75rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.07; }
+.home-hero-lead { margin-top: var(--space-md); max-width: 46ch; font-size: 1.125rem; line-height: 1.6; color: var(--color-muted-foreground); text-wrap: pretty; }
 /* Two buttons: the first is solid (what can be bought today), the second outlined. */
 .home-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: var(--space-xl); }
-.home-actions a { padding-inline: var(--space-lg); }
+.home-actions a { padding-inline: var(--space-lg); font-size: 0.9375rem; font-weight: 600; }
 .home-actions a:hover { box-shadow: 0 6px 16px -8px rgb(18 22 25 / 0.35); }
 .home-actions a[data-emphasis="secondary"] { color: var(--color-primary-ink); }
 .home-soon { padding: 0.0625rem 0.5rem; border-radius: var(--radius-full); background: var(--format-digital); color: var(--format-digital-ink); font-size: 0.75rem; }
