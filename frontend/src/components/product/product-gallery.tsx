@@ -10,19 +10,24 @@ import type { GalleryItem } from "@/lib/product-gallery";
  * The product page's media: one large stage and a strip of clickable thumbnails
  * beneath it (3D model, every uploaded image, every uploaded video). Picking a
  * thumbnail swaps the stage, so each uploaded view of the product can be seen
- * full size. The 3D viewer is passed in so three.js stays lazy-loaded by the page.
+ * full size. The 3D viewer is passed in so three.js stays lazy-loaded by the page,
+ * and it is only mounted once someone asks for 3D (or there is no picture).
  */
 export function ProductGallery({
   items,
   title,
   renderModel,
+  onModelOpen,
 }: {
   items: GalleryItem[];
   title: string;
   renderModel: (url: string) => ReactNode;
+  /** The shopper asked for, or touched, the 3D view. */
+  onModelOpen?: () => void;
 }) {
   const [selectedKey, setSelectedKey] = useState<string | undefined>(items[0]?.key);
   const [failed, setFailed] = useState<string[]>([]);
+  const [modelOpened, setModelOpened] = useState(false);
   // If the selected slide disappears (the product refetched), fall back to the first one.
   const selected = items.find((item) => item.key === selectedKey) ?? items[0];
   const model = items.find((item) => item.kind === "model");
@@ -36,16 +41,25 @@ export function ProductGallery({
   }
 
   const imageCount = items.filter((item) => item.kind === "image").length;
+  const select = (item: GalleryItem) => {
+    setSelectedKey(item.key);
+    if (item.kind === "model") { setModelOpened(true); onModelOpen?.(); }
+  };
 
   return (
     <div data-flow="product-gallery" data-selected={selected.kind} className="space-y-3">
       {/* 4:3, the shape of the renders; square on a phone so the 3D view has room. */}
       <div className="relative aspect-square sm:aspect-[4/3] max-h-[78vh] w-full rounded-[var(--store-radius)] border border-border overflow-hidden bg-muted">
         {/* The viewer stays mounted while an image is shown, so coming back keeps the model and the camera. */}
-        {model && (
-          <div className={cn("absolute inset-0", selected.kind !== "model" && "hidden")}>
+        {model && (modelOpened || selected.kind === "model") && (
+          <div className={cn("absolute inset-0", selected.kind !== "model" && "hidden")} onPointerDownCapture={onModelOpen}>
             {renderModel(model.url)}
           </div>
+        )}
+        {model && selected.kind === "image" && (
+          <button type="button" className="gallery-3d" onClick={() => select(model)}>
+            <Box size={18} aria-hidden="true" /> View in 3D
+          </button>
         )}
         {selected.kind === "image" && (
           failed.includes(selected.url) ? (
@@ -96,7 +110,7 @@ export function ProductGallery({
               <button
                 key={item.key}
                 type="button"
-                onClick={() => setSelectedKey(item.key)}
+                onClick={() => select(item)}
                 aria-label={`Show ${label.toLowerCase()}`}
                 aria-pressed={active}
                 data-kind={item.kind}

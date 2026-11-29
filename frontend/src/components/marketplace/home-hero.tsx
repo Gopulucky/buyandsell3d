@@ -2,26 +2,38 @@
 
 import Link from "next/link";
 import { Download, Package } from "lucide-react";
-import { heroSentence, printedTile, type StoreAvailability } from "@/lib/store-availability";
+import { heroSentence, type StoreAvailability } from "@/lib/store-availability";
 import { openAudiencePopup } from "@/lib/audience-schedule";
+import { Button } from "@/components/ui/button";
 
 /**
  * The top of the home page: what the shop sells, the two ways to buy, and the
  * brand photograph (beside the headline on wide screens, below it on a phone).
  */
 export function HomeHero({ availability }: { availability: StoreAvailability }) {
-  const printed = printedTile(availability);
-  const printedLink = (
-    <Link href="/marketplace?format=physical" className="home-tile home-tile--printed" data-state={printed.comingSoon ? "coming-soon" : "available"}>
-      <Package aria-hidden="true" />
-      <span><strong>Printed products</strong><small>{printed.caption}</small></span>
-    </Link>
+  const { printed } = availability;
+  // The first button is the solid one: lead with what can be bought today.
+  const emphasis = (primary: boolean) => ({
+    variant: primary ? "default" as const : "outline" as const,
+    emphasis: primary ? "primary" : "secondary",
+  });
+  const digital = emphasis(!printed);
+  const prints = emphasis(printed);
+  const digitalButton = (
+    <Button asChild size="lg" variant={digital.variant}>
+      <Link href="/marketplace?format=digital" data-emphasis={digital.emphasis}>
+        <Download size={18} aria-hidden="true" />Browse digital models
+      </Link>
+    </Button>
   );
-  const digitalLink = (
-    <Link href="/marketplace?format=digital" className="home-tile home-tile--digital">
-      <Download aria-hidden="true" />
-      <span><strong>Digital models</strong><small>Files for your 3D printer</small></span>
-    </Link>
+  const printedButton = (
+    <Button asChild size="lg" variant={prints.variant}>
+      <Link href="/marketplace?format=physical" data-emphasis={prints.emphasis}>
+        {printed
+          ? <><Package size={18} aria-hidden="true" />Shop printed products</>
+          : <>Printed products <span className="home-soon">Soon</span></>}
+      </Link>
+    </Button>
   );
   return (
     <section className="home-hero" aria-labelledby="home-title">
@@ -29,11 +41,10 @@ export function HomeHero({ availability }: { availability: StoreAvailability }) 
         <div className="home-hero-copy">
           <h1 id="home-title" className="display">Ideas you can hold.</h1>
           <p className="home-hero-lead">{heroSentence(availability)}</p>
-          {/* Lead with what can be bought today: digital models while printing is closed. */}
-          <div className="home-tiles">
-            {printed.comingSoon ? <>{digitalLink}{printedLink}</> : <>{printedLink}{digitalLink}</>}
+          <div className="home-actions">
+            {printed ? <>{printedButton}{digitalButton}</> : <>{digitalButton}{printedButton}</>}
           </div>
-          {printed.comingSoon && <button type="button" className="market-text-link home-hero-ask" onClick={openAudiencePopup}>Tell us what you’d like us to make</button>}
+          {!printed && <button type="button" className="market-text-link home-hero-ask" onClick={openAudiencePopup}>Tell us what you’d like us to make</button>}
         </div>
         <div className="home-hero-photo">
           {/* Pre-sized copies in public/hero, so no image service is needed. */}

@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
-import type { ProductCardData } from "@/lib/marketplace";
+import { showsFormatTags, type ProductCardData } from "@/lib/marketplace";
 import { MarketplaceShell } from "@/components/layout/marketplace-shell";
 import { ProductCard } from "@/components/shared/product-card";
 import { FollowButton } from "@/components/creator/follow-button";
@@ -95,7 +95,7 @@ export default function CreatorPage() {
               <p role="alert" className="text-sm text-destructive">The designs couldn&apos;t load. Refresh to try again.</p>
             ) : (
               <div className="catalogue-grid">
-                {(products.data ?? []).map((p) => <ProductCard key={p.id} p={p} />)}
+                {(products.data ?? []).map((p) => <ProductCard key={p.id} p={p} showType={showsFormatTags(products.data ?? [])} />)}
               </div>
             )}
           </>

@@ -1,4 +1,4 @@
-/* Hallmark · component: home hero + printed-block cards · design-system: design.md · genre: modern-minimal · signature: printed layers under every card · v2.0.0 */
+/* Hallmark · component: home hero + product cards · design-system: design.md · genre: modern-minimal · v3.0.0 */
 
 /* ---- Home hero: headline and the two ways to buy beside the brand photograph
    (below them on a phone), with product cards still on the first screen. */
@@ -6,25 +6,18 @@
 .home-hero-copy { max-width: 40rem; }
 .home-hero h1 { font-size: clamp(2.25rem, 1.1rem + 4.4vw, 4.75rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1; }
 .home-hero-lead { margin-top: var(--space-md); max-width: 32rem; font-size: 1.125rem; color: var(--color-muted-foreground); text-wrap: pretty; }
-.home-hero .home-tiles { margin-top: var(--space-xl); max-width: 30rem; gap: var(--space-md); }
-.home-hero .home-tile { gap: var(--space-sm); min-height: 4.25rem; padding: var(--space-sm) var(--space-md); }
-.home-hero .home-tile svg { width: 1.25rem; height: 1.25rem; }
-.home-hero .home-tile strong { font-family: var(--font-sans); font-size: 1rem; font-weight: 600; }
-.home-hero .home-tile small { margin-top: 0; font-size: 0.8125rem; }
-.home-hero-ask { margin-top: var(--space-md); }
+/* Two buttons: the first is solid (what can be bought today), the second outlined. */
+.home-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: var(--space-xl); }
+.home-actions a { padding-inline: var(--space-lg); }
+.home-actions a:hover { box-shadow: 0 6px 16px -8px rgb(18 22 25 / 0.35); }
+.home-actions a[data-emphasis="secondary"] { color: var(--color-primary-ink); }
+.home-soon { padding: 0.0625rem 0.5rem; border-radius: var(--radius-full); background: var(--format-digital); color: var(--format-digital-ink); font-size: 0.75rem; }
+.home-hero-ask { display: flex; width: fit-content; margin-top: var(--space-md); color: var(--color-muted-foreground); text-decoration-line: none; cursor: pointer; }
+.home-hero-ask:is(:hover, :focus-visible) { text-decoration-line: underline; }
 @media (max-width: 35rem) {
-  /* Tight on the smallest phones, so a product still shows on the first screen. */
+  /* Stacked and full width on phones; tighter, so a product still shows on the first screen. */
   .home-hero { padding-bottom: var(--space-sm); }
-  .home-hero .home-tiles { margin-top: var(--space-lg); }
-  .home-hero .home-tile { flex-direction: row; align-items: center; }
-  .home-hero .home-tile svg { display: none; }
-  .home-hero .home-tile strong { font-size: 0.9375rem; }
-}
-/* At 320-368px each button has little room: trim it so a format name never wraps. */
-@media (max-width: 23rem) {
-  .home-hero .home-tiles { gap: var(--space-sm); }
-  .home-hero .home-tile { padding-inline: var(--space-xs); }
-  .home-hero .home-tile strong { font-size: 0.8125rem; }
+  .home-actions { flex-direction: column; gap: var(--space-xs); margin-top: var(--space-md); }
 }
 .home-hero-photo { margin-top: var(--space-sm); }
 .home-hero-photo img { display: block; width: 100%; height: auto; border-radius: var(--store-radius); }
@@ -33,30 +26,11 @@
   .home-hero-photo { margin-top: 0; }
 }
 
-/* ---- The printed block ------------------------------------------------------
-   Alternating hard lines under a face read as stacked print layers, so a card
-   or button looks like a solid object. Pointing at it lifts it by one layer
-   pair; pressing sets it down. */
-.market-product--card,
-.home-hero .home-tile {
-  --layers: 0 2px 0 var(--layer-gap), 0 3px 0 var(--layer-line), 0 5px 0 var(--layer-gap), 0 6px 0 var(--layer-line), 0 8px 0 var(--layer-gap), 0 9px 0 var(--layer-line);
-  box-shadow: var(--layers);
-  transition: transform var(--motion-hover) var(--store-ease), box-shadow var(--motion-hover) var(--store-ease);
-}
-.home-hero .home-tile--printed { --layer-line: var(--color-violet-12); border: 0; }
-.dark .home-hero .home-tile--printed { --layer-line: var(--color-violet-6); }
-.market-product--card:hover,
-.market-product--card:focus-within,
-.home-hero .home-tile:hover,
-.home-hero .home-tile:focus-visible {
-  opacity: 1;
-  transform: translateY(-2px);
-  box-shadow: var(--layers), 0 11px 0 var(--layer-gap), 0 12.5px 0 var(--color-ember);
-}
-.home-hero .home-tile--printed:hover, .home-hero .home-tile--printed:focus-visible { --layer-line: var(--color-violet-12); }
-.dark .home-hero .home-tile--printed:hover { --layer-line: var(--color-violet-6); }
-.home-hero .home-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--layer-gap), 0 2px 0 var(--layer-line); }
+/* ---- Product cards: flat at rest, a small lift when pointed at. ------------- */
+.market-product--card { transition: transform var(--motion-hover) var(--store-ease), box-shadow var(--motion-hover) var(--store-ease); }
+.market-product--card:is(:hover, :focus-within) { transform: translateY(-3px); box-shadow: 0 12px 24px -14px rgb(18 22 25 / 0.3); }
+.dark .market-product--card:is(:hover, :focus-within) { box-shadow: 0 12px 24px -14px rgb(0 0 0 / 0.8); }
 
 @media (prefers-reduced-motion: reduce) {
-  .market-product--card, .home-hero .home-tile { transition: none !important; }
+  .market-product--card { transition: none !important; }
 }

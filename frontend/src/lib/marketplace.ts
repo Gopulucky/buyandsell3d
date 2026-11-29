@@ -25,7 +25,7 @@ export interface ProductCardData {
   is_mode_3_active?: boolean;
   is_mode_4_active?: boolean;
   media?: MediaItem[];
-  versions?: { is_latest?: boolean; printability_report?: { status: string } | null }[];
+  versions?: { is_latest?: boolean; file_format?: string | null; printability_report?: { status: string } | null }[];
 }
 
 export interface HomepageData {
@@ -45,6 +45,16 @@ export function availableFormats(product: ProductCardData): PurchaseType[] {
   if (product.is_mode_2_active && product.digital_download_enabled) formats.push("digital");
   if (product.is_mode_3_active || product.is_mode_4_active) formats.push("physical");
   return formats;
+}
+
+/** Digital/Printed tags are worth their space only where a grid has both kinds to tell apart. */
+export function showsFormatTags(products: ProductCardData[], filter?: string): boolean {
+  return !filter && products.some((product) => availableFormats(product).includes("physical"));
+}
+
+/** File type of the latest upload, such as "STL"; nothing when the listing does not say. */
+export function fileFormat(product: ProductCardData): string | undefined {
+  return product.versions?.find((version) => version.is_latest)?.file_format || undefined;
 }
 
 /** An explicit offered format is required; an unpriced print cannot be bought. */

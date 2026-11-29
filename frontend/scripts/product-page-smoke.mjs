@@ -58,8 +58,16 @@ const product = {
   media,
 };
 
-async function open(reducedMotion) {
-  const context = await browser.newContext({ reducedMotion, bypassCSP: true, viewport: { width: 1280, height: 800 } });
+const other = { ...product, id: 9101, title: 'QA tile set', versions: [{ is_latest: true, file_format: 'STL' }], media: [] };
+
+async function open(reducedMotion, { signedIn = false, checkout = false, saved = [], viewport = { width: 1280, height: 800 } } = {}) {
+  const wishlist = new Set(saved);
+  const writes = [];
+  const context = await browser.newContext({ reducedMotion, bypassCSP: true, viewport });
+  if (signedIn) await context.addInitScript(() => {
+    localStorage.setItem('token', 'qa-only-token');
+    localStorage.setItem('user', JSON.stringify({ id: 99, email: 'qa@example.test', role: 'customer' }));
+  });
   await context.route('http://fixture.test/**', (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith('.stl')) return route.fulfill({ body: stl, contentType: 'model/stl', headers: { 'access-control-allow-origin': '*' } });
@@ -69,9 +77,19 @@ async function open(reducedMotion) {
     const request = route.request();
     const url = new URL(request.url());
     const send = (json) => route.fulfill({ json, headers: { 'access-control-allow-origin': '*' } });
-    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204 });
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+    if (url.pathname.includes('/api/wishlist')) {
+      const id = Number(url.pathname.split('/').pop());
+      if (request.method() === 'GET') return send([...wishlist].map((product_id) => ({ product_id })));
+      writes.push([request.method(), id]);
+      if (request.method() === 'POST') wishlist.add(id); else wishlist.delete(id);
+      return send({ product_id: id });
+    }
+    if (url.pathname.endsWith('/users/me')) return send({ id: 99, email: 'qa@example.test', role: 'customer' });
+    if (url.pathname.endsWith('/marketplace/homepage')) return send({ availability: { checkout, printed: false } });
+    if (url.pathname.endsWith('/api/creators/7/products')) return send([product, other]);
     if (url.pathname.endsWith('/marketplace/products/9100')) return send(product);
-    if (url.pathname.endsWith('/api/creators/7')) return send({ id: 7, name: 'gopuhardik', product_count: 13, follower_count: 0 });
+    if (url.pathname.endsWith('/api/creators/7')) return send({ id: 7, name: 'gopuhardik', product_count: 13, follower_count: 0, member_since: '2026-07-27T17:20:05' });
     return send([]);
   });
   const page = await context.newPage();
@@ -79,29 +97,48 @@ async function open(reducedMotion) {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(`${base}/marketplace/9100`);
   await page.getByRole('heading', { level: 1, name: 'QA dice tower' }).waitFor();
-  return { context, page, errors };
+  return { context, page, errors, writes };
 }
 
 try {
   // --- Layout, gallery, price, format -------------------------------------------------
   const { context, page, errors } = await open('no-preference');
 
+  await page.getByRole('heading', { name: 'More from gopuhardik' }).waitFor();
   const sections = await page.locator('main section > h2').allInnerTexts();
-  assert.deepEqual(sections.map((t) => t.replaceAll('’', "'")), ['About this design', "What's included", 'Printing specifications', 'Creator', 'Reviews']);
+  assert.deepEqual(sections.map((t) => t.replaceAll('’', "'")), ['About this design', "What's included", 'Printing specifications', 'Creator', 'Reviews', 'More from gopuhardik']);
   const columns = await page.evaluate(() => {
     const box = (selector) => document.querySelector(selector).getBoundingClientRect();
     const [gallery, title, details, layout] = [box('[data-flow="product-gallery"]'), box('h1'), box('.product-details'), box('.product-layout')];
-    return { beside: title.left >= gallery.right, share: gallery.width / layout.width, fullWidth: Math.abs(details.width - layout.width) <= 1 };
+    return { beside: title.left >= gallery.right, share: gallery.width / layout.width, under: Math.abs(details.width - gallery.width) <= 1 && title.left >= details.right };
   });
   assert.ok(columns.beside, 'the title sits in the purchase column, beside the viewer');
   assert.ok(columns.share > 0.55 && columns.share < 0.62, `viewer takes about 60% (${columns.share})`);
-  assert.ok(columns.fullWidth, 'the sections below use the full page width');
+  assert.ok(columns.under, 'the facts sit under the viewer, leaving the purchase column its own side');
 
-  // Amber means money; platform actions stay teal.
+  // One palette: the money button is solid teal, the cart button pale mint.
   const fill = (name) => page.getByRole('button', { name }).first().evaluate((el) => getComputedStyle(el).backgroundColor);
   await page.getByRole('button', { name: /^Follow/ }).waitFor();
-  assert.equal(await fill('Buy now'), 'rgb(232, 106, 23)');
+  assert.equal(await fill('Buy now'), 'rgb(11, 79, 86)');
+  assert.equal(await fill('Add to cart'), 'rgb(230, 240, 241)');
   assert.equal(await fill(/^Follow/), 'rgb(11, 79, 86)');
+  // The buy buttons are on the first screen, and a lone format is a line, not a radio button.
+  assert.ok((await page.getByRole('button', { name: 'Add to cart' }).boundingBox()).y + 48 <= 800, 'buy buttons above the fold');
+  assert.equal(await page.getByRole('radio', { name: /Digital model file/ }).count(), 0);
+  assert.equal(await page.locator('[data-flow="format-note"]').innerText(), 'Instant digital download (STL) · Personal Use licence');
+  assert.deepEqual(await page.getByRole('list', { name: 'Quick specs' }).getByRole('listitem').allInnerTexts(),
+    ['STL · 2 KB', '80 × 120 × 160 mm', 'No supports', 'Printability: Passed']);
+  const checked = page.getByText('It is not a test print', { exact: false });
+  assert.equal(await checked.isVisible(), false);
+  await page.getByText('What was checked?').click();
+  await checked.waitFor();
+  await page.getByText('What’s allowed?').or(page.getByText("What's allowed?")).first().click();
+  await page.getByText('Reselling or sharing the file', { exact: false }).waitFor();
+  // No payment promise while the shop cannot take payment.
+  assert.equal(await page.getByRole('list', { name: 'Payment' }).count(), 0);
+  assert.equal(await page.getByRole('link', { name: 'File corrupted or not as described? We fix it or refund you.' }).getAttribute('href'), '/refund-policy');
+  await page.getByText('What was checked?').click();
+  await page.getByText('What’s allowed?').or(page.getByText("What's allowed?")).first().click();
   // The frame matches the renders, and nothing shows white around a picture.
   const stage = await page.locator('[data-flow="product-gallery"] > div').first().evaluate((el) => el.clientWidth / el.clientHeight);
   assert.ok(Math.abs(stage - 4 / 3) < 0.03, `gallery frame is not 4:3 (${stage})`);
@@ -115,8 +152,11 @@ try {
   const gallery = page.locator('[data-flow="product-gallery"]');
   const thumbs = gallery.getByRole('group', { name: 'Product views' }).getByRole('button');
   assert.deepEqual(await thumbs.evaluateAll((b) => b.map((x) => x.getAttribute('aria-label'))),
-    ['Show 3d model', 'Show photo 1 of 2', 'Show photo 2 of 2'], 'model first, then photos, primary photo leading');
-  assert.equal(await gallery.getAttribute('data-selected'), 'model');
+    ['Show photo 1 of 2', 'Show photo 2 of 2', 'Show 3d model'], 'photos first, primary leading, then the model');
+  assert.equal(await gallery.getAttribute('data-selected'), 'image');
+  // The picture shows at once; the 3D engine is not loaded until asked for.
+  assert.equal(await page.locator('[data-flow="model-viewer"]').count(), 0);
+  await gallery.getByRole('button', { name: 'View in 3D' }).waitFor();
 
   await gallery.getByRole('button', { name: 'Show photo 1 of 2' }).click();
   assert.equal(await gallery.getAttribute('data-selected'), 'image');
@@ -129,13 +169,11 @@ try {
   const price = page.locator('[data-flow="product-price"]');
   assert.equal(await price.getAttribute('data-state'), 'chosen', 'a single-format listing has its format chosen already');
   assert.match(await price.innerText(), /₹199(?![d.])/);
-  assert.match(await price.innerText(), /Licence: Personal Use/);
   // What the buyer gets, once each, before paying.
   const included = await page.getByRole('region', { name: "What's included" }).innerText();
-  for (const fact of ['STL, 2 KB', '80 × 120 × 160 mm', '357.3 cm³', 'Passed', 'Personal Use', 'Download after payment']) assert.ok(included.includes(fact), fact);
+  for (const fact of ['1 × STL file (2 KB)', '80 × 120 × 160 mm', '357.3 cm³', 'Passed', 'Personal Use', 'Download after payment']) assert.ok(included.includes(fact), fact);
   const printing = await page.getByRole('region', { name: 'Printing specifications' }).innerText();
   for (const fact of ['PLA, PETG', '0.2 mm', 'Not required']) assert.ok(printing.includes(fact), fact);
-  assert.equal((await page.locator('main').innerText()).split('80 × 120 × 160 mm').length - 1, 1, 'the size is stated once');
   // One clear purchase order, no repeated seller line, nothing about shipping a file.
   const buttons = await page.locator('[data-flow="buy-box"] button').allInnerTexts();
   assert.deepEqual(buttons.map((t) => t.trim()).filter((t) => /^(Buy now|Add to cart)$/.test(t)), ['Buy now', 'Add to cart']);
@@ -146,14 +184,17 @@ try {
   const maker = page.getByRole('region', { name: 'Creator' });
   await maker.getByText('13 designs').waitFor();
   assert.equal(await maker.getByRole('link', { name: 'View profile' }).getAttribute('href'), '/creators/7');
+  assert.match(await maker.innerText(), /13 designs, joined July 2026/);
+  assert.equal(await maker.getByRole('link', { name: 'Report this listing' }).getAttribute('href'), '/grievances#report');
+  assert.equal(await page.locator('[data-flow="buy-box"]').getByText('Report this listing').count(), 0, 'reporting is away from checkout');
   assert.equal(await page.getByRole('button', { name: /^Follow/ }).count(), 1);
   // No reviews yet: say so, and keep the form out of the way.
   const reviews = page.getByRole('region', { name: 'Reviews' });
   await reviews.getByText('No reviews yet.').waitFor();
   assert.equal(await reviews.getByRole('textbox').count(), 0);
   assert.equal(await reviews.getByRole('link', { name: 'Sign in to write a review' }).count(), 1);
-  assert.equal(await page.getByRole('region', { name: 'Similar designs' }).count(), 0, 'no filler recommendations');
-  assert.equal(await page.getByRole('radio', { name: /Digital model file/ }).isChecked(), true);
+  const row = page.getByRole('region', { name: 'More from gopuhardik' });
+  assert.equal(await row.locator('.market-product').count(), 1, 'the creator\'s other design, not this one');
   assert.equal(await page.getByRole('button', { name: 'Add to cart', exact: true }).isEnabled(), true);
 
   const more = page.getByRole('button', { name: 'Read more' });
@@ -162,12 +203,17 @@ try {
   assert.equal(await page.getByRole('button', { name: 'Show less' }).getAttribute('aria-expanded'), 'true');
   await page.getByRole('button', { name: 'Show less' }).click();
 
-  // The format box stays short: it must not be taller than the picture beside it.
-  const box = await page.locator('fieldset').boundingBox();
-  assert.ok(box.height < 140, `the format picker is compact (${Math.round(box.height)}px)`);
+  // Reading further down, price and Buy now stay beside the facts.
+  await page.locator('#reviews').scrollIntoViewIfNeeded();
+  for (const target of [page.getByRole('button', { name: 'Buy now' }), page.locator('[data-flow="product-price"]')]) {
+    const spot = await target.boundingBox();
+    assert.ok(spot.y >= 64 && spot.y + spot.height <= 800, `stays on screen while reading: ${JSON.stringify(spot)}`);
+  }
+  assert.equal(await page.locator('[data-flow="buy-bar"]').isVisible(), false, 'no bottom bar on a wide screen');
+  await page.evaluate(() => scrollTo(0, 0));
 
   // --- 3D viewer behaviour ----------------------------------------------------------
-  await gallery.getByRole('button', { name: 'Show 3d model' }).click();
+  await gallery.getByRole('button', { name: 'View in 3D' }).click();
   const viewer = page.locator('[data-flow="model-viewer"]');
   await viewer.waitFor();
   await page.waitForFunction(() => document.querySelector('[data-flow="model-viewer"]')?.getAttribute('data-state') === 'ready', null, { timeout: 20000 });
@@ -224,6 +270,7 @@ try {
 
   // --- Reduced motion never spins -----------------------------------------------------
   const calm = await open('reduce');
+  await calm.page.getByRole('button', { name: 'View in 3D' }).click();
   await calm.page.locator('[data-flow="model-viewer"]').waitFor();
   assert.equal(await calm.page.locator('[data-flow="model-viewer"]').getAttribute('data-spin'), 'off');
   await calm.context.close();
@@ -237,11 +284,40 @@ try {
   // One column on a phone: name, then the viewer, then price and buttons.
   const stack = await phone.page.evaluate(() => ['h1', '[data-flow="product-gallery"]', '[data-flow="product-price"]'].map((q) => document.querySelector(q).getBoundingClientRect().top));
   assert.ok(stack[0] < stack[1] && stack[1] < stack[2], `phone order is name, viewer, price: ${stack}`);
+  // Buy now is below the fold here, so the bottom bar offers it; it steps aside for the real buttons.
+  const bar = phone.page.locator('[data-flow="buy-bar"]');
+  await bar.waitFor();
+  assert.match(await bar.innerText(), /QA dice tower[\s\S]*₹199[\s\S]*Buy now/);
+  await phone.page.locator('[data-flow="buy-box"]').getByRole('button', { name: 'Buy now' }).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await bar.waitFor({ state: 'detached' });
+  await phone.page.evaluate(() => scrollTo(0, 0));
+  await phone.page.getByRole('button', { name: 'View in 3D' }).click();
   await phone.page.locator('[data-flow="model-viewer"][data-state="ready"]').waitFor({ timeout: 20000 });
   const targets = await phone.page.locator('[data-flow="model-viewer"] button').evaluateAll((buttons) => buttons.map((b) => Math.min(b.offsetWidth, b.offsetHeight)));
   assert.ok(targets.length >= 4 && targets.every((size) => size >= 44), `viewer buttons are touch sized: ${targets}`);
   if (process.env.SMOKE_SHOTS) await phone.page.screenshot({ path: `${process.env.SMOKE_SHOTS}/product-phone.png`, fullPage: true });
   await phone.context.close();
+
+  // --- The heart saves in red, stays saved, and takes it back ---------------------------
+  const shopper = await open('reduce', { signedIn: true, checkout: true });
+  const heart = shopper.page.getByRole('button', { name: 'Save to wishlist', exact: true });
+  const look = () => heart.evaluate((el) => [el.getAttribute('aria-pressed'), getComputedStyle(el).color, getComputedStyle(el.querySelector('svg')).fill]);
+  const resting = await look();
+  assert.equal(resting[0], 'false');
+  assert.equal(resting[2], 'none');
+  await heart.click();
+  await shopper.page.waitForFunction(() => document.querySelector('.product-buy .wishlist-button')?.getAttribute('aria-pressed') === 'true');
+  await shopper.page.mouse.move(2, 2);
+  assert.deepEqual(await look(), ['true', 'rgb(220, 38, 38)', 'rgb(220, 38, 38)']);
+  if (process.env.SMOKE_SHOTS) await shopper.page.screenshot({ path: `${process.env.SMOKE_SHOTS}/product-saved.png` });
+  await shopper.page.reload();
+  await shopper.page.waitForFunction(() => document.querySelector('.product-buy .wishlist-button')?.getAttribute('aria-pressed') === 'true');
+  await heart.click();
+  await shopper.page.waitForFunction(() => document.querySelector('.product-buy .wishlist-button')?.getAttribute('aria-pressed') === 'false');
+  assert.deepEqual(shopper.writes, [['POST', 9100], ['DELETE', 9100]]);
+  // Payment methods are named only once the shop can take payment.
+  assert.deepEqual(await shopper.page.getByRole('list', { name: 'Payment' }).getByRole('listitem').allInnerTexts(), ['UPI', 'Cards', 'Netbanking', 'Secure checkout']);
+  await shopper.context.close();
 
   console.log('product-page-smoke: ok');
 } finally {

@@ -23,12 +23,6 @@ export function trustItems(availability: StoreAvailability): { key: TrustKey; la
   return items;
 }
 
-export function printedTile(availability: StoreAvailability): { caption: string; comingSoon: boolean } {
-  return availability.printed
-    ? { caption: "Delivered in India", comingSoon: false }
-    : { caption: "Coming soon", comingSoon: true };
-}
-
 /** The one sentence under the home headline. Delivery is promised only when prints can be bought. */
 export function heroSentence(availability: StoreAvailability): string {
   return availability.printed

@@ -1,12 +1,13 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { api } from "@/lib/api";
-import { type HomepageData, type ProductCardData } from "@/lib/marketplace";
+import { showsFormatTags, type HomepageData, type ProductCardData } from "@/lib/marketplace";
+import { openAudiencePopup } from "@/lib/audience-schedule";
 import { storeAvailability } from "@/lib/store-availability";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,6 +50,14 @@ function MarketplaceContent() {
   // Only once the homepage data has loaded, so a slow request never flashes "coming soon".
   const printsClosed = shelf !== undefined && !storeAvailability(shelf.availability).printed;
   const printedComingSoon = format === "physical" && printsClosed;
+  // The category row stays on screen, so a shopper can be far down when they choose.
+  // Bring the new results into view from the top.
+  const shownCategory = useRef(category);
+  useEffect(() => {
+    if (shownCategory.current === category) return;
+    shownCategory.current = category;
+    window.scrollTo({ top: 0 });
+  }, [category]);
   const products = data.slice(0, PAGE_SIZE);
   const hasNext = data.length > PAGE_SIZE;
   const paged = page > 1 || hasNext;
@@ -94,6 +103,14 @@ function MarketplaceContent() {
 
   return (
     <div className="store-container catalogue">
+      {/* Directly under the header, and stays there while the results scroll. */}
+      <div className="filter-bar">
+        <ChipRow label="Shop by category" keepScroll items={[
+          { label: "All", href: choose("category", ""), current: !category },
+          ...categoryNames.map(name => ({ label: name, href: choose("category", name), current: category === name })),
+        ]} />
+      </div>
+
       <header className="catalogue-head">
         <h1 className="display">{title}</h1>
         <p>{lead}</p>
@@ -108,10 +125,6 @@ function MarketplaceContent() {
         <Input key={query} name="q" type="search" aria-label="Search catalogue" defaultValue={query} placeholder="Search 3D models and prints" className="min-h-11" />
       </form>
 
-      <ChipRow label="Shop by category" keepScroll items={[
-        { label: "All", href: choose("category", ""), current: !category },
-        ...categoryNames.map(name => ({ label: name, href: choose("category", name), current: category === name })),
-      ]} />
       <ChipRow label="Product type" variant="tabs" keepScroll items={[
         { label: "All", href: choose("format", ""), current: !format },
         { label: "Digital models", href: choose("format", "digital"), current: format === "digital" },
@@ -133,9 +146,9 @@ function MarketplaceContent() {
             className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-ember-ink/30 bg-ember-surface px-3 text-sm font-medium text-ember-ink hover:border-ember-ink">{chip.label}<X size={14} aria-hidden="true" /></button>)}
         </div>}
         {isLoading ? <ProductGridSkeleton count={8} /> : isError ? <div role="alert" className="store-state"><h2>The catalogue couldn’t load.</h2><p>Please try again. Your choices have been kept.</p><Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>{isFetching ? "Trying again…" : "Try again"}</Button></div> : <>
-          <div className="catalogue-grid">{products.map(p => <ProductCard key={p.id} p={p} format={format} />)}</div>
+          <div className="catalogue-grid">{products.map(p => <ProductCard key={p.id} p={p} format={format} showType={showsFormatTags(products, format)} />)}</div>
           {!products.length && (printedComingSoon
-            ? <div className="store-state" data-state="printed-coming-soon"><h2>Printed products are coming soon.</h2><p>We are still setting up printing and delivery, so finished prints can’t be ordered yet. Digital model files are available now.</p><div className="flex flex-wrap gap-x-6"><Link href="/#waitlist" className="market-text-link">Get notified at launch</Link><Link href="/marketplace?format=digital" className="market-text-link">Browse digital models</Link></div></div>
+            ? <div className="store-state" data-state="printed-coming-soon"><h2>Printed products are coming soon.</h2><p>We are still setting up printing and delivery, so finished prints can’t be ordered yet. Digital model files are available now.</p><div className="flex flex-wrap gap-x-6"><button type="button" className="market-text-link cursor-pointer" onClick={openAudiencePopup}>Get notified at launch</button><Link href="/marketplace?format=digital" className="market-text-link">Browse digital models</Link></div></div>
             : <div className="store-state"><h2>No products match these filters.</h2><p>Try another category or product type. New designs appear as creators publish them.</p><Link href="/marketplace" className="market-text-link">Show all products</Link></div>)}
           {paged && <nav aria-label="Catalogue pages" className="flex items-center justify-center gap-4 mt-10"><Button variant="outline" onClick={() => goToPage(page - 1)} disabled={page === 1}>Previous page</Button><span className="text-sm">Page {page}</span><Button variant="outline" onClick={() => goToPage(page + 1)} disabled={!hasNext}>Next page</Button></nav>}
         </>}

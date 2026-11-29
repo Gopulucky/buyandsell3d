@@ -207,9 +207,9 @@ test('the page is warm alabaster, cards are white, render stages are soft slate'
 const storefrontCss = () => readFileSync(new URL('../../src/styles/marketplace/storefront.css', import.meta.url), 'utf8');
 const ruleOf = (css, selector) => css.match(new RegExp(`${selector}\\s*\\{([^}]*)\\}`))[1];
 
-test('printed and digital each have one colour treatment, shared by tiles and card tags', () => {
+test('printed and digital card tags each have their own colour treatment', () => {
   const css = storefrontCss();
-  for (const [selector, format] of [['\\.home-tile--printed', 'physical'], ['\\.home-tile--digital', 'digital'], ['\\.market-product-badge--physical', 'physical'], ['\\.market-product-badge--digital', 'digital']]) {
+  for (const [selector, format] of [['\\.market-product-badge--physical', 'physical'], ['\\.market-product-badge--digital', 'digital']]) {
     const rule = ruleOf(css, selector);
     assert.match(rule, new RegExp(`background:\\s*var\\(--format-${format}\\)`), selector);
     assert.match(rule, new RegExp(`color:\\s*var\\(--format-${format}-ink\\)`), selector);

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, existsSync, renameSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, basename } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -31,7 +31,16 @@ export async function loadTs(path) {
     const js = ts.transpileModule(rewritten, {
       compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
     }).outputText;
-    writeFileSync(out, js);
+    // Test files run in parallel and share these outputs, so never leave one half written.
+    const draft = `${out}.${process.pid}.tmp`;
+    writeFileSync(draft, js);
+    try {
+      renameSync(draft, out);
+    } catch (error) {
+      // Windows refuses the swap while another process holds the file; the same content is fine.
+      if (!existsSync(out) || readFileSync(out, 'utf8') !== js) throw error;
+      rmSync(draft);
+    }
     return out;
   }
 
