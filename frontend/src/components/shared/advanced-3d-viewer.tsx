@@ -150,7 +150,7 @@ function Model({
     return (
       <mesh geometry={geometry}>
         <meshStandardMaterial 
-          color={wireframe ? "#0b4f56" : "#52666f"} 
+          color={wireframe ? "#17171c" : "#52666f"} 
           metalness={0.1} 
           roughness={0.75} 
           wireframe={wireframe} 

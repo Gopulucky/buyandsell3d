@@ -36,10 +36,10 @@ export const BRAND = {
    ================================================================ */
 
 export const BRAND_COLORS = {
-  violet: { hex: "#0B4F56", name: "Deep Petrol Teal", role: "Primary (30%): trust, actions, links — customers" },
-  ember: { hex: "#E86A17", name: "Filament Amber", role: "Accent (10%): Buy now, cart badge, wordmark — creators. Fill only; text uses ember-ink" },
+  violet: { hex: "#17171C", name: "Ink", role: "Primary (30%): actions, links, selected states — customers" },
+  ember: { hex: "#CC4A1A", name: "Signal Vermilion", role: "Accent (10%): cart badge, Featured tags, wordmark — creators. White on the fill; text uses ember-ink" },
   moss: { hex: "#059669", name: "Calibration Green", role: "Functional only: success states, print partners" },
-  slate: { hex: "#121619", name: "Ink on Warm Alabaster (#F8F7F4)", role: "Neutral (60%): surfaces and text" },
+  slate: { hex: "#16151A", name: "Ink on Paper (#FAFAF9)", role: "Neutral (60%): surfaces and text" },
 } as const;
 
 /** Audience → accent hue. A platform-wide rule, not a one-off constant —
@@ -52,14 +52,14 @@ export const AUDIENCE_ACCENT_HUE = {
 } as const;
 
 export const BRAND_TYPE = {
-  display: { name: "Space Grotesk", cssVar: "--font-display", use: "Headings, product names" },
-  sans: { name: "Inter", cssVar: "--font-sans", use: "Navigation, descriptions, buttons" },
-  mono: { name: "Inter", cssVar: "--font-mono", use: "Currency, dimensions, IDs — always tabular figures" },
+  display: { name: "Rubik", cssVar: "--font-display", use: "Headings, product names" },
+  sans: { name: "Nunito Sans", cssVar: "--font-sans", use: "Navigation, descriptions, buttons" },
+  mono: { name: "Nunito Sans", cssVar: "--font-mono", use: "Currency, dimensions, IDs — always tabular figures" },
 } as const;
 
 export const LOGO_RULES = [
   "The name is always buy&sell3d — all lowercase, with an ampersand and no spaces. Never Buy&Sell3D, BuyAndSell3D or 'buy and sell 3D'. Where & is not allowed (domains, file names, handles) write buyandsell3d.",
-  "The logo is the drawn wordmark, the name alone: never add a symbol beside it. The & and 3d are amber; buy and sell are ink. On dark or teal panels the whole mark may be one light colour.",
+  "The logo is the drawn wordmark, the name alone: never add a symbol beside it. The & and 3d are vermilion; buy and sell are ink. On dark or teal panels the whole mark may be one light colour.",
   "Where the name is too small to read, use the short mark &3d (browser tab, home-screen icon). Draw both from src/lib/logo-paths.ts; never retype them in a font.",
   "Minimum size: wordmark not smaller than 16px cap-height in UI contexts.",
   "Clear space: padding equal to the cap-height of the '3', on all sides, before any other element.",

@@ -1,6 +1,6 @@
-// Brand palette ("Tactile Studio", the owner's choice on 2026-11-28): warm alabaster
-// canvas with white cards (60%), deep petrol teal (trust, 30%), filament amber
-// (action, 10%). Token names stay violet / ember / slate so
+// Brand palette ("Ink & Vermilion", the owner's choice on 2026-12-05): near-white
+// paper with white cards (60%), near-black ink (30%, flipping to near-white in dark
+// mode), signal vermilion (accent, 10%). Token names stay violet / ember / slate so
 // call sites do not change; only their values do. These tests pin the
 // anchors and the WCAG AA pairs the UI actually renders.
 import { test } from 'node:test';
@@ -26,6 +26,8 @@ const darkBlocks = [...darkCss.matchAll(/\.dark\s*\{([^}]*)\}/g)].map((m) => m[1
 const L = { violet: scale(lightCss, 'violet'), ember: scale(lightCss, 'ember'), slate: scale(lightCss, 'slate') };
 const LA = scale(lightCss, 'amber');
 const D = { violet: scale(darkBlocks, 'violet'), ember: scale(darkBlocks, 'ember'), slate: scale(darkBlocks, 'slate') };
+const LR = scale(lightCss, 'red');
+const DR = scale(darkBlocks, 'red');
 const DA = scale(darkBlocks, 'amber');
 
 const lum = (hex) => {
@@ -48,40 +50,40 @@ test('every scale has all 12 steps in light and dark', () => {
   }
 });
 
-test('anchors are petrol teal, filament amber, alabaster and ink', () => {
-  assert.equal(L.violet[9], '#0B4F56');
-  assert.equal(L.violet[3], '#E6F0F1');
-  assert.equal(L.ember[9], '#E86A17');
-  assert.equal(L.ember[3], '#FFF1E6');
-  assert.equal(L.ember[11], '#B84D08');
-  assert.equal(L.slate[1], '#F8F7F4');
-  assert.equal(L.slate[3], '#ECEEF2');
-  assert.equal(L.slate[11], '#5A6570');
-  assert.equal(L.slate[12], '#121619');
-  assert.equal(D.violet[9], '#2DD4BF');
-  assert.equal(D.ember[9], '#FB923C');
-  assert.equal(D.slate[1], '#0E1214');
-  assert.equal(D.slate[2], '#171D21');
-  assert.equal(D.slate[12], '#E6EAEC');
+test('anchors are ink, signal vermilion, paper and near-black', () => {
+  assert.equal(L.violet[9], '#17171C');
+  assert.equal(L.violet[3], '#EFEFF2');
+  assert.equal(L.ember[9], '#CC4A1A');
+  assert.equal(L.ember[3], '#FDEDE6');
+  assert.equal(L.ember[11], '#A9420F');
+  assert.equal(L.slate[1], '#FAFAF9');
+  assert.equal(L.slate[3], '#EFEFF2');
+  assert.equal(L.slate[11], '#5B5A63');
+  assert.equal(L.slate[12], '#16151A');
+  assert.equal(D.violet[9], '#F2F2F5');
+  assert.equal(D.ember[9], '#FF8654');
+  assert.equal(D.slate[1], '#0F0F13');
+  assert.equal(D.slate[2], '#17171C');
+  assert.equal(D.slate[12], '#ECECF0');
 });
 
 test('brand.ts records the same anchors', () => {
-  assert.equal(BRAND_COLORS.violet.hex, '#0B4F56');
-  assert.equal(BRAND_COLORS.ember.hex, '#E86A17');
-  assert.equal(BRAND_COLORS.slate.hex, '#121619');
+  assert.equal(BRAND_COLORS.violet.hex, '#17171C');
+  assert.equal(BRAND_COLORS.ember.hex, '#CC4A1A');
+  assert.equal(BRAND_COLORS.slate.hex, '#16151A');
 });
 
 test('light mode text and solid fills pass WCAG AA', () => {
   const white = '#FFFFFF';
   atLeast(white, L.violet[9], 4.5, 'primary button');
   atLeast(white, L.violet[10], 4.5, 'store action');
-  atLeast(L.violet[9], L.violet[3], 4.5, 'digital pill: teal on mist');
-  atLeast(white, L.violet[9], 4.5, 'printed pill: white on petrol');
+  atLeast(L.violet[9], L.violet[3], 4.5, 'digital pill: ink on tint');
+  atLeast(white, L.violet[9], 4.5, 'printed pill: white on ink');
   atLeast(L.slate[11], white, 4.5, 'muted text on card');
   atLeast(L.slate[12], white, 7, 'body text on card');
   atLeast(L.violet[11], white, 4.5, 'primary ink on card');
-  atLeast(L.slate[12], L.ember[9], 4.5, 'buy now button (ink on tangerine)');
-  atLeast(L.slate[12], L.ember[10], 4.5, 'buy now hover (ink on tangerine)');
+  atLeast(white, L.ember[9], 4.5, 'vermilion fill (white on vermilion)');
+  atLeast(white, L.ember[10], 4.5, 'vermilion fill hover');
   atLeast(L.violet[11], L.slate[1], 4.5, 'primary ink on page');
   atLeast(L.violet[11], L.violet[3], 4.5, 'primary ink on primary surface');
   atLeast(L.ember[11], L.slate[1], 4.5, 'ember ink on page');
@@ -110,20 +112,20 @@ test('dark mode text and solid fills pass WCAG AA', () => {
   atLeast(D.slate[8], D.slate[2], 3, 'input border on card (1.4.11)');
   atLeast(D.slate[8], D.slate[1], 3, 'input border on page (1.4.11)');
   atLeast(D.ember[9], D.slate[1], 3, 'ember border (1.4.11)');
-  atLeast(D.slate[12], D.violet[8], 4.5, 'printed tile text on deep teal');
+  atLeast(D.slate[12], D.violet[8], 4.5, 'printed tile text on the deep step');
 });
 
 test('dark store action ink matches the dark page background', () => {
   assert.match(darkCss, new RegExp(`--store-action-ink:\\s*${D.slate[1]}`, 'i'));
 });
 
-test('solid ember fills declare an ink foreground in both modes', () => {
+test('solid ember fills declare a foreground in both modes (white in light, dark ink in dark)', () => {
   assert.match(lightCss, /--color-ember-foreground:\s*var\(--on-solid-ember\)/);
-  assert.match(lightCss, /:root\s*\{[^}]*--on-solid-ember:\s*var\(--color-slate-12\)/);
+  assert.match(lightCss, /:root\s*\{[^}]*--on-solid-ember:\s*#FFFFFF/);
   assert.match(lightCss, /\.dark\s*\{[^}]*--on-solid-ember:\s*var\(--color-slate-1\)/);
 });
 
-// Tangerine and warning amber are fill colours (<3:1 on white). Text and
+// Vermilion and warning amber are fill colours; the vermilion fill takes white text. Text and
 // solid selected borders use the -ink step; translucent tints stay decorative.
 test('no bare text-ember/text-warning or solid border-ember in src', () => {
   const root = new URL('../../src/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
@@ -173,11 +175,23 @@ const hue = (hex) => {
   return (h * 60 + 360) % 360;
 };
 
-test('warning amber stays visibly apart from the Tangerine accent', () => {
+test('warning amber stays visibly apart from the vermilion accent', () => {
   for (const [label, amber, ember] of [['light', LA, L.ember], ['dark', DA, D.ember]]) {
     for (const step of [9, 11]) {
       const gap = Math.abs(hue(amber[step]) - hue(ember[step]));
       assert.ok(gap >= 15, `${label} step ${step}: ${amber[step]} vs ${ember[step]} hue gap ${gap.toFixed(1)}`);
+    }
+  }
+});
+
+// Vermilion sits next to the error red on the colour wheel; keep them far enough apart that
+// an error never reads as the brand accent (and the accent never reads as an error).
+test('error red stays visibly apart from the vermilion accent', () => {
+  for (const [label, red, ember] of [['light', LR, L.ember], ['dark', DR, D.ember]]) {
+    for (const step of [9, 11]) {
+      if (!red[step]) continue;
+      const gap = Math.abs(hue(red[step]) - hue(ember[step]));
+      assert.ok(gap >= 15, `${label} step ${step}: ${red[step]} vs ${ember[step]} hue gap ${gap.toFixed(1)}`);
     }
   }
 });
@@ -189,13 +203,13 @@ test('warning ink passes AA on page and warning surface', () => {
   atLeast(DA[11], DA[3], 4.5, 'dark warning ink on surface');
 });
 
-test('dark printed format uses the deep teal step, not the bright button fill', () => {
+test('dark printed format uses the deep step, not the bright button fill', () => {
   assert.match(darkCss, /--format-physical:\s*var\(--color-violet-8\);\s*--format-physical-ink:\s*var\(--color-slate-12\)/);
 });
 
-// The owner chose warm paper for the page so white cards lift off it, and a cool
+// The owner chose slightly warm paper for the page so white cards lift off it, and a cool
 // slate for the stage behind renders. This replaces the earlier all-neutral rule.
-test('the page is warm alabaster, cards are white, render stages are soft slate', () => {
+test('the page is warm paper, cards are white, render stages are soft slate', () => {
   const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const [pageRed, , pageBlue] = channels(L.slate[1]);
   assert.ok(pageRed > pageBlue, 'canvas leans warm');
@@ -216,7 +230,7 @@ test('printed and digital card tags each have their own colour treatment', () =>
   }
 });
 
-test('Featured badge is a soft amber tag with amber ink', () => {
+test('Featured badge is a soft vermilion tag with vermilion ink', () => {
   const rule = ruleOf(storefrontCss(), '\\.market-product-featured');
   assert.match(rule, /background:\s*var\(--color-ember-surface\)/);
   assert.match(rule, /color:\s*var\(--color-ember-ink\)/);

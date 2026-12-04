@@ -41,7 +41,7 @@
 }
 .dark {
   --store-action: var(--color-violet-9);
-  --store-action-ink: #0E1214;
+  --store-action-ink: #0F0F13;
   /* Bright teal glares across a large fill, so the printed look uses the deep step. */
   --format-physical: var(--color-violet-8); --format-physical-ink: var(--color-slate-12);
 }
@@ -53,16 +53,16 @@
    ================================================================ */
 .dark {
   /* Teal (violet-*) */
-  --color-violet-1: #0D1716;  --color-violet-2: #102120;  --color-violet-3: #12302C;
-  --color-violet-4: #143A35;  --color-violet-5: #16453F;  --color-violet-6: #18524B;
-  --color-violet-7: #1B5D55;  --color-violet-8: #1F6A62;  --color-violet-9: #2DD4BF;
-  --color-violet-10: #4FDDCA; --color-violet-11: #7FE6D7; --color-violet-12: #CFF7F1;
+  --color-violet-1: #121216;  --color-violet-2: #17171C;  --color-violet-3: #1E1E24;
+  --color-violet-4: #25252C;  --color-violet-5: #2D2D35;  --color-violet-6: #36363F;
+  --color-violet-7: #45454F;  --color-violet-8: #55555F;  --color-violet-9: #F2F2F5;
+  --color-violet-10: #FFFFFF; --color-violet-11: #D9D9E0; --color-violet-12: #F7F7FA;
 
   /* Amber (ember-*) */
-  --color-ember-1: #1A1410;  --color-ember-2: #211812;  --color-ember-3: #2C1D13;
-  --color-ember-4: #362214;  --color-ember-5: #412815;  --color-ember-6: #4E2F17;
-  --color-ember-7: #623A1B;  --color-ember-8: #834C22;  --color-ember-9: #FB923C;
-  --color-ember-10: #FCA55C; --color-ember-11: #FFA866; --color-ember-12: #FFE0C9;
+  --color-ember-1: #1B100C;  --color-ember-2: #241410;  --color-ember-3: #331B12;
+  --color-ember-4: #412216;  --color-ember-5: #502A1B;  --color-ember-6: #62331F;
+  --color-ember-7: #7D4126;  --color-ember-8: #A3512F;  --color-ember-9: #FF8654;
+  --color-ember-10: #FF9468; --color-ember-11: #FFB68C; --color-ember-12: #FFDCCB;
 
   --color-moss-1: #0A130F;  --color-moss-2: #0E1D16;  --color-moss-3: #0C291D;
   --color-moss-4: #063423;  --color-moss-5: #003E29;  --color-moss-6: #004A32;
@@ -70,10 +70,10 @@
   --color-moss-10: #38B182; --color-moss-11: #7BC7A4; --color-moss-12: #BFEAD4;
 
   /* Obsidian, carbon + porcelain (slate-*) */
-  --color-slate-1: #0E1214;  --color-slate-2: #171D21;  --color-slate-3: #1D2428;
-  --color-slate-4: #232B30;  --color-slate-5: #293237;  --color-slate-6: #313B41;
-  --color-slate-7: #3D484F;  --color-slate-8: #66737C;  --color-slate-9: #74818A;
-  --color-slate-10: #838F97; --color-slate-11: #A4AEB5; --color-slate-12: #E6EAEC;
+  --color-slate-1: #0F0F13;  --color-slate-2: #17171C;  --color-slate-3: #1E1E24;
+  --color-slate-4: #25252B;  --color-slate-5: #2C2C33;  --color-slate-6: #36363D;
+  --color-slate-7: #45454D;  --color-slate-8: #6B6B76;  --color-slate-9: #7A7A85;
+  --color-slate-10: #8A8A94; --color-slate-11: #A8A8B3; --color-slate-12: #ECECF0;
 
   --color-red-1: #1C0C0A;   --color-red-3: #3F120F;   --color-red-6: #750E0F;
   --color-red-9: #E93632;   --color-red-10: #FB4A42;  --color-red-11: #FF9084; --color-red-12: #FFD2CB;

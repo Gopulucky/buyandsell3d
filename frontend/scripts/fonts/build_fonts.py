@@ -37,13 +37,14 @@ LATIN_EXT = "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,
 
 # (output name, source path, variable-axis limits or None for static)
 FONTS = [
-    ("SpaceGrotesk-400-700.woff2", "spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf", {"wght": (400, 700)}),
+    ("Rubik-400-700.woff2", "rubik/Rubik%5Bwght%5D.ttf", {"wght": (400, 700)}),
+    # Nunito Sans also has YTLC and wdth axes; pin them to their defaults, keep wght variable.
     # opsz stays variable: the browser picks the cut that suits each size.
-    ("Inter-400-700.woff2", "inter/Inter%5Bopsz,wght%5D.ttf", {"wght": (400, 700)}),
+    ("NunitoSans-400-700.woff2", "nunitosans/NunitoSans%5BYTLC,opsz,wdth,wght%5D.ttf", {"wght": (400, 700), "YTLC": 500, "wdth": 100}),
 ]
 LICENSES = [
-    ("OFL-SpaceGrotesk.txt", "spacegrotesk/OFL.txt"),
-    ("OFL-Inter.txt", "inter/OFL.txt"),
+    ("OFL-Rubik.txt", "rubik/OFL.txt"),
+    ("OFL-NunitoSans.txt", "nunitosans/OFL.txt"),
 ]
 
 

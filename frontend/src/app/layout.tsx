@@ -16,18 +16,19 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://3dverse.com";
 // build never depends on Google Fonts. Files and OFL licences live in
 // ./fonts; regenerate with scripts/fonts/build_fonts.py.
 
-// Space Grotesk: the brand voice (wordmark, headings, product names).
-const spaceGrotesk = localFont({
-  src: [{ path: "./fonts/SpaceGrotesk-400-700.woff2", weight: "400 700", style: "normal" }],
-  variable: "--font-space-grotesk",
+// Rubik: the brand voice (headings, product names). The wordmark is drawn, not typed.
+const rubik = localFont({
+  src: [{ path: "./fonts/Rubik-400-700.woff2", weight: "400 700", style: "normal" }],
+  variable: "--font-rubik",
   display: "swap",
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });
 
-// Inter: everything read or pressed (navigation, descriptions, prices, buttons).
-const inter = localFont({
-  src: [{ path: "./fonts/Inter-400-700.woff2", weight: "400 700", style: "normal" }],
-  variable: "--font-inter",
+// Nunito Sans: everything read or pressed (navigation, descriptions, prices, buttons).
+// Its digits are one width by default, so prices line up without a tnum feature.
+const nunitoSans = localFont({
+  src: [{ path: "./fonts/NunitoSans-400-700.woff2", weight: "400 700", style: "normal" }],
+  variable: "--font-nunito-sans",
   display: "swap",
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });
@@ -72,7 +73,7 @@ export default function RootLayout({
     preconnect(new URL(API_URL).origin);
   } catch {}
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${rubik.variable} ${nunitoSans.variable}`} suppressHydrationWarning>
       <body
         className="font-sans min-h-screen bg-background text-foreground flex flex-col antialiased"
       >
