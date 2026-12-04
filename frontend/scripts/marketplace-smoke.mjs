@@ -126,9 +126,11 @@ try {
   const ask = page.locator('.home-hero-ask');
   const askGap = await page.evaluate(() => document.querySelector('.home-hero-ask').getBoundingClientRect().top - document.querySelector('.home-actions').getBoundingClientRect().bottom);
   assert.ok(askGap >= 16 && askGap <= 20, `request link sits ${askGap}px under the buttons`);
-  assert.equal(await ask.evaluate(el => getComputedStyle(el).textDecorationLine), 'none');
+  assert.equal(await ask.evaluate(el => getComputedStyle(el).textDecorationLine), 'underline', 'The request link is underlined at rest so it reads as a control');
+  const askRest = await ask.evaluate(el => getComputedStyle(el).color);
   await ask.hover();
   assert.equal(await ask.evaluate(el => getComputedStyle(el).textDecorationLine), 'underline');
+  assert.notEqual(await ask.evaluate(el => getComputedStyle(el).color), askRest, 'The request link changes colour on hover');
   assert.equal(await page.getByRole('heading', { name: 'How shopping works' }).count(), 0);
   assert.equal(await page.getByRole('heading', { name: 'Popular creators' }).count(), 0);
   assert.equal(await page.getByRole('navigation', { name: 'Shop by category' }).getByRole('link', { name: 'Home Decor' }).count(), 1);

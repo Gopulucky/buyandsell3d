@@ -76,6 +76,9 @@ unchanged (`slate-*`, `violet-*`, `ember-*`), only their values;
   Regenerate with `scripts/fonts/build_fonts.py`.
 - One container for header, pages and footer (`.store-container`): at most 1600px of
   content, 32-48px outer margins on desktop, 16px on phones.
+- Skip link (`components/shared/skip-link.tsx`): the first focusable element in every shell, visible only on
+  focus, jumping to `<main id="main-content">`.
+- Dialogs: the close button has a 44px hit area (16px icon); the title keeps clear of it.
 - Grid gap: `--store-gap` (1.5rem). Space between page sections: `--store-stack` (2.5rem).
 - Card and picture radius: `--store-radius` (0.75rem). Buttons are 44-48px high.
 - Surface/text pairs use semantic tokens and switch together in dark mode.
@@ -169,11 +172,14 @@ before it.
   "Browse digital models" (download icon), then "Printed products" with a "Soon" pill.
   Once open: "Shop printed products", then "Browse digital models". One line each,
   48px high, side by side where they fit and stacked below 35rem. "Tell us what you'd
-  like us to make" sits 16px below in muted text, underlined on hover and focus.
+  like us to make" sits 16px below in muted text, underlined at rest (a faint line) and in teal on hover and focus, so it reads as a control and not a caption.
 - Home uses the same product card as the catalogue; the catalogue adds only the type
   tabs and sorting.
 - First row: four, three, or two by two. Trending scrolls with its arrows and shows no
-  scrollbar.
+  scrollbar; it runs on into the page margin, so when it holds more cards than fit the next one shows at the edge.
+- The two "Browse all products" links carry a hidden suffix ("from New arrivals", "from Trending").
+- The survey popup never opens on a timer alone: after one product page plus 30 seconds, or a second
+  product page; the hero button still opens it on request.
 - No creator or print-partner promotion on the home page (see
   `docs/superpowers/specs/2026-11-11-customer-clarity-design.md`).
 
