@@ -17,19 +17,19 @@ export default function Image() {
           flexDirection: "column",
           justifyContent: "center",
           padding: "80px",
-          background: "#0E1214",
+          background: "#0F0F13",
         }}
       >
         <div style={{ display: "flex", marginBottom: 48 }}>
           <svg width={640} height={(640 * LOGO.name.height) / LOGO.name.width} viewBox={`0 0 ${LOGO.name.width} ${LOGO.name.height}`}>
-            <path d={LOGO.name.ink} fill="#E6EAEC" fillRule="evenodd" />
-            <path d={LOGO.name.accent} fill="#FB923C" fillRule="evenodd" />
+            <path d={LOGO.name.ink} fill="#ECECF0" fillRule="evenodd" />
+            <path d={LOGO.name.accent} fill="#FF8654" fillRule="evenodd" />
           </svg>
         </div>
         <div style={{ display: "flex", fontSize: 54, fontWeight: 700, color: "white", maxWidth: 900, lineHeight: 1.1 }}>
           {BRAND.tagline}
         </div>
-        <div style={{ display: "flex", fontSize: 26, color: "#A2ADB3", marginTop: 24 }}>
+        <div style={{ display: "flex", fontSize: 26, color: "#A8A8B3", marginTop: 24 }}>
           {BRAND.positioning}
         </div>
       </div>

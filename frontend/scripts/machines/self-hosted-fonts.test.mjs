@@ -26,7 +26,7 @@ test('no source file loads fonts from next/font/google', () => {
 
 test('layout loads the two brand families with next/font/local', () => {
   assert.match(layout, /from "next\/font\/local"/);
-  for (const v of ['--font-space-grotesk', '--font-inter']) {
+  for (const v of ['--font-rubik', '--font-nunito-sans']) {
     assert.match(layout, new RegExp(`variable: "${v}"`), v);
   }
 });
@@ -42,7 +42,7 @@ test('every font file the layout references exists and is woff2', () => {
 });
 
 test('the Open Font License ships with each family', () => {
-  for (const f of ['OFL-SpaceGrotesk.txt', 'OFL-Inter.txt']) {
+  for (const f of ['OFL-Rubik.txt', 'OFL-NunitoSans.txt']) {
     assert.ok(existsSync(new URL(`fonts/${f}`, appDir)), f);
   }
 });

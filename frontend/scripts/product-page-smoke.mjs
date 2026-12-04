@@ -124,13 +124,13 @@ try {
   assert.equal(side.position, 'static', 'the purchase column scrolls with the page');
   assert.ok(columns.under, 'the facts sit under the viewer, leaving the purchase column its own side');
 
-  // Add to cart leads in solid teal; Buy now is a quiet outline under it.
+  // Add to cart leads in solid ink; Buy now is a quiet outline under it.
   const fill = (name) => page.getByRole('button', { name }).first().evaluate((el) => getComputedStyle(el).backgroundColor);
   await page.getByRole('button', { name: /^Follow/ }).waitFor();
-  assert.equal(await fill('Add to cart'), 'rgb(11, 79, 86)');
+  assert.equal(await fill('Add to cart'), 'rgb(23, 23, 28)');
   assert.equal(await fill('Buy now'), 'rgba(0, 0, 0, 0)');
-  assert.deepEqual(await page.getByRole('button', { name: 'Buy now' }).evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).borderTopWidth]), ['rgb(11, 79, 86)', '1px']);
-  assert.equal(await fill(/^Follow/), 'rgb(11, 79, 86)');
+  assert.deepEqual(await page.getByRole('button', { name: 'Buy now' }).evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).borderTopWidth]), ['rgb(23, 23, 28)', '1px']);
+  assert.equal(await fill(/^Follow/), 'rgb(23, 23, 28)');
   // The buy buttons are on the first screen, and a lone format is a line, not a radio button.
   assert.ok((await page.getByRole('button', { name: 'Buy now' }).boundingBox()).y + 44 <= 800, 'buy buttons above the fold');
   assert.equal(await page.getByRole('radio', { name: /Digital model file/ }).count(), 0);

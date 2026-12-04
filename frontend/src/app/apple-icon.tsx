@@ -12,8 +12,8 @@ export default function AppleIcon() {
     (
       <div style={{ width: "100%", height: "100%", background: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <svg width={width} height={(width * mark.height) / mark.width} viewBox={`0 0 ${mark.width} ${mark.height}`}>
-          <path d={mark.ink} fill="#121619" fillRule="evenodd" />
-          <path d={mark.accent} fill="#E86A17" fillRule="evenodd" />
+          <path d={mark.ink} fill="#16151A" fillRule="evenodd" />
+          <path d={mark.accent} fill="#CC4A1A" fillRule="evenodd" />
         </svg>
       </div>
     ),

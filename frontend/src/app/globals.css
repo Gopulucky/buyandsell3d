@@ -27,7 +27,7 @@
   --surface-popover: #FFFFFF;
   --on-solid-primary: #FFFFFF;
   --on-solid-destructive: #FFFFFF;
-  --on-solid-ember: var(--color-slate-12);
+  --on-solid-ember: #FFFFFF;
 }
 .dark {
   --surface-card: var(--color-slate-2);
@@ -49,24 +49,25 @@
    ================================================================ */
 
 @theme inline {
-  /* Brand palette "Tactile Studio" (60/30/10): warm alabaster page, white cards and
-     soft slate render stages (slate-*, 60%), deep petrol teal (violet-*, 30%: trust,
-     primary actions, links), and filament amber (ember-*, 10%: Buy now, cart count,
-     hover accent, creator cues).
+  /* Brand palette "Ink & Vermilion" (60/30/10): near-white page, white cards and
+     soft slate render stages (slate-*, 60%), near-black ink (violet-*, 30%: primary
+     actions, links, selected states), and signal vermilion (ember-*, 10%: cart count,
+     Featured tags, wordmark & and 3d, creator cues). In dark mode the primary flips
+     to near-white with dark ink.
      Token names are kept so call sites don't change. Contrast pairs are
      pinned by scripts/machines/brand-palette.test.mjs. */
 
-  /* ---- Deep teal (violet-*) — primary / customers ---- */
-  --color-violet-1: #F8FBFB;  --color-violet-2: #F1F7F7;  --color-violet-3: #E6F0F1;
-  --color-violet-4: #D9E9EB;  --color-violet-5: #CBE0E3;  --color-violet-6: #B9D5D9;
-  --color-violet-7: #9FC5CA;  --color-violet-8: #79ABB2;  --color-violet-9: #0B4F56;
-  --color-violet-10: #08434A; --color-violet-11: #0B4F56; --color-violet-12: #062C31;
+  /* ---- Ink (violet-*) — primary / customers. The name is historical. ---- */
+  --color-violet-1: #FAFAFB;  --color-violet-2: #F4F4F6;  --color-violet-3: #EFEFF2;
+  --color-violet-4: #E6E6EB;  --color-violet-5: #DCDCE2;  --color-violet-6: #CFCFD7;
+  --color-violet-7: #BDBDC8;  --color-violet-8: #9D9DAA;  --color-violet-9: #17171C;
+  --color-violet-10: #26262D; --color-violet-11: #17171C; --color-violet-12: #0B0B0F;
 
   /* ---- Tangerine (ember-*) — action accent / creators ---- */
-  --color-ember-1: #FFFCF9;  --color-ember-2: #FFF7F0;  --color-ember-3: #FFF1E6;
-  --color-ember-4: #FFE6D3;  --color-ember-5: #FFDAC0;  --color-ember-6: #FBCBA8;
-  --color-ember-7: #F6B488;  --color-ember-8: #EF9759;  --color-ember-9: #E86A17;
-  --color-ember-10: #D45E0E; --color-ember-11: #B84D08; --color-ember-12: #5A2600;
+  --color-ember-1: #FFFBF9;  --color-ember-2: #FFF6F2;  --color-ember-3: #FDEDE6;
+  --color-ember-4: #FBDFD4;  --color-ember-5: #F8CFC0;  --color-ember-6: #F2B9A4;
+  --color-ember-7: #E99B80;  --color-ember-8: #DE7650;  --color-ember-9: #CC4A1A;
+  --color-ember-10: #B94216; --color-ember-11: #A9420F; --color-ember-12: #55200B;
 
   /* ---- Moss — print partners ---- */
   --color-moss-1: #F9FEFB;  --color-moss-2: #F4FCF8;  --color-moss-3: #E9F9F0;
@@ -74,11 +75,11 @@
   --color-moss-7: #AFDFC7;  --color-moss-8: #8ECEAF;  --color-moss-9: #059669;
   --color-moss-10: #00875E; --color-moss-11: #16805A; --color-moss-12: #0F3F2C;
 
-  /* ---- Alabaster, slate + ink (slate-*) — neutral, most of the UI ---- */
-  --color-slate-1: #F8F7F4;  --color-slate-2: #F2F1EE;  --color-slate-3: #ECEEF2;
-  --color-slate-4: #E6E8ED;  --color-slate-5: #E1E3E8;  --color-slate-6: #E1DFDA;
-  --color-slate-7: #CFCCC5;  --color-slate-8: #7F8A93;  --color-slate-9: #6E7983;
-  --color-slate-10: #626D77; --color-slate-11: #5A6570; --color-slate-12: #121619;
+  /* ---- Paper, slate + ink (slate-*) — neutral, most of the UI ---- */
+  --color-slate-1: #FAFAF9;  --color-slate-2: #F5F5F4;  --color-slate-3: #EFEFF2;
+  --color-slate-4: #E9E9ED;  --color-slate-5: #E4E4E8;  --color-slate-6: #E1E1E6;
+  --color-slate-7: #CBCBD3;  --color-slate-8: #8A8A94;  --color-slate-9: #7A7A85;
+  --color-slate-10: #6C6B76; --color-slate-11: #5B5A63; --color-slate-12: #16151A;
 
   /* ---- Status — red / amber / green (status only, never decoration).
      Amber is a yellow-ochre, kept >=15deg of hue away from Tangerine so a
@@ -101,7 +102,7 @@
 
   /* Fixed scrim — deliberately does NOT flip with theme (a modal backdrop
      should stay dark in both light and dark mode). */
-  --color-ink: #121619;
+  --color-ink: #16151A;
 
   /* Semantic surface/ink pairs */
   --color-primary-surface: var(--color-violet-3);
@@ -153,10 +154,10 @@
   --radius-full: 9999px;
 
   /* Fonts */
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  /* Prices and IDs: Inter too, with figures that line up (tabular-nums where used). */
-  --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-rubik), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Prices and IDs: Nunito Sans too, with figures that line up (tabular-nums where used). */
+  --font-mono: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
 
   /* Motion */
   --animate-in: enter 0.2s ease-out;
@@ -346,7 +347,7 @@ body {
    Typography utilities
    ================================================================ */
 
-/* Display headings — Space Grotesk */
+/* Display headings — Rubik */
 .font-display {
   font-family: var(--font-display);
 }

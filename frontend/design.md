@@ -22,45 +22,49 @@ and recorded below. `src/lib/brand.ts` holds the shared identity and copy.
 `src/app/globals.css` defines the light brand scales and semantic aliases.
 `src/styles/marketplace/tokens.css` defines the dark scales and storefront scale.
 
-"Tactile Studio" palette (owner's choice, 2026-11-28), used 60/30/10. Token names are
-unchanged (`slate-*`, `violet-*`, `ember-*`), only their values;
-`scripts/machines/brand-palette.test.mjs` pins the anchors and WCAG AA pairs.
+"Ink & Vermilion" palette (owner's choice, 2026-12-05; it replaced "Tactile Studio"), used
+60/30/10. Token names are unchanged (`slate-*`, `violet-*`, `ember-*`; `violet` now holds
+the ink scale), only their values; `scripts/machines/brand-palette.test.mjs` pins the
+anchors, the WCAG AA pairs and the hue gaps.
 
-- 60% neutrals (`slate-*`): page Warm Alabaster `#F8F7F4`; cards, header, search and
-  dialogs white; render stages and idle chips Soft Slate `#ECEEF2`; text `#121619`,
-  muted `#5A6570`. Dark: page `#0E1214`, cards `#171D21`, text `#E6EAEC`.
-- 30% Deep Petrol Teal (`violet-*`, `primary`): `#0B4F56` with white text; Mist Teal
-  `#E6F0F1` as its tint. Dark: Bright Teal `#2DD4BF` with dark ink.
-- 10% Filament Amber (`ember-*`): `#E86A17`; dark `#FB923C`. An accent only: cart count,
-  notification dot, the wordmark `&` and `3d`, review stars. Buttons that take money
-  (`variant="buy"`: Buy now, Checkout, Pay, Continue payment) are the primary teal
-  (owner's choice, 2026-11-29; they were amber). Where amber is a fill, put dark ink on
-  it (`text-ember-foreground`): white on this amber is only 3.2:1. Soft tint `#FFF1E6`
-  with `#B84D08` text for Featured tags.
-- Format colours (`--format-*`): printed is solid petrol with white text, digital is
-  mist with petrol text, on the card tags. Hero buttons follow importance, not format.
-- Amber is a fill, never text on white. Text and solid selected borders use
-  `ember-ink` (`#B84D08`); translucent `ember/NN` tints are decorative.
-- Warning amber is a yellow-ochre (`#C99A06`, ink `#7A5600`), held 15° of hue
-  away from Tangerine so a warning never reads as the brand. Warning text uses `warning-ink`.
+- 60% neutrals (`slate-*`): page Paper `#FAFAF9`; cards, header, search and dialogs white;
+  render stages and idle chips Soft Slate `#EFEFF2`; text `#16151A`, muted `#5B5A63`.
+  Dark: page `#0F0F13`, cards `#17171C`, text `#ECECF0`.
+- 30% Ink (`violet-*`, `primary`): `#17171C` with white text; `#EFEFF2` as its tint. In dark mode
+  the primary flips to near-white `#F2F2F5` with dark ink (`--on-solid-primary`).
+- 10% Signal Vermilion (`ember-*`): `#CC4A1A` with white text (4.6:1); dark `#FF8654` with dark
+  ink. An accent only: cart count, notification dot, the wordmark `&` and `3d`, review stars,
+  Featured tags. Buttons that take money (`variant="buy"`: Buy now, Checkout, Pay, Continue
+  payment) are the primary ink (owner's choice, 2026-11-29). Soft tint `#FDEDE6` with `#A9420F`
+  text for Featured tags.
+- Format colours (`--format-*`): printed is solid ink with white text, digital is the light tint
+  with ink text, on the card tags. Hero buttons follow importance, not format.
+- Text and solid selected borders in the accent use `ember-ink` (`#A9420F`); translucent
+  `ember/NN` tints are decorative.
+- Vermilion sits close to the error red on the colour wheel, so the tests keep them at least
+  15° of hue apart (accent 16°, error red 0°), and an error always carries an icon or a message,
+  never colour alone.
+- Warning amber is a yellow-ochre (`#C99A06`, ink `#7A5600`), held at least 15° of hue
+  away from the vermilion so a warning never reads as the brand. Warning text uses `warning-ink`.
 - Moss (`#059669`) is functional only: success states. Never identity: not in the
   logo, marketing or any portal.
 - Portals (Creator Studio, Print Partner Console, Admin) wear the same palette as
-  the storefront: Deep teal is identity (active nav, tabs, page and KPI icons,
-  links, primary buttons). Tangerine stays a fill for selected chips and badges.
-  Green, ochre and red appear only as status. The Creator path badge is the one
-  variation: Studio is a tangerine tint, Seller teal, Designer neutral. Pinned by
-  `scripts/machines/brand-palette.test.mjs`.
+  the storefront: ink is identity (active nav, tabs, page and KPI icons, links, primary
+  buttons). Vermilion stays a fill for selected chips and badges. Green, ochre and red appear
+  only as status. The Creator path badge is the one variation: Studio is a vermilion tint,
+  Seller ink, Designer neutral. Pinned by `scripts/machines/brand-palette.test.mjs`.
 - Input borders (`slate-8`) meet 3:1 non-text contrast on page and card.
 - Day/night: `ThemeToggle` in every header (sun in day, moon at night, 44px target,
   `role="switch"` named "Night mode"). Below 23rem it moves into the phone menu. Starts from the OS scheme; a click is stored
   by next-themes. `dark:` utilities follow the `.dark` class, not the media query.
 - Logo (`components/shared/wordmark.tsx`, paths in `src/lib/logo-paths.ts`): the owner's
-  drawn wordmark, ink "buy" and "sell", amber "&" and "3d". Short mark "&3d" for the
+  drawn wordmark, ink "buy" and "sell", vermilion "&" and "3d". Short mark "&3d" for the
   browser tab and home-screen icon. Traced from their specification sheets; if a
   designer supplies vector files, replace the paths. Never smaller than 20px high.
-- Space Grotesk: logo, headings, product names (class `.display` for titles, sentence
-  case). Inter: navigation, descriptions, prices, buttons. Weights 400, 500, 600, 700.
+  The drawn shapes are unchanged by the 2026-12-05 palette; only the colours moved.
+- Rubik: headings and product names (class `.display` for titles, sentence case). Nunito Sans:
+  navigation, descriptions, prices, buttons. Weights 400, 500, 600, 700. Both are self-hosted;
+  Nunito Sans digits are one width by default, so prices line up without a `tnum` feature.
 - Type sizes (owner's brief, 2026-11-29):
   hero headline 700, line height 1.07, tracking -0.03em; hero sentence 18px, 1.6, at most
   46ch; hero buttons one 15px semibold label. Card: category 11px/500 uppercase, 0.08em;
@@ -69,7 +73,7 @@ unchanged (`slate-*`, `violet-*`, `ember-*`), only their values;
   fact tables and cells 13px muted keys, 15px/600 values.
 - Prices and measurements use tabular figures.
   Buttons and chips are pill shaped; text fields and pickers have 12px corners (`rounded-lg`).
-- Currency and measurements: Inter with tabular numerals.
+- Currency and measurements: Nunito Sans (digits are one width by default).
 - Font variables belong on `html` so root theme aliases resolve correctly.
 - Fonts are self-hosted in `src/app/fonts` via `next/font/local` (latin + latin-ext, OFL
   licences alongside); never `next/font/google`, so builds need no network.
@@ -102,7 +106,7 @@ unchanged (`slate-*`, `violet-*`, `ember-*`), only their values;
   saved link still apply and show as removable chips.
 - The lead line promises prints only when they can be ordered.
 - Category chips (`components/marketplace/chip-row.tsx`) are the same on the home page
-  and the catalogue; the chosen one is solid teal. The row scrolls sideways and stays
+  and the catalogue; the chosen one is solid ink. The row scrolls sideways and stays
   stuck under the header (`.filter-bar`). Choosing a category on the catalogue shows
   the results from the top.
 - Grid: 4 columns from 64rem, 3 from 40rem, 2 below (`.catalogue-grid`), also used for
@@ -111,7 +115,7 @@ unchanged (`slate-*`, `violet-*`, `ember-*`), only their values;
   uppercase category, name, creator, one price ("From" when two formats), one "View
   product" button. A featured listing adds one tag; no rating or Add to cart.
 - Card face: flat, 1rem corners, 1px border. Pointing at it lifts it 3px with a soft
-  shadow and fills "View product" solid teal.
+  shadow and fills "View product" solid ink.
 - The whole card opens the product (the title link is stretched over it). The heart
   and the creator's name keep their own targets.
 - Heart (`WishlistButton`, `useWishlist`): outline until saved, then filled red, on
@@ -134,7 +138,7 @@ unchanged (`slate-*`, `violet-*`, `ember-*`), only their values;
   cart" appears while the real buttons are off screen.
 - Buy column order: name, creator, price (28px), a picker only when there are two formats,
   two quiet lines ("Instant STL download (25 KB)", then "Personal Use licence · Printability
-  passed"), "Add to cart" (solid teal) with the heart beside it, "Buy now" (outlined),
+  passed"), "Add to cart" (solid ink) with the heart beside it, "Buy now" (outlined),
   payment methods, then one small paragraph: delivery and the refund promise.
 - "What was checked?" is an "i" button beside "Printability passed" and "What's allowed?" one
   beside the licence (`InfoPopover`): the note floats beside it, one at a time, and the
@@ -168,11 +172,11 @@ a real order when there is one. Targets, checked by `scripts/marketplace-smoke.m
 a product card begins on the first screen at 320-1920 px and fewer than 80 words come
 before it.
 
-- Hero buttons: the first is solid teal, the second outlined. While printing is closed:
+- Hero buttons: the first is solid ink, the second outlined. While printing is closed:
   "Browse digital models" (download icon), then "Printed products" with a "Soon" pill.
   Once open: "Shop printed products", then "Browse digital models". One line each,
   48px high, side by side where they fit and stacked below 35rem. "Tell us what you'd
-  like us to make" sits 16px below in muted text, underlined at rest (a faint line) and in teal on hover and focus, so it reads as a control and not a caption.
+  like us to make" sits 16px below in muted text, underlined at rest (a faint line) and in ink on hover and focus, so it reads as a control and not a caption.
 - Home uses the same product card as the catalogue; the catalogue adds only the type
   tabs and sorting.
 - First row: four, three, or two by two. Trending scrolls with its arrows and shows no
@@ -228,7 +232,7 @@ Styles are in `src/styles/marketplace/motion.css` (cards, hero) and `pages.css`.
   on hover and focus, a hero button gains a soft shadow, buttons press, menus open.
 - The header is solid white (carbon at night); nothing shows through it.
 - Animate `transform` and `box-shadow` only here; rail scrolling respects reduced motion.
-- Category links are chips; hovering one outlines it in teal.
+- Category links are chips; hovering one outlines it in ink.
 - Uploaded product media is the source for hero and card images.
 - Failed images show a labelled fallback.
 - The existing gradient wordmark remains a brand asset, not heading decoration.
