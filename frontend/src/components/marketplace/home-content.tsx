@@ -49,7 +49,7 @@ function ProductSection({ title, products, rail = false }: { title: string; prod
         <div className="store-section-head">
           <h2 id={titleId}>{title}</h2>
           <div className="store-rail-actions">
-            <Link href="/marketplace" className="market-text-link">Browse all products</Link>
+            <Link href="/marketplace" className="market-text-link">Browse all products<span className="sr-only"> from {title}</span></Link>
             {rail && <>
               <Button type="button" variant="ghost" size="icon" aria-label={`Previous ${title.toLowerCase()}`} disabled={!edges.left} onClick={() => scroll("left")}><ChevronLeft size={20} aria-hidden="true" /></Button>
               <Button type="button" variant="ghost" size="icon" aria-label={`Next ${title.toLowerCase()}`} disabled={!edges.right} onClick={() => scroll("right")}><ChevronRight size={20} aria-hidden="true" /></Button>

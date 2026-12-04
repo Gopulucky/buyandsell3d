@@ -560,15 +560,14 @@ export function Navbar() {
                 <div className="flex items-center gap-2">
                   <Button
                     variant="ghost"
-                    size="sm"
+                    className="px-4 text-sm"
                     onClick={() => router.push("/login")}
                   >
                     Sign in
                   </Button>
                   <Button
                     variant="default"
-                    size="sm"
-                    className="hidden sm:inline-flex"
+                    className="hidden px-5 text-sm sm:inline-flex"
                     onClick={() => router.push("/register")}
                   >
                     Sign up

@@ -62,15 +62,16 @@ test('only storefront pages may show the popup', () => {
   }
 });
 
-test('it opens after 15 seconds or a second product page, never while snoozed or on a blocked page', () => {
+test('it opens after a second product page, or one product page plus 30 seconds; never on a timer alone, while snoozed or on a blocked page', () => {
   const base = { pathname: '/', productViews: 0, elapsedMs: 0, snoozed: false };
   assert.equal(s.shouldOpen(base), false);
-  assert.equal(s.shouldOpen({ ...base, elapsedMs: s.OPEN_DELAY_MS - 1 }), false);
-  assert.equal(s.shouldOpen({ ...base, elapsedMs: s.OPEN_DELAY_MS }), true);
+  assert.equal(s.shouldOpen({ ...base, elapsedMs: 10 * s.OPEN_DELAY_MS }), false, 'no product viewed: a timer alone never opens it');
   assert.equal(s.shouldOpen({ ...base, productViews: 1 }), false);
+  assert.equal(s.shouldOpen({ ...base, productViews: 1, elapsedMs: s.OPEN_DELAY_MS - 1 }), false);
+  assert.equal(s.shouldOpen({ ...base, productViews: 1, elapsedMs: s.OPEN_DELAY_MS }), true);
   assert.equal(s.shouldOpen({ ...base, productViews: 2 }), true);
   assert.equal(s.shouldOpen({ ...base, productViews: 2, snoozed: true }), false);
-  assert.equal(s.shouldOpen({ ...base, elapsedMs: 60_000, pathname: '/checkout' }), false);
+  assert.equal(s.shouldOpen({ ...base, productViews: 2, elapsedMs: 60_000, pathname: '/checkout' }), false);
 });
 
 test('closing snoozes for 14 days, finishing for a year; storage trouble means no popup', () => {

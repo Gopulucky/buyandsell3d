@@ -27,6 +27,8 @@
 .home-rail > * { scroll-snap-align: start; }
 @media (min-width: 40rem) { .home-rail { grid-auto-columns: calc((100% - 2 * var(--store-gap)) / 3); gap: var(--store-gap); } }
 @media (min-width: 64rem) { .home-rail { grid-auto-columns: calc((100% - 3 * var(--store-gap)) / 4); } }
+/* The row runs on into the page margin, so when it holds more cards than fit the next one shows at the edge and says "this scrolls". Cards keep the grid's width. */
+.home-rail { margin-inline-end: calc(-1 * var(--store-gutter)); padding-inline-end: var(--store-gutter); }
 .store-rail-actions { display: flex; align-items: center; gap: var(--space-xs); }
 .store-rail-actions button { min-height: 2.75rem; min-width: 2.75rem; }
 .market-product { display: flex; flex-direction: column; min-width: 0; }

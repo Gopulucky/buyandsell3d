@@ -2,6 +2,7 @@
 
 import { Navbar } from "@/components/layout/navbar";
 import { Sidebar, type SidebarLink } from "@/components/layout/sidebar";
+import { SkipLink, MAIN_ID } from "@/components/shared/skip-link";
 import {
   Printer,
   Settings,
@@ -21,12 +22,13 @@ const consoleLinks: SidebarLink[] = [
 export function ConsoleShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background text-foreground pt-16">
+      <SkipLink />
       <Navbar />
       <div className="flex">
         <div className="hidden md:block">
           <Sidebar links={consoleLinks} />
         </div>
-        <main className="flex-1 min-w-0">
+        <main id={MAIN_ID} tabIndex={-1} className="flex-1 min-w-0 focus:outline-none">
           {children}
         </main>
       </div>

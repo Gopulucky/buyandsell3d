@@ -2,7 +2,9 @@
  * When the audience popup may open, and how it stays out of the way afterwards.
  * Pure: the component reads the clock and storage and passes them in.
  */
-export const OPEN_DELAY_MS = 15_000;
+// A visitor who has not looked at a single product yet is never interrupted by a timer: the
+// popup waits until they have viewed one product and spent this long on the site.
+export const OPEN_DELAY_MS = 30_000;
 export const SNOOZE_DAYS_CLOSED = 14;
 export const SNOOZE_DAYS_DONE = 365;
 export const OPEN_EVENT = "open-audience";
@@ -23,7 +25,8 @@ export const isProductPath = (pathname: string): boolean => /^\/marketplace\/[0-
 
 export function shouldOpen(args: { pathname: string; productViews: number; elapsedMs: number; snoozed: boolean }): boolean {
   if (args.snoozed || !pageAllowed(args.pathname)) return false;
-  return args.productViews >= 2 || args.elapsedMs >= OPEN_DELAY_MS;
+  if (args.productViews >= 2) return true;
+  return args.productViews >= 1 && args.elapsedMs >= OPEN_DELAY_MS;
 }
 
 /** True until the snooze ends. If storage cannot be read we cannot remember a refusal, so we never nag. */

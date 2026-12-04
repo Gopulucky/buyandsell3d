@@ -1,6 +1,7 @@
 "use client";
 
 import { Navbar } from "@/components/layout/navbar";
+import { SkipLink, MAIN_ID } from "@/components/shared/skip-link";
 
 /**
  * StudioShell — Amazon Seller Central style top navigation.
@@ -10,10 +11,11 @@ import { Navbar } from "@/components/layout/navbar";
 export function StudioShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background text-foreground pt-16">
+      <SkipLink />
       <Navbar />
       
       <div className="flex">
-        <main className="flex-1 min-w-0">
+        <main id={MAIN_ID} tabIndex={-1} className="flex-1 min-w-0 focus:outline-none">
           {children}
         </main>
       </div>

@@ -70,7 +70,8 @@ export function AudiencePopup() {
     dispatch({ type: "OPEN" });
   }, []);
 
-  // Opening rules: a second product page, or a short while on the storefront; never while snoozed.
+  // Opening rules: a second product page, or one product page plus a short while on the storefront;
+  // never on a timer alone, and never while snoozed.
   useEffect(() => {
     if (!read(window.sessionStorage, START_KEY)) write(window.sessionStorage, START_KEY, String(Date.now()));
     const productViews = addProductView(window.sessionStorage, pathname);
@@ -78,6 +79,7 @@ export function AudiencePopup() {
     const check = () => shouldOpen({
       pathname, productViews, elapsedMs: Date.now() - started, snoozed: isSnoozed(window.localStorage, Date.now()),
     });
+    if (productViews === 0) return;
     const delay = productViews >= 2 ? 0 : Math.max(0, started + OPEN_DELAY_MS - Date.now());
     const timer = setTimeout(() => { if (check()) open(); }, delay);
     return () => clearTimeout(timer);

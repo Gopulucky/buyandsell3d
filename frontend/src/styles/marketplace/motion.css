@@ -12,8 +12,8 @@
 .home-actions a:hover { box-shadow: 0 6px 16px -8px rgb(18 22 25 / 0.35); }
 .home-actions a[data-emphasis="secondary"] { color: var(--color-primary-ink); }
 .home-soon { padding: 0.0625rem 0.5rem; border-radius: var(--radius-full); background: var(--format-digital); color: var(--format-digital-ink); font-size: 0.75rem; }
-.home-hero-ask { display: flex; width: fit-content; margin-top: var(--space-md); color: var(--color-muted-foreground); text-decoration-line: none; cursor: pointer; }
-.home-hero-ask:is(:hover, :focus-visible) { text-decoration-line: underline; }
+.home-hero-ask { display: flex; width: fit-content; margin-top: var(--space-md); color: var(--color-muted-foreground); text-decoration-line: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); cursor: pointer; }
+.home-hero-ask:is(:hover, :focus-visible) { color: var(--color-primary-ink); text-decoration-color: currentColor; }
 @media (max-width: 35rem) {
   /* Stacked and full width on phones; tighter, so a product still shows on the first screen. */
   .home-hero { padding-bottom: var(--space-sm); }
