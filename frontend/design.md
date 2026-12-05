@@ -40,6 +40,12 @@ accent through the primary (`violet-*`) steps, set by `data-portal` on the shell
 `globals.css`: creator plum `#6D3FB0`, print partner teal `#0B766E`, admin ink (its sidebar is an ink band). Status
 colours still mean status; `StatCard` takes a `tone` (accent, success, info, warning, danger) for KPIs that mean something.
 
+Functional colour is deliberately small: ink is the brand and every primary action; blue is anything clickable as text (creator
+names, "Browse all", report links) and help; green is success and availability; amber is attention and ratings; red is
+destructive, errors and the saved heart. A creator name is always blue (`.market-product-creator a`, `text-info-ink` on the
+product byline) and `.market-text-link` is blue too; on an ink band `--store-info` steps up to `#7FA8F2`. Never add a new hue
+for decoration; a new colour needs a new meaning.
+
 Previously: "Ink & Vermilion" palette, refined 2026-12-05 (Ivory page, Playfair + Manrope). Token names are
 unchanged (`slate-*` warm neutrals, `violet-*` ink, `ember-*` vermilion); only values moved.
 `scripts/machines/brand-palette.test.mjs` pins the anchors, WCAG AA pairs and hue gaps.

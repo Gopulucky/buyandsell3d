@@ -392,3 +392,18 @@ test('the logo accent is blue and readable on ash and on ink', () => {
     assert.match(src, /1A56B8|7FA8F2/i, f);
   }
 });
+
+// Functional colour: a creator's name and the "browse" links are clickable, so they carry the
+// link blue everywhere, including on the ink bands, where the blue steps up to its night tone.
+test('creator bylines and text links use the link blue', () => {
+  const store = readFileSync(new URL('../../src/styles/marketplace/storefront.css', import.meta.url), 'utf8');
+  const tokens = readFileSync(new URL('../../src/styles/marketplace/tokens.css', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../../src/app/marketplace/[id]/page.tsx', import.meta.url), 'utf8');
+  assert.match(store, /\.market-text-link \{ color: var\(--store-info\); \}/);
+  assert.match(store, /\.market-product-creator a \{ color: var\(--store-info\)/);
+  assert.match(page, /data-flow="creator-link" className="[^"]*text-info-ink/);
+  assert.doesNotMatch(page, /data-flow="creator-link" className="text-foreground/);
+  const band = tokens.split('.theme-ink {').pop();
+  assert.match(band, /--store-info:\s*#7FA8F2/);
+  atLeast('#7FA8F2', '#161616', 4.5, 'link blue on the ink band');
+});

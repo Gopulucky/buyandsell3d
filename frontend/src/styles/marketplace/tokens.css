@@ -189,4 +189,6 @@
   --color-border: var(--band-rule);
   --store-focus: #F2F2F0;
   --logo-accent: #7FA8F2;
+  --store-info: #7FA8F2;
+  --store-info-hover: #A6C4F7;
 }
