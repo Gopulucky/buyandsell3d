@@ -557,21 +557,3 @@ body {
    text-primary links are text links; product titles, nav, footer and buttons keep their own colour. */
 a[class~="underline"], button[class~="underline"], a.text-primary:not(aside a, nav a), a.text-primary-ink:not(aside a, nav a) { color: var(--store-info); }
 a[class~="underline"]:hover, button[class~="underline"]:hover, a.text-primary:not(aside a, nav a):hover, a.text-primary-ink:not(aside a, nav a):hover { color: var(--store-info-hover); }
-
-/* Portal identity. The storefront is ink; each portal carries one filament colour so a seller, a
-   print partner and an admin can tell where they are at a glance. The shells set data-portal.
-   Components keep using primary/violet utilities, so the accent reaches buttons, active nav,
-   KPI icons, badges and focus rings without touching each page. Admin stays ink (see AdminShell:
-   its sidebar is an ink band). Plum = creators, teal = print partners. */
-[data-portal="creator"] {
-  --color-violet-3: #E9E2F4; --color-violet-9: #6D3FB0; --color-violet-10: #5A3194; --color-violet-11: #5B2F99;
-}
-[data-portal="partner"] {
-  --color-violet-3: #DCEEEB; --color-violet-9: #0B766E; --color-violet-10: #09625C; --color-violet-11: #075C56;
-}
-.dark [data-portal="creator"] {
-  --color-violet-3: #2A2140; --color-violet-9: #B79BE8; --color-violet-10: #CDB9F2; --color-violet-11: #CDB9F2;
-}
-.dark [data-portal="partner"] {
-  --color-violet-3: #12302D; --color-violet-9: #4FC4BA; --color-violet-10: #7ADAD1; --color-violet-11: #8FDCD4;
-}
