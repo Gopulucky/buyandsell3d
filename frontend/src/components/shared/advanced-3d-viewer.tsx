@@ -119,7 +119,7 @@ function Model({
         const wrapper = new THREE.Group();
         gltf.scene.rotation.x = -Math.PI / 2;
         wrapper.add(gltf.scene);
-        const slate = new THREE.MeshStandardMaterial({ color: "#52666f", metalness: 0.1, roughness: 0.75 });
+        const slate = new THREE.MeshStandardMaterial({ color: "#7d776e", metalness: 0.1, roughness: 0.75 });
         wrapper.traverse((child) => {
           if ((child as THREE.Mesh).isMesh) (child as THREE.Mesh).material = slate;
         });
@@ -150,7 +150,7 @@ function Model({
     return (
       <mesh geometry={geometry}>
         <meshStandardMaterial 
-          color={wireframe ? "#17171c" : "#52666f"} 
+          color={wireframe ? "#171717" : "#7d776e"} 
           metalness={0.1} 
           roughness={0.75} 
           wireframe={wireframe} 
@@ -313,14 +313,14 @@ export function Advanced3DViewer({ url, onShowPicture }: { url: string; onShowPi
       <PreviewBoundary key={attempt} fallback={null} onError={() => dispatch({ type: "FAILED", reason: "failed" })}>
       <Canvas camera={{ position: [0, 0, 150], fov: 50 }} style={{ touchAction: wheelZoom ? "none" : "pan-y" }}>
         {/* Sky and floor, a key light from above, and a fill from below so undersides are not black. */}
-        <hemisphereLight args={["#ffffff", "#b9c0ca", LIGHTS[lighting].sky]} />
+        <hemisphereLight args={["#ffffff", "#c9c1b4", LIGHTS[lighting].sky]} />
         <directionalLight position={[60, 90, 80]} intensity={LIGHTS[lighting].sun} />
         <directionalLight position={[-50, -60, 70]} intensity={LIGHTS[lighting].fill} />
         <Stage environment={null} intensity={0.5}>
           <Model url={url} wireframe={wireframe} dispatch={dispatch} />
         </Stage>
         <FitToFrame />
-        {showGrid && <Grid infiniteGrid fadeDistance={200} cellColor="#64748b" sectionColor="#94a3b8" position={[0, -0.01, 0]} />}
+        {showGrid && <Grid infiniteGrid fadeDistance={200} cellColor="#8a8279" sectionColor="#b8ad9e" position={[0, -0.01, 0]} />}
         <OrbitControls
           ref={controlsRef}
           makeDefault

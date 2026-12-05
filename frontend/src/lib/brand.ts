@@ -36,10 +36,14 @@ export const BRAND = {
    ================================================================ */
 
 export const BRAND_COLORS = {
-  violet: { hex: "#17171C", name: "Ink", role: "Primary (30%): actions, links, selected states — customers" },
-  ember: { hex: "#CC4A1A", name: "Signal Vermilion", role: "Accent (10%): cart badge, Featured tags, wordmark — creators. White on the fill; text uses ember-ink" },
+  violet: { hex: "#171717", name: "Ink Black", role: "Primary (30%): headings, neutral solid buttons, links, selected states, the hero and footer bands" },
+  ember: { hex: "#E34234", name: "Vermilion", role: "Accent (10%): the conversion button, active-category indicator, wordmark & and 3d, rules and dots. Ivory text needs the deeper fill #D22B1D (4.5:1); text uses #BD271A" },
   moss: { hex: "#059669", name: "Calibration Green", role: "Functional only: success states, print partners" },
-  slate: { hex: "#16151A", name: "Ink on Paper (#FAFAF9)", role: "Neutral (60%): surfaces and text" },
+  slate: { hex: "#F5F0E8", name: "Warm Ivory", role: "Neutral (60%): the page. Cards are white, dividers Soft Stone" },
+  stone: { hex: "#E8E0D5", name: "Soft Stone", role: "Dividers, idle chips, quiet surfaces" },
+  charcoal: { hex: "#343434", name: "Charcoal", role: "Product information in day mode; borders and raised surfaces at night" },
+  white: { hex: "#FFFFFF", name: "White", role: "Cards, dialogs, inputs" },
+  mutedText: { hex: "#77716A", name: "Muted Text", role: "Icons and placeholders on white. Text on Ivory uses #68625B (4.5:1 or better)" },
 } as const;
 
 /** Audience → accent hue. A platform-wide rule, not a one-off constant —
@@ -52,14 +56,15 @@ export const AUDIENCE_ACCENT_HUE = {
 } as const;
 
 export const BRAND_TYPE = {
-  display: { name: "Rubik", cssVar: "--font-display", use: "Headings, product names" },
-  sans: { name: "Nunito Sans", cssVar: "--font-sans", use: "Navigation, descriptions, buttons" },
-  mono: { name: "Nunito Sans", cssVar: "--font-mono", use: "Currency, dimensions, IDs — always tabular figures" },
+  editorial: { name: "Playfair Display", cssVar: "--font-editorial", use: "Selected editorial headings: the hero line, home section titles, page titles" },
+  display: { name: "Manrope", cssVar: "--font-display", use: "Interface headings, product names" },
+  sans: { name: "Manrope", cssVar: "--font-sans", use: "Navigation, descriptions, buttons, product information" },
+  mono: { name: "Manrope", cssVar: "--font-mono", use: "Currency, dimensions, IDs — always tabular figures" },
 } as const;
 
 export const LOGO_RULES = [
   "The name is always buy&sell3d — all lowercase, with an ampersand and no spaces. Never Buy&Sell3D, BuyAndSell3D or 'buy and sell 3D'. Where & is not allowed (domains, file names, handles) write buyandsell3d.",
-  "The logo is the drawn wordmark, the name alone: never add a symbol beside it. The & and 3d are vermilion; buy and sell are ink. On dark or teal panels the whole mark may be one light colour.",
+  "The logo is the drawn wordmark, the name alone: never add a symbol beside it. The & and 3d are vermilion; buy and sell are ink. On the ink bands it is Ivory with a vermilion & and 3d; on other dark panels the whole mark may be one light colour.",
   "Where the name is too small to read, use the short mark &3d (browser tab, home-screen icon). Draw both from src/lib/logo-paths.ts; never retype them in a font.",
   "Minimum size: wordmark not smaller than 16px cap-height in UI contexts.",
   "Clear space: padding equal to the cap-height of the '3', on all sides, before any other element.",

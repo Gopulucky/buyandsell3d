@@ -1,26 +1,36 @@
 /* Hallmark · component: home hero + product cards · design-system: design.md · genre: modern-minimal · v3.0.0 */
 
-/* ---- Home hero: headline and the two ways to buy beside the brand photograph
-   (below them on a phone), with product cards still on the first screen. */
-.home-hero { padding-block: clamp(var(--space-md), 2.5vw, var(--space-xl)) var(--space-lg); }
+/* ---- Home hero: an Ink Black band with Ivory type. The headline is the loudest thing on the
+   page; one small vermilion accent (the full stop and a short rule above the line) is the only
+   colour. The brand photograph sits beside it (below it on a phone). ----------------------- */
+.home-hero { padding-block: clamp(var(--space-xl), 5vw, var(--space-4xl)); }
 .home-hero-copy { max-width: 40rem; }
-.home-hero h1 { font-size: clamp(2.25rem, 1.1rem + 4.4vw, 4.75rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.07; }
-.home-hero-lead { margin-top: var(--space-md); max-width: 46ch; font-size: 1.125rem; line-height: 1.6; color: var(--color-muted-foreground); text-wrap: pretty; }
-/* Two buttons: the first is solid (what can be bought today), the second outlined. */
+.home-hero-kicker { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-lg); font-size: var(--type-label); font-weight: 700; letter-spacing: var(--type-label-track); text-transform: uppercase; color: var(--band-muted); }
+.home-hero-kicker::before { content: ""; width: 2rem; height: 2px; background: var(--color-vermilion); }
+.home-hero h1 { font-size: var(--type-display); font-weight: 700; letter-spacing: var(--type-display-track); line-height: var(--type-display-lh); color: var(--band-fg); }
+.home-hero-stop { color: var(--color-vermilion); }
+.home-hero-lead { margin-top: var(--space-lg); max-width: 46ch; font-size: 1.125rem; line-height: 1.6; color: var(--band-muted); text-wrap: pretty; }
+/* Two buttons: the first is the vermilion conversion button (what can be bought today), the second an outline. */
 .home-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: var(--space-xl); }
-.home-actions a { padding-inline: var(--space-lg); font-size: 0.9375rem; font-weight: 600; }
-.home-actions a:hover { box-shadow: 0 6px 16px -8px rgb(18 22 25 / 0.35); }
-.home-actions a[data-emphasis="secondary"] { color: var(--color-primary-ink); }
+.home-actions a { padding-inline: var(--space-lg); font-size: var(--type-button); font-weight: 700; }
 .home-soon { padding: 0.0625rem 0.5rem; border-radius: var(--radius-full); background: var(--format-digital); color: var(--format-digital-ink); font-size: 0.75rem; }
-.home-hero-ask { display: flex; width: fit-content; margin-top: var(--space-md); color: var(--color-muted-foreground); text-decoration-line: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); cursor: pointer; }
-.home-hero-ask:is(:hover, :focus-visible) { color: var(--color-primary-ink); text-decoration-color: currentColor; }
+.home-hero-ask { display: flex; width: fit-content; margin-top: var(--space-md); color: var(--band-muted); text-decoration-line: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); cursor: pointer; }
+.home-hero-ask:is(:hover, :focus-visible) { color: var(--band-fg); text-decoration-color: var(--color-vermilion); }
+.home-hero-photo { margin-top: var(--space-xl); }
+.home-hero-photo img { display: block; width: 100%; height: auto; border-radius: var(--store-radius); box-shadow: 0 0 0 1px var(--band-rule); }
 @media (max-width: 35rem) {
   /* Stacked and full width on phones; tighter, so a product still shows on the first screen. */
-  .home-hero { padding-bottom: var(--space-sm); }
+  .home-hero { padding-block: var(--space-lg); }
+  .home-hero-kicker { display: none; }
+  .home-hero h1 { font-size: clamp(2.5rem, 12vw, 3rem); }
+  .home-hero-lead { margin-top: var(--space-sm); font-size: 1rem; }
   .home-actions { flex-direction: column; gap: var(--space-xs); margin-top: var(--space-md); }
+  .home-hero-photo { margin-top: var(--space-md); }
 }
-.home-hero-photo { margin-top: var(--space-sm); }
-.home-hero-photo img { display: block; width: 100%; height: auto; border-radius: var(--store-radius); }
+/* Stacked (below 64rem) the photograph is cropped to 2:1 so the first products stay in view. */
+@media (max-width: 63.99rem) {
+  .home-hero-photo img { aspect-ratio: 2 / 1; object-fit: cover; object-position: 50% 55%; }
+}
 @media (min-width: 64rem) {
   .home-hero > .store-container { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-2xl); align-items: center; }
   .home-hero-photo { margin-top: 0; }
@@ -28,7 +38,7 @@
 
 /* ---- Product cards: flat at rest, a small lift when pointed at. ------------- */
 .market-product--card { transition: transform var(--motion-hover) var(--store-ease), box-shadow var(--motion-hover) var(--store-ease); }
-.market-product--card:is(:hover, :focus-within) { transform: translateY(-3px); box-shadow: 0 12px 24px -14px rgb(18 22 25 / 0.3); }
+.market-product--card:is(:hover, :focus-within) { transform: translateY(-3px); box-shadow: 0 14px 28px -16px rgb(23 23 23 / 0.35); }
 .dark .market-product--card:is(:hover, :focus-within) { box-shadow: 0 12px 24px -14px rgb(0 0 0 / 0.8); }
 
 @media (prefers-reduced-motion: reduce) {

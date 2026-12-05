@@ -12,8 +12,11 @@ html { scroll-padding-top: 5rem; scrollbar-color: var(--color-muted-foreground) 
 .search-pill button:focus-visible { outline-offset: -4px; }
 input, textarea { caret-color: var(--store-focus); }
 .store-container { width: 100%; max-width: var(--store-container); margin-inline: auto; padding-inline: var(--store-gutter); }
-/* Page and section titles. Product names, labels and buttons do not use it. */
-.display { font-family: var(--font-display); font-weight: 600; line-height: 1.08; letter-spacing: -0.025em; min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
+/* Interface headings. Product names, labels and buttons use Manrope too. */
+.display { font-family: var(--font-display); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
+/* Editorial headings: Playfair Display, only where a page wants a voice (the hero, section and
+   page titles on the storefront). Portals and product names stay on Manrope. */
+.editorial { font-family: var(--font-editorial); font-weight: 600; line-height: var(--type-section-lh); letter-spacing: var(--type-section-track); min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
 .storefront h1, .storefront h2, .storefront h3 { min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
 .storefront p { text-wrap: pretty; }
 .storefront button:disabled { cursor: not-allowed; }

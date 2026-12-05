@@ -6,7 +6,7 @@ import { RegionPicker } from "@/components/layout/region-picker";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border mt-auto">
+    <footer className="theme-ink mt-auto">
       <div className="store-container py-12 md:py-16">
         <div className="grid grid-cols-2 md:grid-cols-[2fr_1fr_1fr] gap-x-8 gap-y-12">
           {/* Brand */}
@@ -17,7 +17,7 @@ export function Footer() {
             <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
               {BRAND.oneLiner}
             </p>
-            <p className="mt-2 text-xs text-primary font-semibold">
+            <p className="mt-2 text-xs text-foreground font-semibold">
               {BRAND.tagline}
             </p>
           </div>
@@ -37,7 +37,7 @@ export function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    className="footer-link text-sm text-muted-foreground"
                   >
                     {link.label}
                   </Link>
@@ -64,7 +64,7 @@ export function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    className="footer-link text-sm text-muted-foreground"
                   >
                     {link.label}
                   </Link>
@@ -86,10 +86,10 @@ export function Footer() {
             © {new Date().getFullYear()} buy&sell3d. All rights reserved.
           </p>
           <div className="flex gap-6">
-            <Link href="/privacy" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+            <Link href="/privacy" className="footer-link text-xs text-muted-foreground">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+            <Link href="/terms" className="footer-link text-xs text-muted-foreground">
               Terms of Service
             </Link>
           </div>

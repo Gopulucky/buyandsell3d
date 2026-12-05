@@ -124,13 +124,13 @@ try {
   assert.equal(side.position, 'static', 'the purchase column scrolls with the page');
   assert.ok(columns.under, 'the facts sit under the viewer, leaving the purchase column its own side');
 
-  // Add to cart leads in solid ink; Buy now is a quiet outline under it.
+  // Add to cart leads in vermilion; Buy now is a quiet ink outline under it.
   const fill = (name) => page.getByRole('button', { name }).first().evaluate((el) => getComputedStyle(el).backgroundColor);
   await page.getByRole('button', { name: /^Follow/ }).waitFor();
-  assert.equal(await fill('Add to cart'), 'rgb(23, 23, 28)');
+  assert.equal(await fill('Add to cart'), 'rgb(210, 43, 29)');
   assert.equal(await fill('Buy now'), 'rgba(0, 0, 0, 0)');
-  assert.deepEqual(await page.getByRole('button', { name: 'Buy now' }).evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).borderTopWidth]), ['rgb(23, 23, 28)', '1px']);
-  assert.equal(await fill(/^Follow/), 'rgb(23, 23, 28)');
+  assert.deepEqual(await page.getByRole('button', { name: 'Buy now' }).evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).borderTopWidth]), ['rgb(23, 23, 23)', '1px']);
+  assert.equal(await fill(/^Follow/), 'rgb(23, 23, 23)');
   // The buy buttons are on the first screen, and a lone format is a line, not a radio button.
   assert.ok((await page.getByRole('button', { name: 'Buy now' }).boundingBox()).y + 44 <= 800, 'buy buttons above the fold');
   assert.equal(await page.getByRole('radio', { name: /Digital model file/ }).count(), 0);
@@ -366,8 +366,8 @@ try {
   await shopper.page.waitForFunction(() => document.querySelector('.product-buy .wishlist-button')?.getAttribute('aria-pressed') === 'true');
   await shopper.page.mouse.move(2, 2);
   // The colour fades in over 200ms, so wait for it to arrive.
-  await shopper.page.waitForFunction(() => getComputedStyle(document.querySelector('.product-buy .wishlist-button')).color === 'rgb(220, 38, 38)');
-  assert.deepEqual(await look(), ['true', 'rgb(220, 38, 38)', 'rgb(220, 38, 38)']);
+  await shopper.page.waitForFunction(() => getComputedStyle(document.querySelector('.product-buy .wishlist-button')).color === 'rgb(189, 39, 26)');
+  assert.deepEqual(await look(), ['true', 'rgb(189, 39, 26)', 'rgb(189, 39, 26)']);
   if (process.env.SMOKE_SHOTS) await shopper.page.screenshot({ path: `${process.env.SMOKE_SHOTS}/product-saved.png` });
   await shopper.page.reload();
   await shopper.page.waitForFunction(() => document.querySelector('.product-buy .wishlist-button')?.getAttribute('aria-pressed') === 'true');

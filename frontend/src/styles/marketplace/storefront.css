@@ -1,5 +1,5 @@
 /* Hallmark · shape: Catalogue · genre: modern-minimal · theme: brand · redesign: full
- * display: Rubik · body: Nunito Sans · hero: Stage · nav: search-led · footer: index
+ * display: Playfair Display (editorial) · body: Manrope · hero: Stage · nav: search-led · footer: index
  * signature: one real catalogue object at full scale · posture: restrained · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V4 · weakest: E, verify data states and control behaviour before shipping */
 .storefront { font-size: var(--store-body); line-height: 1.6; }
@@ -8,11 +8,13 @@
 .price-format { font-size: 0.8125rem; font-weight: 400; color: var(--color-muted-foreground); }
 .price-charged { flex-basis: 100%; font-size: 0.75rem; font-weight: 400; color: var(--color-muted-foreground); }
 .market-text-link { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: var(--store-small); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; white-space: nowrap; }
-.market-text-link:hover { color: var(--color-primary-ink); }
+.market-text-link { text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); transition: color var(--store-duration) var(--store-ease), text-decoration-color var(--store-duration) var(--store-ease); }
+.market-text-link:hover { color: var(--color-ember-ink); text-decoration-color: var(--color-vermilion); }
+.theme-ink .market-text-link:hover { color: var(--band-fg); }
 .store-section { padding-block: var(--space-section); scroll-margin-top: 5rem; }
 .store-section + .store-section { padding-top: 0; }
 .store-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-lg); margin-bottom: var(--space-2xl); }
-.store-section-head h2 { font-family: var(--font-display); font-size: var(--store-section); line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; }
+.store-section-head h2 { font-family: var(--font-editorial); font-size: var(--type-section); line-height: var(--type-section-lh); font-weight: 600; letter-spacing: var(--type-section-track); }
 .store-state { padding-block: var(--space-section); max-width: 42rem; }
 .store-state h2 { font-family: var(--font-display); font-size: var(--store-section); font-weight: 600; line-height: 1.1; }
 .store-state p { margin-top: var(--space-md); color: var(--color-muted-foreground); }
@@ -34,21 +36,21 @@
 .market-product { display: flex; flex-direction: column; min-width: 0; }
 .market-product-image { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; overflow: clip; background: var(--store-image-surface); border-radius: var(--store-radius); }
 .market-product-image img { width: 100%; height: 100%; object-fit: cover; }
-.market-product-featured { position: absolute; inset-block-start: var(--space-sm); inset-inline-start: var(--space-sm); padding: 0.25rem var(--space-sm); background: var(--color-ember-surface); color: var(--color-ember-ink); border-radius: var(--radius-full); font-size: var(--store-small); font-weight: 500; }
+.market-product-featured { position: absolute; inset-block-start: var(--space-sm); inset-inline-start: var(--space-sm); padding: 0.25rem var(--space-sm); background: var(--color-ember-surface); color: var(--color-ember-ink); border-radius: var(--radius-full); font-size: var(--store-small); font-weight: 600; }
 .market-product-media { position: relative; }
 .market-product-media .market-product-image { display: flex; }
 .market-product-save { position: absolute; inset-block-start: var(--space-xs); inset-inline-end: var(--space-xs); z-index: 1; min-height: 2.75rem; min-width: 2.75rem; background: var(--color-card); }
 .market-product-info { display: flex; flex-direction: column; flex: 1; padding-top: var(--space-xs); }
-.market-product h3 { font-family: var(--font-display); font-size: var(--store-title); font-weight: 500; line-height: 1.35; overflow-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.market-product h3 { font-family: var(--font-display); font-size: var(--store-title); font-weight: 700; line-height: 1.35; overflow-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .market-product h3 a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
-.market-product-creator { font-size: var(--store-small); color: var(--color-muted-foreground); margin-top: 0.25rem; }
+.market-product-creator { font-size: var(--store-small); color: var(--text-secondary); margin-top: 0.25rem; }
 .market-product-creator a:hover { color: var(--color-foreground); text-decoration: underline; text-underline-offset: 0.2em; }
 .market-product-rating { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--color-foreground); }
 .market-product-modes { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-sm); align-items: center; margin-top: var(--space-xs); font-size: var(--store-small); color: var(--color-muted-foreground); }
 .market-product-modes span { display: inline-flex; align-items: center; gap: 0.25rem; }
 /* Prices and the button sit at the foot, so they line up across a row. */
 .market-product-footer { display: flex; flex-direction: column; align-items: stretch; margin-top: auto; padding-top: var(--space-sm); }
-.market-price { display: block; width: 100%; font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-weight: 600; font-size: var(--store-body); }
+.market-price { display: block; width: 100%; font-family: var(--font-sans); font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; font-weight: 700; font-size: var(--store-body); }
 .product-image-fallback { display: block; padding: var(--space-md); color: var(--color-muted-foreground); font-size: var(--store-small); text-align: center; }
 @media (max-width: 48rem) {
   .store-section-head { align-items: flex-start; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-xl); }
@@ -61,15 +63,17 @@
 .category-list::-webkit-scrollbar { display: none; }
 .category-list li { flex-shrink: 0; }
 .category-chip { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: var(--store-small); font-weight: 500; white-space: nowrap; }
-.chip-row--chips .category-chip { padding-inline: 1.125rem; border: 1px solid transparent; border-radius: var(--radius-full); background: var(--color-muted); }
-/* Tangerine marks the shopper's pick; the chosen chip is solid teal. */
-.chip-row--chips .category-chip:hover { border-color: var(--color-primary); }
-.chip-row--chips .category-chip[aria-current="page"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-foreground); }
+.chip-row--chips .category-chip { padding-inline: 1.125rem; border: 1px solid transparent; border-radius: var(--radius-full); }
+/* Idle chips are Soft Stone; the chosen one is white with an Ink edge and a vermilion dot. */
+.chip-row--chips .category-chip { background: var(--color-slate-4); transition: border-color var(--store-duration) var(--store-ease), background-color var(--store-duration) var(--store-ease); }
+.chip-row--chips .category-chip:hover { border-color: var(--color-vermilion); }
+.chip-row--chips .category-chip[aria-current="page"] { gap: 0.5rem; background: var(--color-card); border-color: var(--color-foreground); color: var(--color-foreground); font-weight: 700; }
+.chip-row--chips .category-chip[aria-current="page"]::before { content: ""; width: 0.4375rem; height: 0.4375rem; border-radius: var(--radius-full); background: var(--color-vermilion); }
 .chip-row--tabs { border-bottom: 1px solid var(--color-border); }
 .chip-row--tabs .category-list { gap: var(--space-lg); padding-bottom: 0; }
 .chip-row--tabs .category-chip { border-bottom: 2px solid transparent; color: var(--color-muted-foreground); }
-.chip-row--tabs .category-chip:hover { color: var(--color-foreground); border-bottom-color: var(--color-primary); }
-.chip-row--tabs .category-chip[aria-current="page"] { color: var(--color-primary-ink); border-bottom-color: var(--color-primary); }
+.chip-row--tabs .category-chip:hover { color: var(--color-foreground); border-bottom-color: color-mix(in srgb, var(--color-vermilion) 55%, transparent); }
+.chip-row--tabs .category-chip[aria-current="page"] { color: var(--color-foreground); font-weight: 700; border-bottom-color: var(--color-vermilion); }
 
 /* ---- Catalogue: heading, controls and the product grid --------------------- */
 .catalogue { padding-block: 0 var(--space-3xl); }
@@ -77,7 +81,7 @@
 .filter-bar { position: sticky; top: 4rem; z-index: 30; padding-block: var(--space-xs); background: var(--color-background); border-bottom: 1px solid var(--color-border); }
 .catalogue > .filter-bar { margin-bottom: var(--space-lg); }
 .catalogue-head { margin-bottom: var(--space-lg); }
-.catalogue-head h1 { font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem); }
+.catalogue-head h1 { font-family: var(--font-editorial); font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem); font-weight: 600; letter-spacing: var(--type-section-track); }
 .catalogue-head p { margin-top: var(--space-xs); color: var(--color-muted-foreground); }
 .catalogue-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); padding-block: var(--space-md); }
 .catalogue-controls > p { font-size: var(--store-small); color: var(--color-muted-foreground); }
@@ -90,6 +94,7 @@
 
 /* ---- The full product card ------------------------------------------------- */
 .market-product--card { position: relative; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 1rem; }
+.market-product--card:is(:hover, :focus-within) { border-color: color-mix(in srgb, var(--color-vermilion) 40%, var(--color-border)); }
 /* The title's link stretches over the whole card; the heart, creator and button sit above it. */
 .market-product--card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .market-product--card h3 a:hover { text-decoration: none; }
@@ -103,17 +108,17 @@
 .market-product-badge--digital { background: var(--format-digital); color: var(--format-digital-ink); }
 .market-product-badge--file { background: var(--color-card); color: var(--color-foreground); border: 1px solid var(--color-border); }
 .market-product--card .market-product-info { padding: var(--space-md); gap: 0.25rem; }
-.market-product-category { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted-foreground); }
+.market-product-category { font-size: var(--type-label); font-weight: 600; letter-spacing: var(--type-label-track); text-transform: uppercase; color: var(--color-muted-foreground); }
 .market-product--card .market-product-creator { margin-top: 0; font-size: 0.8125rem; }
 /* Always two lines tall, so creators, prices and buttons line up across a row. */
-.market-product--card h3 { font-size: 1rem; font-weight: 600; line-height: 1.3; min-height: 2.6em; }
+.market-product--card h3 { font-size: var(--type-title); font-weight: 700; line-height: var(--type-title-lh); min-height: 2.7em; letter-spacing: -0.005em; }
 .market-product-buy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-top: auto; padding-top: var(--space-sm); border-top: 1px solid var(--color-border); }
 .market-product--card .market-product-info > :nth-last-child(2) { margin-bottom: var(--space-sm); }
-.market-product-price { display: flex; flex-direction: column; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.market-product-price { display: flex; flex-direction: column; font-size: var(--type-price); font-weight: 700; font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; line-height: 1.3; }
 .market-product-price small { font-size: 0.75rem; font-weight: 400; color: var(--color-muted-foreground); }
-.market-product-view { min-height: 2.75rem; padding-inline: var(--space-md); border-color: var(--color-primary); color: var(--color-primary-ink); }
+.market-product-view { min-height: 2.75rem; padding-inline: var(--space-md); border-color: var(--color-foreground); color: var(--color-foreground); font-weight: 600; }
 .market-product--card:is(:hover, :focus-within) .market-product-view { background: var(--color-primary); color: var(--color-primary-foreground); }
-.home-products.store-section { padding-block: var(--space-xl) var(--space-sm); }
+.home-products.store-section { padding-block: var(--space-lg) var(--space-sm); }
 .home-products .store-section-head { margin-bottom: var(--space-md); align-items: center; }
 .home-products .store-section-head h2 { font-size: clamp(1.25rem, 1rem + 0.8vw, 1.625rem); }
 .home-trust { margin-top: var(--space-xl); padding-bottom: var(--space-lg); }
@@ -141,6 +146,10 @@
   .market-product-view { padding-inline: var(--space-xs); font-size: 0.8125rem; }
 }
 
-/* A saved heart is filled red. */
-.wishlist-button[aria-pressed="true"], .wishlist-button[aria-pressed="true"]:hover { color: var(--color-destructive); }
+/* A saved heart is filled vermilion (error red is a separate crimson). */
+.wishlist-button[aria-pressed="true"], .wishlist-button[aria-pressed="true"]:hover { color: var(--color-ember-ink); }
 .wishlist-button[aria-pressed="true"] svg { fill: currentColor; }
+
+/* ---- Footer: an Ink Black band, Ivory type. Links get a vermilion rule on hover. ---------- */
+.footer-link { display: inline-block; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 0.3em; transition: color var(--store-duration) var(--store-ease), text-decoration-color var(--store-duration) var(--store-ease); }
+.footer-link:hover { color: var(--color-foreground); text-decoration-color: var(--color-vermilion); }

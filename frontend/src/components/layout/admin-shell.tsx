@@ -31,7 +31,7 @@ const adminLinks: SidebarLink[] = [
 
 /**
  * AdminShell — Admin Panel layout.
- * Sidebar + top nav on the marketplace palette (Deep teal identity); red, amber
+ * Sidebar + top nav on the marketplace palette (Ink identity); red, amber
  * and green appear only as status.
  */
 export function AdminShell({ children }: { children: React.ReactNode }) {

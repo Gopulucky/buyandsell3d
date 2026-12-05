@@ -5,16 +5,18 @@ import { Download, Package } from "lucide-react";
 import { heroSentence, type StoreAvailability } from "@/lib/store-availability";
 import { openAudiencePopup } from "@/lib/audience-schedule";
 import { Button } from "@/components/ui/button";
+import { BRAND } from "@/lib/brand";
 
 /**
- * The top of the home page: what the shop sells, the two ways to buy, and the
- * brand photograph (beside the headline on wide screens, below it on a phone).
+ * The top of the home page, an Ink Black band: what the shop sells, the two ways to buy, and
+ * the brand photograph (beside the headline on wide screens, below it on a phone). The first
+ * button is the vermilion conversion button; the second is an outline.
  */
 export function HomeHero({ availability }: { availability: StoreAvailability }) {
   const { printed } = availability;
   // The first button is the solid one: lead with what can be bought today.
   const emphasis = (primary: boolean) => ({
-    variant: primary ? "default" as const : "outline" as const,
+    variant: primary ? "cta" as const : "outline" as const,
     emphasis: primary ? "primary" : "secondary",
   });
   const digital = emphasis(!printed);
@@ -36,10 +38,11 @@ export function HomeHero({ availability }: { availability: StoreAvailability }) 
     </Button>
   );
   return (
-    <section className="home-hero" aria-labelledby="home-title">
+    <section className="home-hero theme-ink" aria-labelledby="home-title">
       <div className="store-container">
         <div className="home-hero-copy">
-          <h1 id="home-title" className="display">Ideas you can hold.</h1>
+          <p className="home-hero-kicker">{BRAND.positioning}</p>
+          <h1 id="home-title" className="editorial">Ideas you can hold<span className="home-hero-stop">.</span></h1>
           <p className="home-hero-lead">{heroSentence(availability)}</p>
           <div className="home-actions">
             {printed ? <>{printedButton}{digitalButton}</> : <>{digitalButton}{printedButton}</>}
@@ -51,7 +54,7 @@ export function HomeHero({ availability }: { availability: StoreAvailability }) 
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/hero/parcel-1600.webp" srcSet="/hero/parcel-800.webp 800w, /hero/parcel-1600.webp 1600w"
             sizes="(min-width: 64rem) 55vw, 100vw" width={1600} height={990} fetchPriority="high" decoding="async"
-            alt="A white parcel with teal and orange tape and a card reading “Ideas you can hold.”, next to a 3D-printed desk organiser" />
+            alt="A white parcel with ink-black and vermilion tape and a card reading “Ideas you can hold.”, next to a 3D-printed desk organiser" />
         </div>
       </div>
     </section>
