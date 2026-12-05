@@ -23,8 +23,7 @@ function scale(css, hue) {
 }
 // Dark values live inside `.dark, .theme-ink { ... }` blocks in tokens.css.
 const darkBlocks = [...darkCss.matchAll(/\.dark(?:,\s*\.theme-ink)?\s*\{([^}]*)\}/g)].map((m) => m[1]).join('\n');
-// The portal accent overrides sit at the end of globals.css; the base scales are everything before them.
-const [baseCss, portalCss] = lightCss.split('/* Portal identity');
+const baseCss = lightCss;
 const L = { violet: scale(baseCss, 'violet'), ember: scale(baseCss, 'ember'), slate: scale(baseCss, 'slate') };
 const LA = scale(lightCss, 'amber');
 const D = { violet: scale(darkBlocks, 'violet'), ember: scale(darkBlocks, 'ember'), slate: scale(darkBlocks, 'slate') };
@@ -341,28 +340,10 @@ test('type tokens exist for display, section, title, body, label, price and butt
   assert.match(darkCss, /--type-display:\s*clamp\(/);
 });
 
-// Each portal carries one filament accent through the violet (primary) steps, set by data-portal.
-// Creator plum and partner teal must clear AA as a button fill (white or ink text), as ink on its
-// own surface, and as the active-nav tint, in day and night.
-test('portal accents (creator plum, partner teal) are AA in day and night', () => {
-  // Find "<selector> {" by plain text, then take the body up to the closing brace.
-  const read = (selector) => {
-    const lines = portalCss.split(String.fromCharCode(10)).map((l) => l.trimEnd());
-    const at = lines.indexOf(selector + ' {');
-    assert.ok(at >= 0, selector);
-    return scale(lines.slice(at, lines.indexOf('}', at)).join(' '), 'violet');
-  };
-  const cases = [
-    ['creator day', read('[data-portal="creator"]'), WHITE],
-    ['partner day', read('[data-portal="partner"]'), WHITE],
-    ['creator night', read('.dark [data-portal="creator"]'), INK],
-    ['partner night', read('.dark [data-portal="partner"]'), INK],
-  ];
-  for (const [label, v, onSolid] of cases) {
-    atLeast(onSolid, v[9], 4.5, `${label}: text on the accent fill`);
-    atLeast(v[11], v[3], 4.5, `${label}: accent ink on its surface`);
-    atLeast(v[10], v[3], 4.5, `${label}: hover fill on its surface`);
-  }
+// The colour system is ink plus blue, green, amber and red, each with one meaning. The portals
+// (creator, partner, admin) are told apart by their shell and navigation, never by their own hue.
+test('no portal re-tints the primary colour', () => {
+  assert.doesNotMatch(lightCss, /\[data-portal[^\]]*\]\s*\{[^}]*--color-violet/);
 });
 
 test('every portal shell sets data-portal and admin keeps an ink rail', () => {
@@ -391,4 +372,19 @@ test('the logo accent is blue and readable on ash and on ink', () => {
     assert.doesNotMatch(src, /E34234|F5F0E8|#171717/i, f);
     assert.match(src, /1A56B8|7FA8F2/i, f);
   }
+});
+
+// Functional colour: a creator's name and the "browse" links are clickable, so they carry the
+// link blue everywhere, including on the ink bands, where the blue steps up to its night tone.
+test('creator bylines and text links use the link blue', () => {
+  const store = readFileSync(new URL('../../src/styles/marketplace/storefront.css', import.meta.url), 'utf8');
+  const tokens = readFileSync(new URL('../../src/styles/marketplace/tokens.css', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../../src/app/marketplace/[id]/page.tsx', import.meta.url), 'utf8');
+  assert.match(store, /\.market-text-link \{ color: var\(--store-info\); \}/);
+  assert.match(store, /\.market-product-creator a \{ color: var\(--store-info\)/);
+  assert.match(page, /data-flow="creator-link" className="[^"]*text-info-ink/);
+  assert.doesNotMatch(page, /data-flow="creator-link" className="text-foreground/);
+  const band = tokens.split('.theme-ink {').pop();
+  assert.match(band, /--store-info:\s*#7FA8F2/);
+  atLeast('#7FA8F2', '#161616', 4.5, 'link blue on the ink band');
 });

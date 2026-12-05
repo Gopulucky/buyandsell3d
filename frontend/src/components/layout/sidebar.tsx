@@ -24,8 +24,7 @@ interface SidebarProps {
  * Collapsible sidebar for the Print Partner Console and Admin.
  * 72px collapsed / 240px expanded per spec.
  *
- * The active item takes the portal accent (creator plum, partner teal, admin ink) through
- * the primary tokens that globals.css re-points per data-portal. Status colours are never nav identity.
+ * The active item takes the primary tokens (ink) in every portal. Status colours are never nav identity.
  */
 const ACTIVE_CLASS = "bg-primary-surface text-primary-ink";
 

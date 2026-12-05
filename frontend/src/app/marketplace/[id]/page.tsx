@@ -338,7 +338,7 @@ export default function ProductDetailPage() {
               <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted-foreground lg:mt-3">
               {product.creator_name && (
                 <p className="editorial-voice text-base text-foreground/80 lg:text-lg">by{" "}{product.creator_id
-                  ? <Link href={`/creators/${product.creator_id}`} data-flow="creator-link" className="text-foreground underline-offset-4 hover:underline">{product.creator_name}</Link>
+                  ? <Link href={`/creators/${product.creator_id}`} data-flow="creator-link" className="font-medium text-info-ink underline-offset-4 hover:underline">{product.creator_name}</Link>
                   : <span className="text-foreground">{product.creator_name}</span>}
                 </p>
               )}
