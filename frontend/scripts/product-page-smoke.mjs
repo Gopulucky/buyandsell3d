@@ -366,8 +366,8 @@ try {
   await shopper.page.waitForFunction(() => document.querySelector('.product-buy .wishlist-button')?.getAttribute('aria-pressed') === 'true');
   await shopper.page.mouse.move(2, 2);
   // The colour fades in over 200ms, so wait for it to arrive.
-  await shopper.page.waitForFunction(() => getComputedStyle(document.querySelector('.product-buy .wishlist-button')).color === 'rgb(20, 20, 20)');
-  assert.deepEqual(await look(), ['true', 'rgb(20, 20, 20)', 'rgb(20, 20, 20)']);
+  await shopper.page.waitForFunction(() => getComputedStyle(document.querySelector('.product-buy .wishlist-button')).color === 'rgb(209, 36, 47)');
+  assert.deepEqual(await look(), ['true', 'rgb(209, 36, 47)', 'rgb(209, 36, 47)']);
   if (process.env.SMOKE_SHOTS) await shopper.page.screenshot({ path: `${process.env.SMOKE_SHOTS}/product-saved.png` });
   await shopper.page.reload();
   await shopper.page.waitForFunction(() => document.querySelector('.product-buy .wishlist-button')?.getAttribute('aria-pressed') === 'true');

@@ -298,8 +298,8 @@ try {
   await heart.click();
   await pressed('true');
   await page.mouse.move(2, 2);
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('.market-product-save')).color === 'rgb(20, 20, 20)');
-  assert.deepEqual(await heart.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el.querySelector('svg')).fill]), ['rgb(20, 20, 20)', 'rgb(20, 20, 20)']);
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.market-product-save')).color === 'rgb(209, 36, 47)');
+  assert.deepEqual(await heart.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el.querySelector('svg')).fill]), ['rgb(209, 36, 47)', 'rgb(209, 36, 47)']);
   assert.equal(await page.locator('.market-product-save[aria-pressed="true"]').count(), 1);
   assert.equal(page.url(), `${base}/marketplace`, 'saving does not open the product');
   await page.screenshot({ path: `${out}/heart-saved.png` });

@@ -121,6 +121,15 @@ test('light mode text and solid fills pass WCAG AA', () => {
   atLeast(L.slate[8], L.slate[1], 3, 'input border on ash (1.4.11)');
 });
 
+test('the saved heart is red and visible against every surface it sits on', () => {
+  assert.match(lightCss + darkCss, /--store-heart:\s*#D1242F/);
+  assert.match(darkCss, /\.dark\s*\{[^}]*--store-heart:\s*#F2616B/);
+  atLeast('#D1242F', WHITE, 3, 'saved heart on a white card (1.4.11)');
+  atLeast('#D1242F', L.slate[1], 3, 'saved heart on ash (1.4.11)');
+  atLeast('#F2616B', D.slate[2], 3, 'saved heart on a night card (1.4.11)');
+  atLeast('#F2616B', D.slate[1], 3, 'saved heart on the night page (1.4.11)');
+});
+
 test('the ink bands (hero, footer) pass AA with light type', () => {
   atLeast(IVORY, '#161616', 7, 'band headline on the ink band');
   atLeast(BAND_MUTED, '#161616', 4.5, 'band muted text on the ink band');

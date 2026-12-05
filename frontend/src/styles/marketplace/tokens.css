@@ -54,6 +54,7 @@
   --band-muted: #B5B5B1;
   --band-rule: #343434;
   --logo-accent: #6E6E6A;
+  --store-heart: #D1242F; /* a saved heart: the one warm note, red like a like button */
   /* One look per format, used by the card tags. */
   --format-physical: var(--color-violet-9);
   --format-physical-ink: #FFFFFF;
@@ -72,6 +73,7 @@
   --store-action: var(--color-violet-9);
   --store-action-ink: #141414;
   --logo-accent: #8E8E8A;
+  --store-heart: #F2616B;
   /* Night: the bands sit deeper than the page so they still read as bands. */
   --band-bg: #0A0A0A;
   --band-fg: #EDEDEB;

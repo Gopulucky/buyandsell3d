@@ -146,8 +146,8 @@
   .market-product-view { padding-inline: var(--space-xs); font-size: 0.8125rem; }
 }
 
-/* A saved heart is filled vermilion (error red is a separate crimson). */
-.wishlist-button[aria-pressed="true"], .wishlist-button[aria-pressed="true"]:hover { color: var(--color-ember-ink); }
+/* A saved heart is filled red; hovering an unsaved one previews it. */
+.wishlist-button:hover, .wishlist-button[aria-pressed="true"], .wishlist-button[aria-pressed="true"]:hover { color: var(--store-heart); }
 .wishlist-button[aria-pressed="true"] svg { fill: currentColor; }
 
 /* ---- Footer: an Ink Black band, Ivory type. Links get a vermilion rule on hover. ---------- */
