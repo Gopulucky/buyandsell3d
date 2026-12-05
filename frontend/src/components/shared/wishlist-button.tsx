@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart } from "lucide-react";
+import { Heart } from "@/components/icons/figma-icons";
 import { Button } from "@/components/ui/button";
 import { useWishlist } from "@/lib/use-wishlist";
 import { cn } from "@/lib/utils";

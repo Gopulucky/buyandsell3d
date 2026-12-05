@@ -37,13 +37,17 @@ LATIN_EXT = "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,
 
 # (output name, source path, variable-axis limits or None for static)
 FONTS = [
-    # Editorial headings: the hero line and a few section titles.
-    ("PlayfairDisplay-400-800.woff2", "playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf", {"wght": (400, 800)}),
+    # Editorial headings and the italic voice line: the hero line and page and section titles.
+    ("InstrumentSerif-400.woff2", "instrumentserif/InstrumentSerif-Regular.ttf", None),
+    ("InstrumentSerif-400-italic.woff2", "instrumentserif/InstrumentSerif-Italic.ttf", None),
     # Interface: navigation, buttons, product information and prices.
-    ("Manrope-400-800.woff2", "manrope/Manrope%5Bwght%5D.ttf", {"wght": (400, 800)}),
+    ("HankenGrotesk-400-800.woff2", "hankengrotesk/HankenGrotesk%5Bwght%5D.ttf", {"wght": (400, 800)}),
+    # Neither family has the rupee sign, so prices borrow that one glyph from Manrope.
+    ("Manrope-rupee.woff2", "manrope/Manrope%5Bwght%5D.ttf", {"wght": (400, 800)}, "U+0020,U+00A0,U+20B9"),
 ]
 LICENSES = [
-    ("OFL-PlayfairDisplay.txt", "playfairdisplay/OFL.txt"),
+    ("OFL-InstrumentSerif.txt", "instrumentserif/OFL.txt"),
+    ("OFL-HankenGrotesk.txt", "hankengrotesk/OFL.txt"),
     ("OFL-Manrope.txt", "manrope/OFL.txt"),
 ]
 
@@ -70,7 +74,7 @@ def build() -> None:
     opts.name_IDs = ["*"]
     opts.notdef_outline = True
 
-    for name, src, limits in [f for f in FONTS if ONLY in f[0]]:
+    for name, src, limits, *only in [f for f in FONTS if ONLY in f[0]]:
         font = TTFont(io.BytesIO(fetch(src)))
         if limits:
             font = instancer.instantiateVariableFont(font, limits)
@@ -79,7 +83,7 @@ def build() -> None:
             font.save(buf)
             font = TTFont(io.BytesIO(buf.getvalue()), lazy=False)
         sub = subset.Subsetter(opts)
-        sub.populate(unicodes=wanted)
+        sub.populate(unicodes=unicodes(only[0]) if only else wanted)
         sub.subset(font)
         has_rupee = 0x20B9 in font.getBestCmap()
         subset.save_font(font, str(OUT / name), opts)

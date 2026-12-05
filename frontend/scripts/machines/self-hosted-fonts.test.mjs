@@ -24,16 +24,16 @@ test('no source file loads fonts from next/font/google', () => {
   assert.deepEqual(hits, []);
 });
 
-test('layout loads the two brand families with next/font/local', () => {
+test('layout loads the brand families and the rupee fallback with next/font/local', () => {
   assert.match(layout, /from "next\/font\/local"/);
-  for (const v of ['--font-playfair', '--font-manrope']) {
+  for (const v of ['--font-instrument-serif', '--font-hanken', '--font-rupee']) {
     assert.match(layout, new RegExp(`variable: "${v}"`), v);
   }
 });
 
 test('every font file the layout references exists and is woff2', () => {
   const paths = [...layout.matchAll(/path: "(\.\/fonts\/[^"]+)"/g)].map((m) => m[1]);
-  assert.equal(paths.length, 2, `expected font paths in layout, found ${paths.length}`);
+  assert.equal(paths.length, 4, `expected font paths in layout, found ${paths.length}`);
   for (const p of paths) {
     const file = new URL(p, appDir);
     assert.ok(existsSync(file), `missing ${p}`);
@@ -42,24 +42,26 @@ test('every font file the layout references exists and is woff2', () => {
 });
 
 test('the Open Font License ships with each family', () => {
-  for (const f of ['OFL-PlayfairDisplay.txt', 'OFL-Manrope.txt']) {
+  for (const f of ['OFL-InstrumentSerif.txt', 'OFL-HankenGrotesk.txt', 'OFL-Manrope.txt']) {
     assert.ok(existsSync(new URL(`fonts/${f}`, appDir)), f);
   }
 });
 
-// Playfair Display is the editorial voice, Manrope everything else. The roles are fixed in the
-// theme so a heading never picks the wrong family by accident.
-test('Playfair is the editorial font and Manrope the interface, display and data font', () => {
+// Instrument Serif is the editorial voice, Hanken Grotesk everything else. The roles are fixed in
+// the theme so a heading never picks the wrong family by accident.
+test('Instrument Serif is the editorial font and Hanken Grotesk the interface, display and data font', () => {
   const css = readFileSync(new URL('globals.css', appDir), 'utf8');
-  assert.match(css, /--font-editorial:\s*var\(--font-playfair\)/);
+  assert.match(css, /--font-editorial:\s*var\(--font-instrument-serif\)/);
   for (const role of ['--font-display', '--font-sans', '--font-mono']) {
-    assert.match(css, new RegExp(role + ':\\s*var\\(--font-manrope\\)'), role);
+    assert.ok(css.includes(`${role}: var(--font-hanken), var(--font-rupee)`), role);
   }
 });
 
-test('Manrope ships tabular figures for prices; both fonts carry the rupee sign', () => {
-  // The subset keeps the OpenType tnum feature and U+20B9 (latin-ext). The build script prints both.
+test('the rupee sign is covered: neither new family has it, so a one-glyph Manrope subset backs every sans role', () => {
+  // The build script subsets Manrope to U+20B9 only; the file is a few hundred bytes to a few KB.
   const script = readFileSync(new URL('../../scripts/fonts/build_fonts.py', import.meta.url), 'utf8');
+  assert.match(script, /Manrope-rupee\.woff2.*U\+20B9/);
+  const size = statSync(new URL('fonts/Manrope-rupee.woff2', appDir)).size;
+  assert.ok(size > 0 && size < 4096, `rupee subset is ${size} bytes`);
   assert.match(script, /layout_features = \["\*"\]/);
-  assert.match(script, /U\+20A0-20AB,U\+20AD-20C0/);
 });

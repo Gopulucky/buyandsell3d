@@ -36,14 +36,14 @@ export const BRAND = {
    ================================================================ */
 
 export const BRAND_COLORS = {
-  violet: { hex: "#171717", name: "Ink Black", role: "Primary (30%): headings, neutral solid buttons, links, selected states, the hero and footer bands" },
-  ember: { hex: "#E34234", name: "Vermilion", role: "Accent (10%): the conversion button, active-category indicator, wordmark & and 3d, rules and dots. Ivory text needs the deeper fill #D22B1D (4.5:1); text uses #BD271A" },
+  violet: { hex: "#141414", name: "Ink", role: "Primary: headings, every action button, links, selected states, the hero and footer bands" },
+  ember: { hex: "#141414", name: "Ink (conversion)", role: "The conversion button and active-category indicator. Same ink as the primary: the brand has no accent hue, so ink is the only action colour" },
   moss: { hex: "#059669", name: "Calibration Green", role: "Functional only: success states, print partners" },
-  slate: { hex: "#F5F0E8", name: "Warm Ivory", role: "Neutral (60%): the page. Cards are white, dividers Soft Stone" },
-  stone: { hex: "#E8E0D5", name: "Soft Stone", role: "Dividers, idle chips, quiet surfaces" },
-  charcoal: { hex: "#343434", name: "Charcoal", role: "Product information in day mode; borders and raised surfaces at night" },
-  white: { hex: "#FFFFFF", name: "White", role: "Cards, dialogs, inputs" },
-  mutedText: { hex: "#77716A", name: "Muted Text", role: "Icons and placeholders on white. Text on Ivory uses #68625B (4.5:1 or better)" },
+  slate: { hex: "#EAEAE8", name: "Ash", role: "Neutral: the page. Plinths and cards are white, dividers #CFCFCB" },
+  stone: { hex: "#DEDEDB", name: "Stone", role: "Idle chips, quiet surfaces" },
+  charcoal: { hex: "#3A3A3A", name: "Charcoal", role: "Secondary text in day mode; borders and raised surfaces at night" },
+  white: { hex: "#FFFFFF", name: "White", role: "Plinths, cards, dialogs, inputs" },
+  mutedText: { hex: "#62625F", name: "Muted Text", role: "Icons and placeholders on white. Muted text on ash uses #575754 (4.5:1 or better)" },
 } as const;
 
 /** Audience → accent hue. A platform-wide rule, not a one-off constant —
@@ -56,10 +56,10 @@ export const AUDIENCE_ACCENT_HUE = {
 } as const;
 
 export const BRAND_TYPE = {
-  editorial: { name: "Playfair Display", cssVar: "--font-editorial", use: "Selected editorial headings: the hero line, home section titles, page titles" },
-  display: { name: "Manrope", cssVar: "--font-display", use: "Interface headings, product names" },
-  sans: { name: "Manrope", cssVar: "--font-sans", use: "Navigation, descriptions, buttons, product information" },
-  mono: { name: "Manrope", cssVar: "--font-mono", use: "Currency, dimensions, IDs — always tabular figures" },
+  editorial: { name: "Instrument Serif", cssVar: "--font-editorial", use: "Selected editorial headings: the hero line, home section titles, page titles" },
+  display: { name: "Hanken Grotesk", cssVar: "--font-display", use: "Interface headings, product names" },
+  sans: { name: "Hanken Grotesk", cssVar: "--font-sans", use: "Navigation, descriptions, buttons, product information" },
+  mono: { name: "Hanken Grotesk", cssVar: "--font-mono", use: "Currency, dimensions, IDs — always tabular figures" },
 } as const;
 
 export const LOGO_RULES = [
