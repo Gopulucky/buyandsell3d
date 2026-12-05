@@ -151,7 +151,7 @@ export default function SelfFulfillingDashboard() {
               <AreaTrend
                 data={data?.chart_data || []}
                 gradientId="colorRevenueFin"
-                color="var(--color-ember-9)"
+                color="var(--color-violet-9)"
                 tickFormatter={(v) => `$${v}`}
                 tooltipFormatter={(v) => [`$${v.toFixed(2)}`, "Net Revenue"]}
               />

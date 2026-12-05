@@ -57,7 +57,8 @@
   /* Functional colour. Ink is the brand; these carry meaning and never decorate. */
   --store-heart: #D1242F;      /* a saved heart */
   --store-star: #9E7700;       /* ratings */
-  --store-info: #1A56B8;       /* the (i) help buttons */
+  --store-info: #1A56B8;       /* the (i) help buttons and text links */
+  --store-info-hover: #123F8C;
   /* One look per format, used by the card tags. */
   --format-physical: var(--color-violet-9);
   --format-physical-ink: #FFFFFF;
@@ -79,6 +80,7 @@
   --store-heart: #F2616B;
   --store-star: #EAB308;
   --store-info: #7FA8F2;
+  --store-info-hover: #A6C4F7;
   /* Night: the bands sit deeper than the page so they still read as bands. */
   --band-bg: #0A0A0A;
   --band-fg: #EDEDEB;

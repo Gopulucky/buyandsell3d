@@ -15,13 +15,13 @@ const consoleLinks: SidebarLink[] = [
 
 /**
  * ConsoleShell — Print Partner Console layout.
- * Sidebar + top nav, no footer. Uses the marketplace palette (Ink identity);
+ * Sidebar + top nav, no footer. Teal identity (data-portal="partner" in globals.css);
  * green appears only as success status. The shell stays on the shared
  * light/dark token system, no forced-dark background.
  */
 export function ConsoleShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-background text-foreground pt-16">
+    <div data-portal="partner" className="min-h-screen bg-background text-foreground pt-16">
       <SkipLink />
       <Navbar />
       <div className="flex">

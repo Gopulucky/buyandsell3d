@@ -4,6 +4,14 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { type LucideIcon } from "lucide-react";
 
+const TONES = {
+  accent: ["bg-primary-surface", "text-primary-ink"],
+  success: ["bg-success-surface", "text-success-ink"],
+  info: ["bg-info-surface", "text-info-ink"],
+  warning: ["bg-warning-surface", "text-warning-ink"],
+  danger: ["bg-danger-surface", "text-danger-ink"],
+} as const;
+
 interface StatCardProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Card label (e.g. "Revenue this month") */
   label: string;
@@ -11,9 +19,11 @@ interface StatCardProps extends React.HTMLAttributes<HTMLDivElement> {
   value: string | number;
   /** Optional Lucide icon */
   icon?: LucideIcon;
-  /** Icon background color class (e.g. "bg-primary/15") */
+  /** Icon tone: the portal accent by default, or a status colour when the metric means something. */
+  tone?: keyof typeof TONES;
+  /** Icon background color class, overrides tone */
   iconBg?: string;
-  /** Icon color class (e.g. "text-primary") */
+  /** Icon color class, overrides tone */
   iconColor?: string;
   /** Optional trend indicator */
   trend?: {
@@ -32,8 +42,9 @@ export function StatCard({
   label,
   value,
   icon: Icon,
-  iconBg = "bg-primary/15",
-  iconColor = "text-primary",
+  tone = "accent",
+  iconBg = TONES[tone][0],
+  iconColor = TONES[tone][1],
   trend,
   className,
   ...props

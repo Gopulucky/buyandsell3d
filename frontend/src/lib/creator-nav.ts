@@ -50,8 +50,8 @@ export const CREATOR_PATHS: CreatorPath[] = [
       "Offload overflow to print partners",
     ],
     icon: Factory,
-    accent: "text-ember-ink",
-    accentBg: "bg-ember/10",
+    accent: "text-primary-ink",
+    accentBg: "bg-primary-surface",
     canCollaborate: true,
   },
   {
@@ -66,8 +66,8 @@ export const CREATOR_PATHS: CreatorPath[] = [
       "No collaboration overhead",
     ],
     icon: Store,
-    accent: "text-primary",
-    accentBg: "bg-primary/10",
+    accent: "text-primary-ink",
+    accentBg: "bg-primary-surface",
     canCollaborate: false,
   },
   {
@@ -82,8 +82,8 @@ export const CREATOR_PATHS: CreatorPath[] = [
       "Partners handle printing and shipping",
     ],
     icon: Palette,
-    accent: "text-foreground",
-    accentBg: "bg-secondary",
+    accent: "text-primary-ink",
+    accentBg: "bg-primary-surface",
     canCollaborate: true,
   },
 ];

@@ -23,7 +23,9 @@ function scale(css, hue) {
 }
 // Dark values live inside `.dark, .theme-ink { ... }` blocks in tokens.css.
 const darkBlocks = [...darkCss.matchAll(/\.dark(?:,\s*\.theme-ink)?\s*\{([^}]*)\}/g)].map((m) => m[1]).join('\n');
-const L = { violet: scale(lightCss, 'violet'), ember: scale(lightCss, 'ember'), slate: scale(lightCss, 'slate') };
+// The portal accent overrides sit at the end of globals.css; the base scales are everything before them.
+const [baseCss, portalCss] = lightCss.split('/* Portal identity');
+const L = { violet: scale(baseCss, 'violet'), ember: scale(baseCss, 'ember'), slate: scale(baseCss, 'slate') };
 const LA = scale(lightCss, 'amber');
 const D = { violet: scale(darkBlocks, 'violet'), ember: scale(darkBlocks, 'ember'), slate: scale(darkBlocks, 'slate') };
 const LR = scale(lightCss, 'red');
@@ -141,6 +143,21 @@ test('functional colours: stars, info buttons and the saved heart are visible on
   for (const [name, fg] of [['star', '#EAB308'], ['info', '#7FA8F2']]) {
     atLeast(fg, D.slate[2], 3, `${name} on a night card (1.4.11)`);
     atLeast(fg, D.slate[1], 3, `${name} on the night page (1.4.11)`);
+  }
+});
+
+test('text links are blue and pass AA as text on every surface', () => {
+  assert.match(lightCss, /a\[class~="underline"\][^{]*\{\s*color:\s*var\(--store-info\)/);
+  assert.match(darkCss, /--store-info-hover:\s*#123F8C/);
+  assert.match(darkCss, /\.dark\s*\{[^}]*--store-info-hover:\s*#A6C4F7/);
+  for (const fg of ['#1A56B8', '#123F8C']) {
+    atLeast(fg, WHITE, 4.5, `link ${fg} on white`);
+    atLeast(fg, L.slate[1], 4.5, `link ${fg} on ash`);
+    atLeast(fg, L.slate[3], 4.5, `link ${fg} on the muted surface`);
+  }
+  for (const fg of ['#7FA8F2', '#A6C4F7']) {
+    atLeast(fg, D.slate[1], 4.5, `link ${fg} on the night page`);
+    atLeast(fg, D.slate[2], 4.5, `link ${fg} on a night card`);
   }
 });
 
@@ -322,4 +339,41 @@ test('type tokens exist for display, section, title, body, label, price and butt
     assert.match(darkCss, new RegExp(`${t}:`), t);
   }
   assert.match(darkCss, /--type-display:\s*clamp\(/);
+});
+
+// Each portal carries one filament accent through the violet (primary) steps, set by data-portal.
+// Creator plum and partner teal must clear AA as a button fill (white or ink text), as ink on its
+// own surface, and as the active-nav tint, in day and night.
+test('portal accents (creator plum, partner teal) are AA in day and night', () => {
+  // Find "<selector> {" by plain text, then take the body up to the closing brace.
+  const read = (selector) => {
+    const lines = portalCss.split(String.fromCharCode(10)).map((l) => l.trimEnd());
+    const at = lines.indexOf(selector + ' {');
+    assert.ok(at >= 0, selector);
+    return scale(lines.slice(at, lines.indexOf('}', at)).join(' '), 'violet');
+  };
+  const cases = [
+    ['creator day', read('[data-portal="creator"]'), WHITE],
+    ['partner day', read('[data-portal="partner"]'), WHITE],
+    ['creator night', read('.dark [data-portal="creator"]'), INK],
+    ['partner night', read('.dark [data-portal="partner"]'), INK],
+  ];
+  for (const [label, v, onSolid] of cases) {
+    atLeast(onSolid, v[9], 4.5, `${label}: text on the accent fill`);
+    atLeast(v[11], v[3], 4.5, `${label}: accent ink on its surface`);
+    atLeast(v[10], v[3], 4.5, `${label}: hover fill on its surface`);
+  }
+});
+
+test('every portal shell sets data-portal and admin keeps an ink rail', () => {
+  const read = (f) => readFileSync(new URL(`../../src/components/layout/${f}`, import.meta.url), 'utf8');
+  assert.match(read('studio-shell.tsx'), /data-portal="creator"/);
+  assert.match(read('console-shell.tsx'), /data-portal="partner"/);
+  assert.match(read('admin-shell.tsx'), /data-portal="admin"/);
+  assert.match(read('admin-shell.tsx'), /<Sidebar links=\{adminLinks\} band \/>/);
+  assert.match(read('sidebar.tsx'), /band \? "theme-ink"/);
+});
+
+test('text links stay blue but never inside the sidebar or a nav bar', () => {
+  assert.match(lightCss, /a\.text-primary-ink:not\(aside a, nav a\)/);
 });

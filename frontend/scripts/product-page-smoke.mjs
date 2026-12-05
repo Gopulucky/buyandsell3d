@@ -245,7 +245,7 @@ try {
   assert.equal(await reviews.getByRole('textbox').count(), 0);
   const ask = reviews.getByRole('link', { name: 'Sign in to write a review' });
   assert.equal(await ask.count(), 1);
-  assert.deepEqual(await ask.evaluate((el) => [getComputedStyle(el).fontWeight, getComputedStyle(el).color === getComputedStyle(el.closest('p')).color]), ['400', true]);
+  assert.deepEqual(await ask.evaluate((el) => [getComputedStyle(el).fontWeight, getComputedStyle(el).color]), ['400', 'rgb(26, 86, 184)']);
   const row = page.getByRole('region', { name: 'More from gopuhardik' });
   assert.equal(await row.locator('.market-product').count(), 1, 'the creator\'s other design, not this one');
   assert.equal(await page.getByRole('button', { name: 'Add to cart', exact: true }).isEnabled(), true);

@@ -35,6 +35,11 @@ digital format tag, dusty blue `#D3DCE6`. Night: page `#141414`, cards `#1F1F1F`
 neither has the rupee sign, so `--font-rupee` (a one-glyph Manrope subset) is the fallback for it. Icons are
 the Figma set in `src/components/icons/figma-icons.tsx` (24px grid, 1.6 stroke), lucide for the rest.
 
+Text links are blue (`--store-info`, hover `--store-info-hover`), except inside `aside` and `nav`. Portals each carry one
+accent through the primary (`violet-*`) steps, set by `data-portal` on the shell and defined at the end of
+`globals.css`: creator plum `#6D3FB0`, print partner teal `#0B766E`, admin ink (its sidebar is an ink band). Status
+colours still mean status; `StatCard` takes a `tone` (accent, success, info, warning, danger) for KPIs that mean something.
+
 Previously: "Ink & Vermilion" palette, refined 2026-12-05 (Ivory page, Playfair + Manrope). Token names are
 unchanged (`slate-*` warm neutrals, `violet-*` ink, `ember-*` vermilion); only values moved.
 `scripts/machines/brand-palette.test.mjs` pins the anchors, WCAG AA pairs and hue gaps.
