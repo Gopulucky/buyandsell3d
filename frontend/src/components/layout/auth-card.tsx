@@ -17,7 +17,7 @@ export function AuthCard({
     <div className="min-h-screen flex items-center justify-center px-6 py-12 bg-background">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <Link href="/" className="inline-block" aria-label="buy&sell3d home">
+          <Link href="/" className="inline-block" aria-label="buy&sell3D home">
             <Wordmark className="text-3xl" />
           </Link>
         </div>

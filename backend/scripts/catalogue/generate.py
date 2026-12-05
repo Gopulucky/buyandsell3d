@@ -11,7 +11,7 @@ import sys
 
 from . import models, quality, render
 
-CREATOR = {"name": "buy&sell3d Originals"}
+CREATOR = {"name": "buy&sell3D Originals"}
 
 
 class QualityError(Exception):

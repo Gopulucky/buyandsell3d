@@ -57,7 +57,7 @@ export default function AboutPage() {
           <div className="store-container">
             <h2 className="display band-title">Three sides. One network.</h2>
             <p className="page-lead mb-8">
-              Every account on buy&sell3d belongs to one of three groups. Each has its own portal,
+              Every account on buy&sell3D belongs to one of three groups. Each has its own portal,
               its own tools, and its own reason to keep the network growing.
             </p>
             {AUDIENCES.map((audience) => (

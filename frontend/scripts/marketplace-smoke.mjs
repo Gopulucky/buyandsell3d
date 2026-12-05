@@ -157,8 +157,8 @@ try {
     const art = mark.querySelector('svg');
     return [mark.closest('footer') ? 'footer' : 'header', mark.textContent, ...[...art.querySelectorAll('path')].map(path => getComputedStyle(path).fill), art.getBoundingClientRect().height >= 20];
   }));
-  assert.deepEqual(marks, [['header', 'buy&sell3d', 'rgb(20, 20, 20)', 'rgb(110, 110, 106)', true], ['footer', 'buy&sell3d', 'rgb(237, 237, 235)', 'rgb(142, 142, 138)', true]]);
-  assert.equal(await page.locator('nav.site-header').getByRole('link', { name: 'buy&sell3d', exact: true }).count(), 1);
+  assert.deepEqual(marks, [['header', 'buy&sell3D', 'rgb(20, 20, 20)', 'rgb(26, 86, 184)', true], ['footer', 'buy&sell3D', 'rgb(237, 237, 235)', 'rgb(127, 168, 242)', true]]);
+  assert.equal(await page.locator('nav.site-header').getByRole('link', { name: 'buy&sell3D', exact: true }).count(), 1);
   // The short mark is the browser-tab and home-screen icon.
   for (const rel of ['icon', 'apple-touch-icon']) {
     const href = await page.locator(`head link[rel="${rel}"][href*="icon"]`).last().getAttribute('href');
@@ -334,12 +334,12 @@ try {
   const footerText = await footer.innerText();
   assert.ok(!/For Creators|For Print Partners|Become a Creator|Partner Console/i.test(footerText), `Footer still promotes the supply side: ${footerText}`);
   assert.equal(await footer.getByRole('heading', { name: 'Shop', exact: true }).count(), 1);
-  assert.equal(await footer.getByRole('link', { name: 'Sell on buy&sell3d', exact: true }).getAttribute('href'), '/sell');
+  assert.equal(await footer.getByRole('link', { name: 'Sell on buy&sell3D', exact: true }).getAttribute('href'), '/sell');
   await page.getByRole('button', { name: 'Account and portals', exact: true }).click();
   await visible(page.getByRole('menuitem', { name: 'My Orders' }));
-  assert.equal(await page.getByRole('menuitem', { name: 'Sell with buy&sell3d' }).count(), 0);
+  assert.equal(await page.getByRole('menuitem', { name: 'Sell with buy&sell3D' }).count(), 0);
   await page.keyboard.press('Escape');
-  checks.push('Customer storefront: no seller section on home, no creator/partner footer columns, one footer "Sell on buy&sell3d" link, no "Sell with buy&sell3d" in the customer account menu.');
+  checks.push('Customer storefront: no seller section on home, no creator/partner footer columns, one footer "Sell on buy&sell3D" link, no "Sell with buy&sell3D" in the customer account menu.');
   await page.locator('.home-actions').getByRole('link', { name: 'Browse digital models', exact: true }).click();
   await page.waitForURL('**/marketplace?format=digital');
   await visible(page.getByRole('heading', { name: 'Digital models', exact: true }));
@@ -476,7 +476,7 @@ try {
     await visible(f.page.getByRole('link', { name: 'View Sample bench', exact: true }));
     const pill = f.page.locator('.search-pill');
     const resting = await pill.evaluate(el => getComputedStyle(el).borderTopColor);
-    for (const field of [f.page.getByRole('searchbox', { name: 'Search buy&sell3d' })]) {
+    for (const field of [f.page.getByRole('searchbox', { name: 'Search buy&sell3D' })]) {
       await field.click();
       const style = await field.evaluate(el => ({ outline: getComputedStyle(el).outlineStyle, shadow: getComputedStyle(el).boxShadow }));
       assert.deepEqual(style, { outline: 'none', shadow: 'none' }, 'no inner ring on a field inside the search pill');
@@ -617,7 +617,7 @@ try {
   for (const text of ['Enter your email address.', 'Tick the box so we can contact you.']) await visible(popup.getByText(text));
   assert.equal(signup.current.audience.length, 3, 'Nothing is sent until the contact step is valid');
   await popup.getByRole('textbox', { name: /^Email/ }).fill(' QA@Example.test ');
-  await popup.getByRole('checkbox', { name: /Contact me about buy&sell3d/ }).check();
+  await popup.getByRole('checkbox', { name: /Contact me about buy&sell3D/ }).check();
   await popup.screenshot({ path: `${out}/audience-contact.png` });
   await popup.getByRole('button', { name: 'Notify me' }).click();
   await signup.page.locator('[data-flow="audience"][data-state="done"]').waitFor();

@@ -67,7 +67,7 @@ export default function CommissionsInboxPage() {
             <p className="text-muted-foreground mt-1 text-sm">
               {isCreator
                 ? "Custom design work customers have commissioned from you."
-                : "Bespoke designs you've commissioned from buy&sell3d creators."}
+                : "Bespoke designs you've commissioned from buy&sell3D creators."}
             </p>
           </div>
           {!isCreator && (

@@ -130,7 +130,7 @@ export function MarketplaceHomeContent({ initialData, supportOpen = false }: { i
 
       {supportOpen && <HomeSupport />}
 
-      <section className="home-trust" aria-label="Shopping with buy&sell3d">
+      <section className="home-trust" aria-label="Shopping with buy&sell3D">
         <div className="store-container">
           <ul>
             {trustItems(availability).map(({ key, label }) => {

@@ -3,7 +3,7 @@ import { BRAND } from "@/lib/brand";
 import { LOGO } from "@/lib/logo-paths";
 
 /**
- * The buy&sell3d logo, drawn from the owner's artwork: the name alone, no symbol.
+ * The buy&sell3D logo, drawn from the owner's artwork: the name alone, no symbol.
  * Single source so the navbar, footer and sign-in never drift. "buy" and "sell"
  * take the text colour; "&" and "3d" are amber. The name is also real text for
  * screen readers and search.

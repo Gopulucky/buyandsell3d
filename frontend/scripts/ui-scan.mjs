@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Automated UI bug crawler for the buy&sell3d frontend.
+ * Automated UI bug crawler for the buy&sell3D frontend.
  *
  * NOTE on login checks: `next dev` hydrates over an HMR WebSocket, and if
  * that handshake glitches (seen in some headless/proxied environments) the

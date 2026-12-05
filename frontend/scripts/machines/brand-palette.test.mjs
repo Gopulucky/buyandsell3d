@@ -377,3 +377,18 @@ test('every portal shell sets data-portal and admin keeps an ink rail', () => {
 test('text links stay blue but never inside the sidebar or a nav bar', () => {
   assert.match(lightCss, /a\.text-primary-ink:not\(aside a, nav a\)/);
 });
+
+// The wordmark's "&3d" is spool blue (the same blue as links). It must stay readable on the ash
+// page and on the ink bands, and the generated icons must not keep the retired vermilion.
+test('the logo accent is blue and readable on ash and on ink', () => {
+  assert.match(darkCss, /--logo-accent:\s*#1A56B8/);
+  assert.match(darkBlocks + darkCss.split('.theme-ink {')[1], /--logo-accent:\s*#7FA8F2/);
+  atLeast('#1A56B8', '#EAEAE8', 4.5, 'logo accent on the ash page');
+  atLeast('#7FA8F2', '#161616', 4.5, 'logo accent on the ink band');
+  atLeast('#7FA8F2', '#141414', 4.5, 'logo accent on the night page');
+  for (const f of ['icon.tsx', 'apple-icon.tsx', 'opengraph-image.tsx']) {
+    const src = readFileSync(new URL('../../src/app/' + f, import.meta.url), 'utf8');
+    assert.doesNotMatch(src, /E34234|F5F0E8|#171717/i, f);
+    assert.match(src, /1A56B8|7FA8F2/i, f);
+  }
+});

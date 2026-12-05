@@ -305,8 +305,8 @@ export function Navbar() {
                 <form role="search" onSubmit={(event) => { event.preventDefault(); handleSearch(); }} className="search-pill relative w-full rounded-lg flex bg-card border border-input h-11">
                   <input
                     type="search"
-                    aria-label="Search buy&sell3d"
-                    placeholder="Search buy&sell3d"
+                    aria-label="Search buy&sell3D"
+                    placeholder="Search buy&sell3D"
                     className="flex-1 min-w-0 h-full rounded-l-lg pl-4 pr-4 bg-transparent text-base"
                     value={searchQuery}
                     onChange={(e) => {

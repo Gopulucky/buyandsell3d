@@ -459,7 +459,7 @@ export default function OnboardingPage() {
                   <li>• I agree to the platform's commission structure</li>
                   <li>• I will respond to customer inquiries within 24 hours</li>
                   <li>• I confirm all equipment and material declarations are accurate</li>
-                  <li>• I agree to buy&sell3d's IP protection and content policies</li>
+                  <li>• I agree to buy&sell3D's IP protection and content policies</li>
                 </ul>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input

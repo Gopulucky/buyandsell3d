@@ -1,6 +1,6 @@
 import type { SVGProps } from "react";
 
-// The ten storefront icons from the "buy&sell3d — Colour & Type Exploration" Figma file
+// The ten storefront icons from the "buy&sell3D — Colour & Type Exploration" Figma file
 // (Components page, C/Icon/*): a 24px grid, 1.6px round-capped stroke, drawn in currentColor.
 // Names match lucide-react's so a call site only changes its import.
 export type FigmaIconProps = Omit<SVGProps<SVGSVGElement>, "children"> & { size?: number | string };

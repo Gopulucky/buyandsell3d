@@ -9,9 +9,9 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib import colors
 
-BRAND_NAME = "buy&sell3d"
+BRAND_NAME = "buy&sell3D"
 # Paragraph parses its text as markup, so the ampersand in the brand name must be escaped
-# or the receipt prints "buy&sell3d;".
+# or the receipt prints "buy&sell3D;".
 INVOICE_TITLE = f"{escape(BRAND_NAME)} Order Receipt"
 
 def generate_invoice_pdf(order_id: int, customer_name: str, items: list, subtotal: float, shipping: float, total: float, *, currency: str = "USD") -> str:

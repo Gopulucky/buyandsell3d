@@ -1,7 +1,7 @@
-# Design: buy&sell3d storefront
+# Design: buy&sell3D storefront
 
 Shared by `/` and `/marketplace/home`. Both routes render the same homepage (short hero, then product cards, see below).
-Uses the existing buy&sell3d colour and type values captured from the project
+Uses the existing buy&sell3D colour and type values captured from the project
 and recorded below. `src/lib/brand.ts` holds the shared identity and copy.
 
 ## System
@@ -9,7 +9,7 @@ and recorded below. `src/lib/brand.ts` holds the shared identity and copy.
 - Genre: modern-minimal.
 - Shape: Catalogue under a short text hero. Minimal: white space, thin rules, no
   decoration, no scroll storytelling.
-- Theme: existing buy&sell3d brand; restrained colour, motion with a job.
+- Theme: existing buy&sell3D brand; restrained colour, motion with a job.
 - Cards and buttons are flat (owner's choice, 2026-11-29). The printed-layer edge, a
   stack of thin lines under a face, is no longer used: in a four-column grid it read as
   stacks or bundles. Keep it for bundle or collection cards, if those arrive.

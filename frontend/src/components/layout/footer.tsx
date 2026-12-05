@@ -54,8 +54,8 @@ export function Footer() {
             <ul className="space-y-2.5">
               {[
                 { href: "/about", label: "About" },
-                { href: "/sell", label: "Sell on buy&sell3d" },
-                { href: "/support", label: "Support buy&sell3d" },
+                { href: "/sell", label: "Sell on buy&sell3D" },
+                { href: "/support", label: "Support buy&sell3D" },
                 { href: "/contact", label: "Contact" },
                 { href: "/shipping", label: "Shipping" },
                 { href: "/refund-policy", label: "Returns & Refunds" },
@@ -83,7 +83,7 @@ export function Footer() {
 
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} buy&sell3d. All rights reserved.
+            © {new Date().getFullYear()} buy&sell3D. All rights reserved.
           </p>
           <div className="flex gap-6">
             <Link href="/privacy" className="footer-link text-xs text-muted-foreground">

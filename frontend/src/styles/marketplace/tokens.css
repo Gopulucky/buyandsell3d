@@ -1,4 +1,4 @@
-/* Hallmark · theme: brand · buy&sell3d palette (Ink & Vermilion on warm paper), type tokens and shared layout scale · v3.0.0 */
+/* Hallmark · theme: brand · buy&sell3D palette (Ink & Vermilion on warm paper), type tokens and shared layout scale · v3.0.0 */
 :root {
   /* One width for header, pages and footer: at most 1600px of content, 32-48px
      outer margins on desktop, 16px on a phone. */
@@ -53,7 +53,7 @@
   --band-fg: #F2F2F0;
   --band-muted: #B5B5B1;
   --band-rule: #343434;
-  --logo-accent: #6E6E6A;
+  --logo-accent: #1A56B8;
   /* Functional colour. Ink is the brand; these carry meaning and never decorate. */
   --store-heart: #D1242F;      /* a saved heart */
   --store-star: #9E7700;       /* ratings */
@@ -76,7 +76,7 @@
 .dark {
   --store-action: var(--color-violet-9);
   --store-action-ink: #141414;
-  --logo-accent: #8E8E8A;
+  --logo-accent: #7FA8F2;
   --store-heart: #F2616B;
   --store-star: #EAB308;
   --store-info: #7FA8F2;
@@ -188,5 +188,5 @@
   --color-muted-foreground: var(--band-muted);
   --color-border: var(--band-rule);
   --store-focus: #F2F2F0;
-  --logo-accent: #8E8E8A;
+  --logo-accent: #7FA8F2;
 }

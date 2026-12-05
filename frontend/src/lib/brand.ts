@@ -1,5 +1,5 @@
 /**
- * buy&sell3d brand system — single source of truth.
+ * buy&sell3D brand system — single source of truth.
  *
  * Full brand book: docs/brand/ at the repo root. This file mirrors that
  * document — colour and type values here must match the tokens defined
@@ -10,10 +10,10 @@
  */
 
 export const BRAND = {
-  name: "buy&sell3d",
+  name: "buy&sell3D",
   /** The name in parts. The drawn logo (components/shared/wordmark.tsx) colours
    *  the "&" and "3d"; before + accent + after must equal `name`. */
-  wordmark: { before: "buy", accent: "&", after: "sell3d" },
+  wordmark: { before: "buy", accent: "&", after: "sell3D" },
   /** Storefront line, for buyers. */
   tagline: "Finished prints, delivered. Digital models, ready to print.",
   /** Creator pitch, shown on /sell. */
@@ -21,7 +21,7 @@ export const BRAND = {
   positioning: "3D models and finished prints",
   /** One sentence. Used for metadata and the about hero. */
   oneLiner:
-    "Buy finished 3D printed products delivered in India, or download digital models for your own 3D printer. Explore the formats offered by each creator on buy&sell3d.",
+    "Buy finished 3D printed products delivered in India, or download digital models for your own 3D printer. Explore the formats offered by each creator on buy&sell3D.",
 } as const;
 
 /* ================================================================
@@ -63,9 +63,9 @@ export const BRAND_TYPE = {
 } as const;
 
 export const LOGO_RULES = [
-  "The name is always buy&sell3d — all lowercase, with an ampersand and no spaces. Never Buy&Sell3D, BuyAndSell3D or 'buy and sell 3D'. Where & is not allowed (domains, file names, handles) write buyandsell3d.",
-  "The logo is the drawn wordmark, the name alone: never add a symbol beside it. The & and 3d are vermilion; buy and sell are ink. On the ink bands it is Ivory with a vermilion & and 3d; on other dark panels the whole mark may be one light colour.",
-  "Where the name is too small to read, use the short mark &3d (browser tab, home-screen icon). Draw both from src/lib/logo-paths.ts; never retype them in a font.",
+  "The name is always buy&sell3D — lowercase buy and sell, a capital D, an ampersand and no spaces. Never Buy&Sell3D, buy&sell3d, BuyAndSell3D or 'buy and sell 3D'. Where & is not allowed (domains, file names, handles) write buyandsell3d.",
+  "The logo is the drawn wordmark, the name alone: never add a symbol beside it. The & and 3D are spool blue; buy and sell are ink. On the ink bands it is Ivory with a light blue & and 3D; on other dark panels the whole mark may be one light colour.",
+  "Where the name is too small to read, use the short mark &3D (browser tab, home-screen icon). Draw both from src/lib/logo-paths.ts; never retype them in a font.",
   "Minimum size: wordmark not smaller than 16px cap-height in UI contexts.",
   "Clear space: padding equal to the cap-height of the '3', on all sides, before any other element.",
 ] as const;
@@ -134,7 +134,7 @@ export const AUDIENCES: Audience[] = [
     label: "Creators",
     headline: "Designers who turn files into a business.",
     summary:
-      "Creators are the supply side of buy&sell3d. They upload the models, set the terms, and own the customer relationship. A creator can run the whole operation from a laptop and never touch a printer — or plug in their own machines and fulfil their orders themselves.",
+      "Creators are the supply side of buy&sell3D. They upload the models, set the terms, and own the customer relationship. A creator can run the whole operation from a laptop and never touch a printer — or plug in their own machines and fulfil their orders themselves.",
     capabilities: [
       "Upload STL, OBJ and GLTF models and get an automated printability report before publishing",
       "Sell the same design as a digital download, a printed product, or both",
@@ -167,7 +167,7 @@ export const AUDIENCES: Audience[] = [
     label: "Print Partners",
     headline: "Print shops that turn idle machines into income.",
     summary:
-      "Print partners are the manufacturing layer. Most 3D printers on earth sit idle most of the time. Partners connect their capacity to buy&sell3d and receive routed, pre-validated jobs with the material and settings already resolved.",
+      "Print partners are the manufacturing layer. Most 3D printers on earth sit idle most of the time. Partners connect their capacity to buy&sell3D and receive routed, pre-validated jobs with the material and settings already resolved.",
     capabilities: [
       "Receive print jobs routed by location, material and machine capability",
       "Accept or decline each job — capacity stays under the shop's control",

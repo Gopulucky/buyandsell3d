@@ -1,5 +1,5 @@
 /**
- * Runtime bug detector for the buy&sell3d frontend.
+ * Runtime bug detector for the buy&sell3D frontend.
  *
  * Installs a set of global listeners that capture anything that goes wrong in
  * the browser — thrown errors, rejected promises, console.error output, failed

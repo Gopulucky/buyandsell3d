@@ -1,4 +1,4 @@
-// Brand name: the product is "buy&sell3d" (all lowercase, ampersand). The wordmark is
+// Brand name: the product is "buy&sell3D" (lowercase buy and sell, capital D, ampersand). The wordmark is
 // built from two styled halves, so the halves must always join back into the name, and
 // the old name must not survive anywhere users can see it.
 import { test } from 'node:test';
@@ -9,11 +9,11 @@ import { loadTs } from '../load-ts.mjs';
 
 const { BRAND, LOGO_RULES } = await loadTs('src/lib/brand.ts');
 
-test('the brand name is buy&sell3d', () => {
-  assert.equal(BRAND.name, 'buy&sell3d');
+test('the brand name is buy&sell3D', () => {
+  assert.equal(BRAND.name, 'buy&sell3D');
 });
 
-// The logo is the owner's drawn wordmark: the name alone, with "&" and "3d" in amber. The
+// The logo is the owner's drawn wordmark: the name alone, with "&" and "3D" in blue. The
 // short form "&3d" is for places too small for the name, such as the browser tab.
 test('the wordmark parts join back into the brand name', () => {
   const { before, accent, after } = BRAND.wordmark;
@@ -24,7 +24,7 @@ test('both marks are drawn with an ink part and an accent part', async () => {
   const { LOGO } = await loadTs('src/lib/logo-paths.ts');
   for (const [name, mark] of Object.entries(LOGO)) {
     assert.ok(mark.width > 0 && mark.height > 0, name);
-    for (const part of [mark.ink, mark.accent]) assert.match(part, /^M[\d .LMZ-]+Z$/, name);
+    for (const part of [mark.ink, mark.accent]) assert.match(part, /^M[\d .LMZA-]+Z$/, name);
   }
   // The full name is several times wider than the short mark.
   assert.ok(LOGO.name.width / LOGO.name.height > 4.5);
@@ -38,7 +38,8 @@ test('the wordmark still reads as the name to screen readers and search', () => 
 });
 
 test('the logo rules state the new spelling', () => {
-  assert.match(LOGO_RULES[0], /buy&sell3d/);
+  assert.match(LOGO_RULES[0], /buy&sell3D/);
+  assert.match(LOGO_RULES[0], /capital D/);
   assert.doesNotMatch(LOGO_RULES.join('\n'), /Verse/i);
 });
 
@@ -82,6 +83,22 @@ test('no hand-built wordmark still spells the old halves', () => {
       const full = join(dir, name);
       if (statSync(full).isDirectory()) walk(full);
       else if (/\.tsx$/.test(name) && /text-gradient-primary">3d</.test(readFileSync(full, 'utf8'))) hits.push(full);
+    }
+  };
+  walk(root);
+  assert.deepEqual(hits, []);
+});
+
+// The capital D is part of the name: nothing shipped may spell it buy&sell3d any more.
+test('no shipped frontend source spells the name with a lowercase d', () => {
+  const root = new URL('../../src/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  const hits = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      if (statSync(full).isDirectory()) walk(full);
+      // brand.ts is exempt: its logo rule quotes the forbidden spellings.
+      else if (name !== 'brand.ts' && /\.(tsx?|css|json|mjs)$/.test(name) && /buy&sell3d/.test(readFileSync(full, 'utf8'))) hits.push(full);
     }
   };
   walk(root);

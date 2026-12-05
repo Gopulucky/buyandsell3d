@@ -163,7 +163,7 @@ app.include_router(audience.router, prefix=f"{settings.API_V1_STR}/audience", ta
 app.include_router(creators.router, prefix=f"{settings.API_V1_STR}/creators", tags=["creators"])
 @app.get("/")
 def read_root():
-    return {"message": "Welcome to the buy&sell3d API"}
+    return {"message": "Welcome to the buy&sell3D API"}
 
 @app.get("/health")
 def health_check():
