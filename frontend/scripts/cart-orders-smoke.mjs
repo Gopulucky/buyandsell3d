@@ -62,11 +62,11 @@ try {
   // ---- Cart, desktop ----
   await page.goto(`${base}/cart`, { waitUntil: 'domcontentloaded' });
   await page.locator('[data-line="11"]').waitFor({ timeout: 20000 });
-  assert.equal(await page.getByRole('button', { name: 'Checkout' }).first().evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(210, 43, 29)', 'checkout is the vermilion conversion button');
+  assert.equal(await page.getByRole('button', { name: 'Checkout' }).first().evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(20, 20, 20)', 'checkout is the ink conversion button');
   assert.equal(counts.cart, 1, `navbar and page share one /api/cart/ request, saw ${counts.cart}`);
   assert.equal(counts.me, 1, `one /api/users/me request, saw ${counts.me}`);
   let text = await page.locator('main').innerText();
-  assert.ok(text.includes('Cart') && text.includes('(2)'), 'cart heading shows the number of items, like the navbar badge');
+  assert.ok(text.includes('Shopping cart') && text.includes('You have 2 items in your cart'), 'the cart says how many items it holds, like the navbar badge');
   assert.ok(text.includes('Digital file · instant download') && text.includes('Physical print · delivered to you'));
   await page.waitForFunction(() => [...document.querySelectorAll('[data-line] img')].every(i => i.complete && i.naturalWidth > 0), null, { timeout: 8000 });
   assert.ok(imageRequests.includes('/uploads/media/small-1.webp'), 'the cart loads the small copy');
@@ -79,17 +79,17 @@ try {
   assert.equal(await download.getByRole('button', { name: /quantity/ }).count(), 0);
   await download.getByText('1 licence', { exact: true }).waitFor();
   assert.ok((await page.locator('aside').innerText()).includes('Subtotal (2 items)'));
-  // The cart uses the header's width, the price card stays compact, controls sit beside each item.
+  // The cart uses the header's width, the summary stays compact, controls sit under each item's details.
   const layout = await page.evaluate(() => {
     const box = (s) => document.querySelector(s).getBoundingClientRect();
     const edge = (s) => { const el = document.querySelector(s), style = getComputedStyle(el), r = el.getBoundingClientRect(); return [Math.round(r.left + parseFloat(style.paddingLeft)), Math.round(r.right - parseFloat(style.paddingRight))]; };
     const title = box('[data-line="12"] [data-line-title]'), controls = box('[data-line="12"] [data-line-controls]');
     return { header: edge('nav.site-header .store-container'), page: edge('main .store-container'), aside: Math.round(box('aside').width),
-      beside: controls.left > title.right && controls.top < title.bottom + 24 };
+      below: controls.top >= title.bottom && controls.left >= title.left - 1 };
   });
   assert.deepEqual(layout.page, layout.header, 'the cart lines up with the header');
-  assert.equal(layout.aside, 320);
-  assert.ok(layout.beside, 'quantity and Remove are beside the item, not stacked under it');
+  assert.equal(layout.aside, 400);
+  assert.ok(layout.below, 'quantity and Remove sit inside the item tile, under its name');
 
   await page.getByRole('button', { name: 'Increase quantity' }).click();
   await page.waitForFunction(() => document.querySelector('[data-total]')?.textContent?.includes('₹700'), null, { timeout: 5000 });
@@ -97,7 +97,6 @@ try {
   await page.getByRole('button', { name: 'Decrease quantity' }).click();
   await page.waitForFunction(() => document.querySelector('[data-total]')?.textContent?.includes('₹400'), null, { timeout: 5000 });
 
-  await page.getByRole('button', { name: 'Have a coupon?' }).click();
   await page.getByLabel('Coupon code').fill('nope');
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await page.getByText('Coupon not found').waitFor();

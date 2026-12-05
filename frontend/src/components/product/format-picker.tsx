@@ -1,6 +1,7 @@
 "use client";
 
-import { Download, Printer } from "lucide-react";
+import { Printer } from "lucide-react";
+import { Download } from "@/components/icons/figma-icons";
 import { purchasePrice, type PurchaseType, type ProductCardData } from "@/lib/marketplace";
 import { displayPrice } from "@/lib/region";
 import { cn } from "@/lib/utils";
@@ -28,8 +29,8 @@ export function FormatPicker({
   country: string;
 }) {
   return (
-    <fieldset className="space-y-2">
-      <legend className="mb-2 text-sm font-semibold">What are you buying?</legend>
+    <fieldset className="grid grid-cols-2 gap-3">
+      <legend className="mb-2 text-sm text-muted-foreground">What are you buying?</legend>
       {formats.map((format) => {
         const price = purchasePrice(product, format);
         const Icon = format === "digital" ? Download : Printer;
@@ -38,9 +39,9 @@ export function FormatPicker({
           <label
             key={format}
             className={cn(
-              "flex min-h-14 cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors",
+              "flex min-h-14 cursor-pointer items-start gap-3 rounded-sm border bg-card p-4 transition-colors",
               "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[color:var(--store-focus,currentColor)]",
-              checked ? "border-primary bg-primary-surface" : "border-input bg-card hover:border-primary/50"
+              checked ? "border-primary outline outline-1 outline-primary" : "border-border hover:border-input"
             )}
           >
             <input

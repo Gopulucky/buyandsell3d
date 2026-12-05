@@ -1,12 +1,8 @@
-// Brand palette ("Ink & Vermilion" on warm paper): Warm Ivory page and White cards (60%), Ink
-// Black (30%: headings, neutral solids, the hero and footer bands), Vermilion (10%: the one
-// conversion button, the active-category dot, rules, the wordmark). Token names stay violet /
-// ember / slate so call sites do not change; only their values do. These tests pin the anchors
-// and the WCAG AA pairs the UI actually renders.
-//
-// Vermilion #E34234 is only 3.6:1 against Ivory, so a fill that carries text uses step 10
-// (#D22B1D, Ivory on it 4.5:1), text uses step 11, and the exact brand value (step 9) is for
-// non-text: rules, dots, graphics and display type (3:1 is enough there).
+// Brand palette ("Ash & Ink"): an ash page (#EAEAE8) with white plinths, and one action colour,
+// ink (#141414). There is no brand hue: the old accent steps (ember) are now a second ink scale
+// so call sites do not change, and colour is reserved for status (success, warning, error).
+// Token names stay violet / ember / slate; only their values changed. These tests pin the
+// anchors and the WCAG AA pairs the UI actually renders.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -34,10 +30,10 @@ const LR = scale(lightCss, 'red');
 const DR = scale(darkBlocks, 'red');
 const DA = scale(darkBlocks, 'amber');
 
-const IVORY = '#F5F0E8';
-const INK = '#171717';
+const IVORY = '#F2F2F0'; // --band-fg, type on the ink bands
+const INK = '#141414';
 const WHITE = '#FFFFFF';
-const BAND_MUTED = '#CFC8BC'; // --band-muted, text on the ink bands (day)
+const BAND_MUTED = '#B5B5B1'; // --band-muted, text on the ink bands (day)
 
 const lum = (hex) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -59,120 +55,105 @@ test('every scale has all 12 steps in light and dark', () => {
   }
 });
 
-test('the seven brand colours are declared as fixed tokens', () => {
-  for (const [name, hex] of [['ink', '#171717'], ['ivory', '#F5F0E8'], ['vermilion', null], ['stone', '#E8E0D5'], ['charcoal', '#343434'], ['white', '#FFFFFF'], ['muted-text', '#77716A']]) {
-    assert.match(lightCss, new RegExp(`--color-${name}:\\s*${hex ?? 'var\\(--color-ember-9\\)'}`, 'i'), name);
+test('the brand constants are declared as fixed tokens', () => {
+  for (const [name, hex] of [['ink', '#141414'], ['ivory', '#F2F2F0'], ['stone', '#DEDEDB'], ['charcoal', '#3A3A3A'], ['white', '#FFFFFF'], ['muted-text', '#62625F']]) {
+    assert.match(lightCss, new RegExp(`--color-${name}:\\s*${hex}`, 'i'), name);
   }
+  assert.match(lightCss, /--color-vermilion:\s*var\(--color-ember-9\)/);
 });
 
-test('anchors: Ivory page, Soft Stone, Ink, Vermilion, deep ink at night', () => {
-  assert.equal(L.slate[1], '#F5F0E8');
-  assert.equal(L.slate[4], '#E8E0D5');
-  assert.equal(L.slate[9], '#77716A');
-  assert.equal(L.slate[11], '#68625B');
-  assert.equal(L.slate[12], '#171717');
-  assert.equal(L.violet[9], '#171717');
-  assert.equal(L.violet[10], '#343434');
-  assert.equal(L.ember[9], '#E34234');
-  assert.equal(L.ember[10], '#D22B1D');
-  assert.equal(L.ember[11], '#BD271A');
-  assert.equal(L.ember[3], '#FDE9E5');
-  assert.equal(D.violet[9], '#F5F0E8');
-  assert.equal(D.ember[9], '#E34234');
-  assert.equal(D.ember[10], '#E54F42');
-  assert.equal(D.slate[1], '#121212');
-  assert.equal(D.slate[2], '#1A1A1A');
-  assert.equal(D.slate[5], '#343434');
-  assert.equal(D.slate[12], '#F5F0E8');
+test('anchors: ash page, stone border, ink action, deep ink at night', () => {
+  assert.equal(L.slate[1], '#EAEAE8');
+  assert.equal(L.slate[4], '#CFCFCB');
+  assert.equal(L.slate[8], '#858581');
+  assert.equal(L.slate[11], '#575754');
+  assert.equal(L.slate[12], '#141414');
+  assert.equal(L.violet[9], '#141414');
+  assert.equal(L.ember[9], '#141414');
+  assert.equal(D.violet[9], '#EDEDEB');
+  assert.equal(D.ember[9], '#EDEDEB');
+  assert.equal(D.slate[1], '#141414');
+  assert.equal(D.slate[2], '#1F1F1F');
+  assert.equal(D.slate[5], '#363636');
+  assert.equal(D.slate[12], '#EDEDEB');
 });
 
 test('brand.ts records the same anchors', () => {
-  assert.equal(BRAND_COLORS.violet.hex, '#171717');
-  assert.equal(BRAND_COLORS.ember.hex, '#E34234');
-  assert.equal(BRAND_COLORS.slate.hex, '#F5F0E8');
-  assert.equal(BRAND_COLORS.stone.hex, '#E8E0D5');
-  assert.equal(BRAND_COLORS.charcoal.hex, '#343434');
+  assert.equal(BRAND_COLORS.violet.hex, '#141414');
+  assert.equal(BRAND_COLORS.ember.hex, '#141414');
+  assert.equal(BRAND_COLORS.slate.hex, '#EAEAE8');
+  assert.equal(BRAND_COLORS.stone.hex, '#DEDEDB');
+  assert.equal(BRAND_COLORS.charcoal.hex, '#3A3A3A');
   assert.equal(BRAND_COLORS.white.hex, '#FFFFFF');
-  assert.equal(BRAND_COLORS.mutedText.hex, '#77716A');
+  assert.equal(BRAND_COLORS.mutedText.hex, '#62625F');
 });
 
-test('the exact brand Vermilion is for non-text only: it fails 4.5:1 with Ivory text, so fills use step 10', () => {
-  assert.ok(contrast(IVORY, L.ember[9]) < 4.5, 'if this ever passes, step 10 is no longer needed');
-  atLeast(IVORY, L.ember[10], 4.5, 'conversion button: Ivory on vermilion fill');
-  atLeast(IVORY, L.ember[11], 4.5, 'conversion button hover');
-  atLeast(L.ember[9], INK, 3, 'vermilion full stop / rule on the ink band (large type, graphics)');
-  atLeast(L.ember[9], L.slate[1], 3, 'vermilion dot / underline on Ivory (1.4.11)');
+test('the accent scale carries no brand hue: ember is neutral in light and dark', () => {
+  const sat = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    return Math.max(r, g, b) - Math.min(r, g, b);
+  };
+  for (const [label, scl] of [['light', L.ember], ['dark', D.ember], ['light violet', L.violet], ['dark violet', D.violet]]) {
+    for (const [step, hex] of Object.entries(scl)) assert.ok(sat(hex) <= 6, `${label} step ${step} ${hex} is tinted`);
+  }
 });
 
 test('light mode text and solid fills pass WCAG AA', () => {
-  atLeast(IVORY, L.violet[9], 4.5, 'neutral solid button: Ivory on ink');
-  atLeast(IVORY, L.violet[10], 4.5, 'neutral solid hover (charcoal)');
+  atLeast(WHITE, L.violet[9], 4.5, 'action button: white on ink');
+  atLeast(WHITE, L.violet[10], 4.5, 'action hover');
+  atLeast(WHITE, L.ember[9], 4.5, 'conversion button: white on ink');
   atLeast(L.violet[9], L.violet[3], 4.5, 'digital pill: ink on tint');
-  atLeast(IVORY, L.violet[9], 4.5, 'printed pill: Ivory on ink');
-  atLeast(L.slate[11], WHITE, 4.5, 'muted text on card');
-  atLeast(L.slate[12], WHITE, 7, 'body text on card');
-  atLeast('#343434', WHITE, 7, 'Charcoal product information on card');
-  atLeast('#343434', L.slate[1], 7, 'Charcoal product information on Ivory');
-  atLeast(L.violet[11], WHITE, 4.5, 'primary ink on card');
-  atLeast(L.violet[11], L.slate[1], 4.5, 'primary ink on page');
+  atLeast(L.slate[11], WHITE, 4.5, 'muted text on the plinth');
+  atLeast(L.slate[12], WHITE, 7, 'body text on the plinth');
+  atLeast('#3A3A3A', WHITE, 7, 'secondary text on the plinth');
+  atLeast('#3A3A3A', L.slate[1], 7, 'secondary text on ash');
+  atLeast(L.violet[11], WHITE, 4.5, 'primary ink on the plinth');
+  atLeast(L.violet[11], L.slate[1], 4.5, 'primary ink on ash');
   atLeast(L.violet[11], L.violet[3], 4.5, 'primary ink on primary surface');
-  atLeast(L.ember[11], L.slate[1], 4.5, 'vermilion text on page');
-  atLeast(L.ember[11], WHITE, 4.5, 'vermilion text on card (saved heart)');
-  atLeast(L.ember[11], L.ember[3], 4.5, 'Featured tag: vermilion ink on its tint');
   atLeast(L.slate[12], L.slate[1], 7, 'body text');
-  atLeast(L.slate[11], L.slate[1], 4.5, 'muted text on Ivory');
+  atLeast(L.slate[11], L.slate[1], 4.5, 'muted text on ash');
   atLeast(L.slate[11], L.slate[3], 4.5, 'muted text on the muted surface');
-  atLeast(L.slate[11], L.slate[4], 4.5, 'muted text on Soft Stone');
-  atLeast(L.slate[12], L.slate[4], 7, 'chip text on Soft Stone');
-  atLeast(L.slate[9], WHITE, 4.5, 'brand Muted Text #77716A on white (placeholders, icons)');
+  atLeast(L.slate[11], L.slate[4], 4.5, 'muted text on the border tone');
+  atLeast(L.slate[12], L.slate[4], 7, 'chip text on the border tone');
+  atLeast(L.slate[10], WHITE, 4.5, 'muted-text brand token on white (placeholders, icons)');
   atLeast(L.violet[9], L.slate[1], 3, 'focus ring / accent');
-  atLeast(L.slate[8], WHITE, 3, 'input border on card (1.4.11)');
-  atLeast(L.slate[8], L.slate[1], 3, 'input border on page (1.4.11)');
-  atLeast(L.ember[11], L.slate[1], 3, 'selected vermilion border (1.4.11)');
-  atLeast(L.ember[10], L.slate[1], 3, 'vermilion outline hover (1.4.11)');
+  atLeast(L.slate[8], WHITE, 3, 'input border on the plinth (1.4.11)');
+  atLeast(L.slate[8], L.slate[1], 3, 'input border on ash (1.4.11)');
 });
 
-test('the ink bands (hero, footer) pass AA with Ivory type', () => {
-  atLeast(IVORY, INK, 7, 'Ivory headline on Ink Black');
-  atLeast(BAND_MUTED, INK, 4.5, 'band muted text on Ink Black');
-  atLeast(IVORY, L.ember[10], 4.5, 'conversion button on the band');
-  atLeast(L.ember[10], INK, 3, 'conversion button edge against the band (1.4.11)');
-  atLeast(D.slate[11], INK, 4.5, 'night-scale muted text on Ink Black (band tokens)');
+test('the ink bands (hero, footer) pass AA with light type', () => {
+  atLeast(IVORY, '#161616', 7, 'band headline on the ink band');
+  atLeast(BAND_MUTED, '#161616', 4.5, 'band muted text on the ink band');
+  atLeast(D.slate[11], '#161616', 4.5, 'night-scale muted text on the ink band');
+  atLeast(D.violet[9], '#161616', 7, 'conversion button fill inside a band');
+  atLeast(INK, D.ember[9], 4.5, 'button label inside a band');
 });
 
 test('dark mode text and solid fills pass WCAG AA', () => {
   const page = D.slate[1];
-  atLeast(INK, D.violet[9], 4.5, 'neutral solid button: ink on Ivory');
-  atLeast(INK, D.ember[10], 4.5, 'conversion button: ink on vermilion fill');
-  atLeast(INK, D.ember[11], 4.5, 'conversion button hover');
+  atLeast(INK, D.violet[9], 4.5, 'action button: ink on light fill');
+  atLeast(INK, D.ember[9], 4.5, 'conversion button: ink on light fill');
   atLeast(D.violet[11], page, 4.5, 'primary ink on page');
   atLeast(D.violet[11], D.violet[3], 4.5, 'primary ink on primary surface');
-  atLeast(D.ember[11], page, 4.5, 'vermilion text on page');
-  atLeast(D.ember[11], D.slate[2], 4.5, 'vermilion text on card');
-  atLeast(D.ember[11], D.ember[3], 4.5, 'vermilion ink on its tint');
-  atLeast(D.slate[12], page, 7, 'Ivory body text on deep ink');
-  atLeast(D.slate[12], D.slate[2], 7, 'Ivory body text on a charcoal card');
+  atLeast(D.slate[12], page, 7, 'body text on deep ink');
+  atLeast(D.slate[12], D.slate[2], 7, 'body text on a card');
   atLeast(D.slate[11], page, 4.5, 'muted text');
   atLeast(D.slate[11], D.slate[2], 4.5, 'muted text on card');
   atLeast(D.slate[11], D.slate[3], 4.5, 'muted text on muted surface');
   atLeast(D.violet[9], page, 3, 'focus ring / accent');
   atLeast(D.slate[8], D.slate[2], 3, 'input border on card (1.4.11)');
   atLeast(D.slate[8], page, 3, 'input border on page (1.4.11)');
-  atLeast(D.ember[9], page, 3, 'vermilion dot / underline (1.4.11)');
   atLeast(D.slate[12], D.violet[8], 4.5, 'printed tile text on the deep step');
 });
 
 test('dark store action ink is Ink Black', () => {
-  assert.match(darkCss, /\.dark\s*\{[^}]*--store-action-ink:\s*#171717/);
+  assert.match(darkCss, /\.dark\s*\{[^}]*--store-action-ink:\s*#141414/);
 });
 
-test('solid vermilion fills declare a foreground in both modes (Ivory in day, ink at night)', () => {
+test('solid action fills declare a foreground in both modes (white in day, ink at night)', () => {
   assert.match(lightCss, /--color-ember-foreground:\s*var\(--on-solid-ember\)/);
-  assert.match(lightCss, /:root\s*\{[^}]*--on-solid-ember:\s*#F5F0E8/);
-  assert.match(lightCss, /\.dark,\s*\.theme-ink\s*\{[^}]*--on-solid-ember:\s*#171717/);
-  // Inside an ink band the conversion button keeps its day look (Ivory on #D22B1D).
-  assert.match(darkCss, /\.theme-ink\s*\{[^}]*--color-ember-10:\s*#D22B1D/);
-  assert.match(lightCss, /\.dark,\s*\.theme-ink\s*\{[^}]*\}\s*[^{}]*\.theme-ink\s*\{\s*--on-solid-ember:\s*#F5F0E8/);
+  assert.match(lightCss, /:root\s*\{[^}]*--on-solid-ember:\s*#FFFFFF/);
+  assert.match(lightCss, /\.dark,\s*\.theme-ink\s*\{[^}]*--on-solid-ember:\s*#141414/);
 });
 
 // Vermilion and warning amber are fill colours. Text and solid selected borders use the -ink step;
@@ -218,40 +199,21 @@ test('portals use no moss identity and no vermilion-ink icons', () => {
   assert.deepEqual(hits, []);
 });
 
-// Smallest distance round the colour wheel, in degrees.
-const hue = (hex) => {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
-  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return (h * 60 + 360) % 360;
-};
-const hueGap = (a, b) => { const d = Math.abs(hue(a) - hue(b)); return Math.min(d, 360 - d); };
-
-test('warning amber stays visibly apart from the vermilion accent', () => {
-  for (const [label, amber, ember] of [['light', LA, L.ember], ['dark', DA, D.ember]]) {
-    for (const step of [9, 10, 11]) {
-      const gap = hueGap(amber[step] ?? amber[9], ember[step]);
-      assert.ok(gap >= 15, `${label} step ${step}: ${amber[step]} vs ${ember[step]} hue gap ${gap.toFixed(1)}`);
-    }
-  }
-});
-
-// Vermilion is at about 5 degrees on the wheel. The error red is a crimson (about 346 degrees), so
-// an error never reads as the brand accent and the accent never reads as an error. Errors also
-// always carry an icon or words, never colour alone.
-test('error red (crimson) stays visibly apart from the vermilion accent', () => {
-  for (const [label, red, ember] of [['light', LR, L.ember], ['dark', DR, D.ember]]) {
-    for (const step of [9, 11]) {
-      if (!red[step]) continue;
-      const gap = hueGap(red[step], ember[step]);
-      assert.ok(gap >= 15, `${label} step ${step}: ${red[step]} vs ${ember[step]} hue gap ${gap.toFixed(1)}`);
-    }
+// Status colours are the only chromatic colours left, so they must stay chromatic: an error or a
+// warning can never be mistaken for ink. They also always carry an icon or words.
+test('status colours stay chromatic against the neutral ink scale', () => {
+  const sat = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    return Math.max(r, g, b) - Math.min(r, g, b);
+  };
+  for (const [label, scl] of [['light red', LR], ['dark red', DR], ['light amber', LA], ['dark amber', DA]]) {
+    for (const step of [9, 11]) assert.ok(sat(scl[step]) >= 60, `${label} step ${step} ${scl[step]} is too grey`);
   }
 });
 
 test('error red passes AA as a fill and as text', () => {
   atLeast(WHITE, LR[9], 4.5, 'destructive button (white on crimson)');
-  atLeast(LR[11], L.slate[1], 4.5, 'error text on Ivory');
+  atLeast(LR[11], L.slate[1], 4.5, 'error text on ash');
   atLeast(LR[11], LR[3], 4.5, 'error text on its tint');
   atLeast(INK, DR[9], 4.5, 'destructive button at night (ink on crimson)');
   atLeast(DR[11], D.slate[1], 4.5, 'error text at night');
@@ -269,11 +231,9 @@ test('dark printed format uses the deep step, not the bright button fill', () =>
   assert.match(darkCss, /--format-physical:\s*var\(--color-violet-8\);\s*--format-physical-ink:\s*var\(--color-slate-12\)/);
 });
 
-// Warm Ivory page, white cards, and a neutral picture stage: no colour block behind products.
-test('the page is Warm Ivory, cards are white, and the picture stage is neutral', () => {
+// Ash page, white plinths, and a neutral picture stage: no colour block behind products.
+test('the page is ash, cards are white, and the picture stage is neutral', () => {
   const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  const [pageRed, , pageBlue] = channels(L.slate[1]);
-  assert.ok(pageRed > pageBlue, 'canvas leans warm');
   assert.match(lightCss, /--surface-card:\s*#FFFFFF/);
   assert.match(darkCss, /--store-image-surface:\s*var\(--color-slate-1\)/);
   const [r, g, b] = channels(L.slate[1]);
@@ -292,14 +252,14 @@ test('printed and digital card tags each have their own colour treatment', () =>
   }
 });
 
-test('Featured badge is a soft vermilion tag with vermilion ink', () => {
+test('Featured badge is a soft neutral tag with ink text', () => {
   const rule = ruleOf(storefrontCss(), '\\.market-product-featured');
   assert.match(rule, /background:\s*var\(--color-ember-surface\)/);
   assert.match(rule, /color:\s*var\(--color-ember-ink\)/);
 });
 
-// Vermilion is rationed: one conversion button, one active-category dot, rules. Not every control.
-test('the conversion button is vermilion; default and outline buttons are not', () => {
+// Ink is the single action colour: the conversion button, default button and outline all draw from it.
+test('the conversion button uses the cta token; default and outline buttons keep their own variants', () => {
   const button = readFileSync(new URL('../../src/components/ui/button.tsx', import.meta.url), 'utf8');
   assert.match(button, /cta:\s*"bg-cta text-cta-foreground hover:bg-cta-hover"/);
   assert.match(button, /buy:\s*"bg-cta text-cta-foreground hover:bg-cta-hover"/);
@@ -308,7 +268,7 @@ test('the conversion button is vermilion; default and outline buttons are not', 
   assert.doesNotMatch(button, /outline:[^\n]*bg-cta/);
 });
 
-test('the active category has a vermilion indicator and idle chips are Soft Stone', () => {
+test('the active category has an ink indicator and idle chips use the border tone', () => {
   const css = storefrontCss();
   assert.match(css, /\.chip-row--chips \.category-chip\[aria-current="page"\]::before\s*\{[^}]*background:\s*var\(--color-vermilion\)/);
   assert.match(css, /\.chip-row--tabs \.category-chip\[aria-current="page"\]\s*\{[^}]*border-bottom-color:\s*var\(--color-vermilion\)/);
@@ -320,8 +280,8 @@ test('the hero and the footer are ink bands', () => {
   const footer = readFileSync(new URL('../../src/components/layout/footer.tsx', import.meta.url), 'utf8');
   assert.match(hero, /className="home-hero theme-ink"/);
   assert.match(footer, /<footer className="theme-ink/);
-  assert.match(darkCss, /--band-bg:\s*#171717/);
-  assert.match(darkCss, /--band-fg:\s*#F5F0E8/);
+  assert.match(darkCss, /--band-bg:\s*#161616/);
+  assert.match(darkCss, /--band-fg:\s*#F2F2F0/);
 });
 
 test('type tokens exist for display, section, title, body, label, price and button', () => {

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useRef, useCallback, useReducer } from "react";
 import {
-  ShoppingCart,
   Menu,
   X,
   LogOut,
@@ -14,13 +13,13 @@ import {
   ChevronDown,
   Printer,
   Shield,
-  Search,
   Settings,
   Tag,
   Wand2,
   Bell,
   Globe,
 } from "lucide-react";
+import { Search, ShoppingCart } from "@/components/icons/figma-icons";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { RegionDialog } from "@/components/layout/region-picker";
 import { countryLabel, currencyForCountry } from "@/lib/region";

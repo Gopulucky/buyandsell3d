@@ -12,25 +12,37 @@ import { API_URL } from "@/lib/api";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://3dverse.com";
 
-// Brand fonts are self-hosted (latin + latin-ext, which includes ₹) so the
-// build never depends on Google Fonts. Files and OFL licences live in
-// ./fonts; regenerate with scripts/fonts/build_fonts.py.
+// Brand fonts are self-hosted so the build never depends on Google Fonts. Files and OFL
+// licences live in ./fonts; regenerate with scripts/fonts/build_fonts.py.
 
-// Playfair Display: the editorial voice. Only the hero line and a few page and section titles.
-const playfair = localFont({
-  src: [{ path: "./fonts/PlayfairDisplay-400-800.woff2", weight: "400 800", style: "normal" }],
-  variable: "--font-playfair",
+// Instrument Serif: the editorial voice, in upright and italic. Only the hero line, page and
+// section titles and the quiet "by ..." lines. It has one weight, so the file is declared for
+// 400-800 and a bold request renders the regular face instead of a smeared synthetic bold.
+const instrumentSerif = localFont({
+  src: [
+    { path: "./fonts/InstrumentSerif-400.woff2", weight: "400 800", style: "normal" },
+    { path: "./fonts/InstrumentSerif-400-italic.woff2", weight: "400 800", style: "italic" },
+  ],
+  variable: "--font-instrument-serif",
   display: "swap",
   fallback: ["Georgia", "Times New Roman", "serif"],
 });
 
-// Manrope: everything read or pressed (interface headings, navigation, buttons, product
-// information and prices). It has tabular figures (tnum), which the prices turn on.
-const manrope = localFont({
-  src: [{ path: "./fonts/Manrope-400-800.woff2", weight: "400 800", style: "normal" }],
-  variable: "--font-manrope",
+// Hanken Grotesk: everything read or pressed (interface headings, navigation, buttons, product
+// information and prices). Its figures are tabular by default.
+const hanken = localFont({
+  src: [{ path: "./fonts/HankenGrotesk-400-800.woff2", weight: "400 800", style: "normal" }],
+  variable: "--font-hanken",
   display: "swap",
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
+});
+
+// Neither new family has the rupee sign (U+20B9), and every price needs it. This is a
+// one-glyph subset of Manrope that the browser falls back to for that character only.
+const rupee = localFont({
+  src: [{ path: "./fonts/Manrope-rupee.woff2", weight: "400 800", style: "normal" }],
+  variable: "--font-rupee",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -73,7 +85,7 @@ export default function RootLayout({
     preconnect(new URL(API_URL).origin);
   } catch {}
   return (
-    <html lang="en" className={`${playfair.variable} ${manrope.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${instrumentSerif.variable} ${hanken.variable} ${rupee.variable}`} suppressHydrationWarning>
       <body
         className="font-sans min-h-screen bg-background text-foreground flex flex-col antialiased"
       >

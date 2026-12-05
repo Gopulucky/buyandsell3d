@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing, Check, Loader2 } from "lucide-react";
+import { BellRing, Loader2 } from "lucide-react";
+import { Check } from "@/components/icons/figma-icons";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";

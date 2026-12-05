@@ -22,7 +22,18 @@ and recorded below. `src/lib/brand.ts` holds the shared identity and copy.
 `src/app/globals.css` defines the light brand scales and semantic aliases.
 `src/styles/marketplace/tokens.css` defines the dark scales and storefront scale.
 
-"Ink & Vermilion" palette, refined 2026-12-05 (Ivory page, Playfair + Manrope). Token names are
+**Current (2026-12-05): "Ash & Filament", Instrument Serif + Hanken Grotesk. This section and the bullets
+below describe the earlier Ink & Vermilion values; where they disagree, `globals.css`, `tokens.css` and
+`brand-palette.test.mjs` win.** Ash page `#EAEAE8`, white plinths, ink `#141414` as the single action
+colour (`violet-*` and `ember-*` are both neutral ink scales, so `--color-cta` is ink), border `#CFCFCB`,
+muted text `#575754`, ink bands `#161616`, logo "&3d" in a quieter ink tone (`--logo-accent`). Status colours
+(green, amber, red) are the only chromatic colours. The one tint is the digital format tag, dusty blue
+`#D3DCE6`. Night: page `#141414`, cards `#1F1F1F`, primary `#EDEDEB`. Fonts: Instrument Serif
+(`--font-editorial`, upright and italic, one weight) and Hanken Grotesk (everything else, tabular figures);
+neither has the rupee sign, so `--font-rupee` (a one-glyph Manrope subset) is the fallback for it. Icons are
+the Figma set in `src/components/icons/figma-icons.tsx` (24px grid, 1.6 stroke), lucide for the rest.
+
+Previously: "Ink & Vermilion" palette, refined 2026-12-05 (Ivory page, Playfair + Manrope). Token names are
 unchanged (`slate-*` warm neutrals, `violet-*` ink, `ember-*` vermilion); only values moved.
 `scripts/machines/brand-palette.test.mjs` pins the anchors, WCAG AA pairs and hue gaps.
 

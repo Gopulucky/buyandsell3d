@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Trash2, Heart } from "lucide-react";
+import { Trash2, Heart } from "@/components/icons/figma-icons";
 import { toast } from "sonner";
 import { productImage, productThumb } from "@/lib/marketplace";
 import { ThumbImage } from "@/components/shared/thumb-image";

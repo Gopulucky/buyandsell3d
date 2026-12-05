@@ -23,6 +23,7 @@ import { FollowButton } from "@/components/creator/follow-button";
 import { availableFormats, defaultFormat, purchasePrice, showsFormatTags, startingPrice, type HomepageData, type PurchaseType, type ProductCardData } from "@/lib/marketplace";
 import { buildGallery } from "@/lib/product-gallery";
 import { ProductGallery } from "@/components/product/product-gallery";
+import { OptionChips } from "@/components/product/option-chips";
 import { FormatPicker } from "@/components/product/format-picker";
 import { ProductCard } from "@/components/shared/product-card";
 import { Button } from "@/components/ui/button";
@@ -330,12 +331,15 @@ export default function ProductDetailPage() {
           <div className="product-buy" data-flow="buy-box">
             {/* On a phone this block moves above the pictures. */}
             <div className="product-heading">
-              <h1 className="display text-2xl lg:text-[1.75rem]">{product.title}</h1>
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+              <div className="flex items-start justify-between gap-4">
+                <h1 className="display min-w-0 break-words text-2xl lg:text-[1.75rem]">{product.title}</h1>
+                <WishlistButton productId={product.id} label="Save to wishlist" className="h-11 w-11 shrink-0 lg:mt-1 lg:h-12 lg:w-12" />
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted-foreground lg:mt-3">
               {product.creator_name && (
-                <p>By{" "}{product.creator_id
-                  ? <Link href={`/creators/${product.creator_id}`} data-flow="creator-link" className="font-semibold text-primary-ink underline-offset-2 hover:underline">{product.creator_name}</Link>
-                  : <span className="font-semibold text-foreground">{product.creator_name}</span>}
+                <p className="editorial-voice text-base text-foreground/80 lg:text-lg">by{" "}{product.creator_id
+                  ? <Link href={`/creators/${product.creator_id}`} data-flow="creator-link" className="text-foreground underline-offset-4 hover:underline">{product.creator_name}</Link>
+                  : <span className="text-foreground">{product.creator_name}</span>}
                 </p>
               )}
               {avgRating && (
@@ -413,30 +417,15 @@ export default function ProductDetailPage() {
 
             {/* Print options only appear once a physical print is chosen */}
             {purchaseType === "physical" && (
-              <div className="space-y-4">
+              <div className="space-y-5">
                 {product.available_materials?.length > 0 && (
-                  <div>
-                    <Label className="mb-1.5 block text-sm">Material</Label>
-                    <select aria-label="Material" value={selectedConfig.material || product.available_materials?.[0] || ""} onChange={event => setSelectedConfig({ ...selectedConfig, material: event.target.value })} className="w-full h-11 rounded-lg border border-input bg-card px-3 text-sm">
-                      {product.available_materials.map((option: string) => <option key={option}>{option}</option>)}
-                    </select>
-                  </div>
+                  <OptionChips label="Material" options={product.available_materials} value={selectedConfig.material || product.available_materials[0] || ""} onChange={option => setSelectedConfig({ ...selectedConfig, material: option })} />
                 )}
                 {product.available_colors?.length > 0 && (
-                  <div>
-                    <Label className="mb-1.5 block text-sm">Color</Label>
-                    <select aria-label="Color" value={selectedConfig.color || product.available_colors?.[0] || ""} onChange={event => setSelectedConfig({ ...selectedConfig, color: event.target.value })} className="w-full h-11 rounded-lg border border-input bg-card px-3 text-sm">
-                      {product.available_colors.map((option: string) => <option key={option}>{option}</option>)}
-                    </select>
-                  </div>
+                  <OptionChips swatches label="Color" options={product.available_colors} value={selectedConfig.color || product.available_colors[0] || ""} onChange={option => setSelectedConfig({ ...selectedConfig, color: option })} />
                 )}
                 {product.available_sizes?.length > 0 && (
-                  <div>
-                    <Label className="mb-1.5 block text-sm">Size</Label>
-                    <select aria-label="Size" value={selectedConfig.size || product.available_sizes?.[0] || ""} onChange={event => setSelectedConfig({ ...selectedConfig, size: event.target.value })} className="w-full h-11 rounded-lg border border-input bg-card px-3 text-sm">
-                      {product.available_sizes.map((option: string) => <option key={option}>{option}</option>)}
-                    </select>
-                  </div>
+                  <OptionChips label="Size" options={product.available_sizes} value={selectedConfig.size || product.available_sizes[0] || ""} onChange={option => setSelectedConfig({ ...selectedConfig, size: option })} />
                 )}
                 {product.is_mode_4_active && product.mode_4_config && Object.entries(product.mode_4_config).map(([key, config]: [string, any]) => (
                   <div key={key}>
@@ -456,16 +445,14 @@ export default function ProductDetailPage() {
             {/* Calm order: collect first, with Buy now there for anyone in a hurry. */}
             <div className="flex flex-col gap-2">
               <div ref={buyButtons} className="flex flex-col gap-2">
-                <div className="flex gap-2">
-                  <Button variant="cta" onClick={handleAddToCart} disabled={!canPurchase || adding} aria-busy={adding} className="flex-1">
+                <div className="grid grid-cols-2 gap-3">
+                  <Button variant="cta" size="lg" onClick={handleAddToCart} disabled={!canPurchase || adding} aria-busy={adding} className="min-h-12">
                     {adding ? "Adding…" : "Add to cart"}
                   </Button>
-                  <WishlistButton productId={product.id} label="Save to wishlist" className="h-11 w-11 shrink-0" />
-                </div>
-                <Button variant="outline" onClick={handleBuyNow} disabled={!canPurchase || adding}
-                  className="w-full border-primary/30 text-primary-ink hover:bg-primary-surface hover:text-primary-ink">
+                  <Button variant="outline" size="lg" onClick={handleBuyNow} disabled={!canPurchase || adding} className="min-h-12">
                     Buy now
-                </Button>
+                  </Button>
+                </div>
               </div>
               <p role="status" className="text-sm text-muted-foreground empty:hidden">{cartMessage}</p>
               {takesPayment && (

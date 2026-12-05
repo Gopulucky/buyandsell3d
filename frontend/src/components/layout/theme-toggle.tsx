@@ -2,7 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
-import { Moon, Sun } from "lucide-react";
+import { Moon } from "lucide-react";
+import { Sun } from "@/components/icons/figma-icons";
 import { cn } from "@/lib/utils";
 
 const subscribe = () => () => {};

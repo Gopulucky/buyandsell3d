@@ -163,7 +163,7 @@ try {
   assert.equal(await page.locator('[data-flow="product-price"]').getAttribute('data-state'), 'from');
   assert.match(await page.locator('[data-flow="product-price"]').innerText(), /From\s*₹120(?![d.])/);
   await page.getByRole('radio', { name: /Finished print/ }).check();
-  await page.getByRole('combobox', { name: 'Material', exact: true }).selectOption('PETG');
+  await page.getByRole('radiogroup', { name: 'Material', exact: true }).getByRole('radio', { name: 'PETG' }).click();
   await page.getByRole('button', { name: 'Add to cart', exact: true }).click();
   await page.getByRole('status').filter({ hasText: 'Added to cart.' }).waitFor();
   assert.deepEqual(cartPosts.at(-1), { product_id: 9001, quantity: 1, selected_config: { material: 'PETG', color: 'blue', size: 'S', purchase_type: 'physical' } });
