@@ -23,7 +23,7 @@ interface SidebarProps {
  * 72px collapsed / 240px expanded per spec.
  *
  * Every portal shares the marketplace palette (frontend/design.md): the active
- * item is Deep teal. Tangerine and the status colours are never nav identity.
+ * item is Ink. Vermilion and the status colours are never nav identity.
  */
 const ACTIVE_CLASS = "bg-primary-surface text-primary-ink";
 

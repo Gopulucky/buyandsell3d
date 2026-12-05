@@ -1,4 +1,4 @@
-/* Hallmark · theme: brand · buy&sell3d palette and shared layout scale · v2.0.0 */
+/* Hallmark · theme: brand · buy&sell3d palette (Ink & Vermilion on warm paper), type tokens and shared layout scale · v3.0.0 */
 :root {
   /* One width for header, pages and footer: at most 1600px of content, 32-48px
      outer margins on desktop, 16px on a phone. */
@@ -16,11 +16,30 @@
   --space-3xl: 4rem;
   --space-4xl: 6rem;
   --space-section: clamp(4rem, 8vw, 8rem);
-  --store-display: clamp(2.75rem, 5.1vw, 4.75rem);
-  --store-section: clamp(2rem, 3.5vw, 3rem);
-  --store-title: 1.125rem;
-  --store-body: 1rem;
-  --store-small: 0.875rem;
+  /* Type tokens. Display and section headings are Playfair Display (editorial); everything
+     else is Manrope. Sizes are fluid so nothing needs a breakpoint; line heights and
+     tracking sit with the size they were tuned for. */
+  --type-display: clamp(2.75rem, 1.2rem + 5.6vw, 5.5rem);   /* hero headline */
+  --type-display-lh: 1.02;
+  --type-display-track: -0.02em;
+  --type-section: clamp(1.75rem, 1.35rem + 1.6vw, 2.75rem);  /* section and page headings */
+  --type-section-lh: 1.12;
+  --type-section-track: -0.01em;
+  --type-heading: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem); /* interface headings (Manrope) */
+  --type-title: 1rem;                                          /* product titles */
+  --type-title-lh: 1.35;
+  --type-body: 1rem;                                           /* body text */
+  --type-body-lh: 1.6;
+  --type-small: 0.875rem;
+  --type-label: 0.75rem;                                       /* labels and overlines, uppercase */
+  --type-label-track: 0.1em;
+  --type-price: 1.125rem;                                      /* prices, tabular figures */
+  --type-button: 0.9375rem;                                    /* buttons, semibold */
+  --store-display: var(--type-display);
+  --store-section: var(--type-section);
+  --store-title: var(--type-title);
+  --store-body: var(--type-body);
+  --store-small: var(--type-small);
   /* Cards and pictures. Text fields use --radius-lg too; buttons and chips stay pill shaped. */
   --store-radius: 0.75rem;
   --store-duration: 160ms;
@@ -28,55 +47,71 @@
   --store-focus: var(--color-violet-11);
   --motion-hover: 220ms;
   --store-action: var(--color-violet-9);
-  --store-action-ink: #FFFFFF;
+  --store-action-ink: #F5F0E8;
+  /* Ink bands: the hero and the footer are Ink Black with Ivory type in day mode. */
+  --band-bg: #171717;
+  --band-fg: #F5F0E8;
+  --band-muted: #CFC8BC;
+  --band-rule: #343434;
   /* One look per format, used by the card tags. */
   --format-physical: var(--color-violet-9);
-  --format-physical-ink: #FFFFFF;
+  --format-physical-ink: #F5F0E8;
   --format-digital: var(--color-primary-surface);
   --format-digital-ink: var(--color-primary-ink);
-  --store-image-surface: var(--color-slate-3);
+  /* Product pictures sit on warm Ivory inside white cards: neutral, never a colour block. */
+  --store-image-surface: var(--color-slate-1);
+  /* Product information (creators, descriptions): Charcoal in day mode, a light stone at night. */
+  --text-secondary: var(--color-charcoal);
   --glass-fill: color-mix(in srgb, var(--color-card) 95%, transparent);
-  --shadow-subtle: 0 2px 8px color-mix(in srgb, var(--color-ink) 6%, transparent);
+  --shadow-subtle: 0 2px 8px color-mix(in srgb, var(--color-ink) 7%, transparent);
   --shadow-raised: 0 8px 24px color-mix(in srgb, var(--color-ink) 8%, transparent);
 }
 .dark {
   --store-action: var(--color-violet-9);
-  --store-action-ink: #0F0F13;
-  /* Bright teal glares across a large fill, so the printed look uses the deep step. */
+  --store-action-ink: #171717;
+  /* Night: the bands sit deeper than the page so they still read as bands. */
+  --band-bg: #0B0B0B;
+  --band-fg: #F5F0E8;
+  --band-muted: #BDB6AA;
+  --band-rule: #343434;
+  --text-secondary: var(--color-slate-11);
+  /* The printed tag takes a quieter step than the bright button fill. */
   --format-physical: var(--color-violet-8); --format-physical-ink: var(--color-slate-12);
 }
 /* ================================================================
-   Dark mode — a parallel scale, not a per-component override.
+   Dark mode — a parallel scale, not a per-component override. The same scale
+   drives `.theme-ink` (the hero and footer bands, Ink Black with Ivory type in
+   day mode), so everything inside a band reads correctly without `dark:` variants.
    next-themes toggles the `dark` class on <html> (see providers.tsx).
    Same semantic tokens, same roles, different lightness ramp — nothing
    downstream needs a `dark:` variant.
    ================================================================ */
-.dark {
-  /* Teal (violet-*) */
-  --color-violet-1: #121216;  --color-violet-2: #17171C;  --color-violet-3: #1E1E24;
-  --color-violet-4: #25252C;  --color-violet-5: #2D2D35;  --color-violet-6: #36363F;
-  --color-violet-7: #45454F;  --color-violet-8: #55555F;  --color-violet-9: #F2F2F5;
-  --color-violet-10: #FFFFFF; --color-violet-11: #D9D9E0; --color-violet-12: #F7F7FA;
+.dark, .theme-ink {
+  /* Ink / Ivory (violet-*): the primary fill flips to Ivory with ink text. */
+  --color-violet-1: #141414;  --color-violet-2: #1A1A1A;  --color-violet-3: #222222;
+  --color-violet-4: #2A2A2A;  --color-violet-5: #333333;  --color-violet-6: #3D3D3D;
+  --color-violet-7: #4D4D4D;  --color-violet-8: #6B6B6B;  --color-violet-9: #F5F0E8;
+  --color-violet-10: #FFFFFF; --color-violet-11: #E8E0D5; --color-violet-12: #FAF7F2;
 
-  /* Amber (ember-*) */
-  --color-ember-1: #1B100C;  --color-ember-2: #241410;  --color-ember-3: #331B12;
-  --color-ember-4: #412216;  --color-ember-5: #502A1B;  --color-ember-6: #62331F;
-  --color-ember-7: #7D4126;  --color-ember-8: #A3512F;  --color-ember-9: #FF8654;
-  --color-ember-10: #FF9468; --color-ember-11: #FFB68C; --color-ember-12: #FFDCCB;
+  /* Vermilion (ember-*): 9 the brand colour, 10 the fill (ink text on it 4.7:1), 11 text. */
+  --color-ember-1: #1C0F0D;  --color-ember-2: #261310;  --color-ember-3: #351813;
+  --color-ember-4: #441E18;  --color-ember-5: #542620;  --color-ember-6: #6A2F27;
+  --color-ember-7: #8A3C31;  --color-ember-8: #B34A3C;  --color-ember-9: #E34234;
+  --color-ember-10: #E54F42; --color-ember-11: #EA695C; --color-ember-12: #FFD9D3;
 
   --color-moss-1: #0A130F;  --color-moss-2: #0E1D16;  --color-moss-3: #0C291D;
   --color-moss-4: #063423;  --color-moss-5: #003E29;  --color-moss-6: #004A32;
   --color-moss-7: #005D3F;  --color-moss-8: #057B55;  --color-moss-9: #21A173;
   --color-moss-10: #38B182; --color-moss-11: #7BC7A4; --color-moss-12: #BFEAD4;
 
-  /* Obsidian, carbon + porcelain (slate-*) */
-  --color-slate-1: #0F0F13;  --color-slate-2: #17171C;  --color-slate-3: #1E1E24;
-  --color-slate-4: #25252B;  --color-slate-5: #2C2C33;  --color-slate-6: #36363D;
-  --color-slate-7: #45454D;  --color-slate-8: #6B6B76;  --color-slate-9: #7A7A85;
-  --color-slate-10: #8A8A94; --color-slate-11: #A8A8B3; --color-slate-12: #ECECF0;
+  /* Deep ink, charcoal surfaces, Ivory type (slate-*). Charcoal #343434 is the border. */
+  --color-slate-1: #121212;  --color-slate-2: #1A1A1A;  --color-slate-3: #222222;
+  --color-slate-4: #2A2A2A;  --color-slate-5: #343434;  --color-slate-6: #3F3F3F;
+  --color-slate-7: #4F4F4F;  --color-slate-8: #77716A;  --color-slate-9: #8F887D;
+  --color-slate-10: #A8A196; --color-slate-11: #BDB6AA; --color-slate-12: #F5F0E8;
 
-  --color-red-1: #1C0C0A;   --color-red-3: #3F120F;   --color-red-6: #750E0F;
-  --color-red-9: #E93632;   --color-red-10: #FB4A42;  --color-red-11: #FF9084; --color-red-12: #FFD2CB;
+  --color-red-1: #1F0A0F;   --color-red-3: #3D0F1A;   --color-red-6: #7A1A2E;
+  --color-red-9: #E84A66;   --color-red-10: #F0617A;  --color-red-11: #F2778C; --color-red-12: #FFD0D8;
   --color-amber-1: #17130A; --color-amber-3: #2E2408; --color-amber-6: #574300;
   --color-amber-9: #EAB308; --color-amber-10: #F5C127; --color-amber-11: #F2CC66; --color-amber-12: #FDEBB5;
   --color-green-1: #0A140C; --color-green-3: #0B2A13; --color-green-6: #004B1D;
@@ -87,7 +122,10 @@
   --color-warning: var(--color-amber-9);
   --color-destructive: var(--color-red-9);
   --color-moss: var(--color-moss-9);
-  --color-ember: var(--color-ember-9);
+  --color-ember: var(--color-ember-10);
+  --color-vermilion: var(--color-ember-9);
+  --color-cta: var(--color-ember-10);
+  --color-cta-hover: var(--color-ember-11);
 
   --color-primary-surface: var(--color-violet-3);
   --color-primary-ink: var(--color-violet-11);
@@ -102,7 +140,7 @@
   --color-moss-surface: var(--color-moss-3);
   --color-moss-ink: var(--color-moss-11);
 
-  --color-creator-accent: var(--color-ember-9);
+  --color-creator-accent: var(--color-ember-10);
   --color-customer-accent: var(--color-violet-9);
   --color-partner-accent: var(--color-moss-9);
 
@@ -123,7 +161,20 @@
   --color-muted-foreground: var(--color-slate-11);
   --color-accent: var(--color-slate-3);
   --color-accent-foreground: var(--color-slate-12);
-  --color-border: var(--color-slate-6);
+  --color-border: var(--color-slate-5);
   --color-input: var(--color-slate-8);
   --color-ring: var(--color-violet-9);
+}
+
+/* An ink band (hero, footer): the night scale on a Ink Black ground, whatever the page mode.
+   The conversion button keeps its day values inside a band: Ivory on #D22B1D. */
+.theme-ink {
+  background: var(--band-bg);
+  color: var(--band-fg);
+  --color-background: var(--band-bg);
+  --color-muted-foreground: var(--band-muted);
+  --color-border: var(--band-rule);
+  --color-ember-10: #D22B1D;
+  --color-ember-11: #BD271A;
+  --store-focus: #F5F0E8;
 }

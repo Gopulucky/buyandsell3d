@@ -25,16 +25,21 @@
 :root {
   --surface-card: #FFFFFF;
   --surface-popover: #FFFFFF;
-  --on-solid-primary: #FFFFFF;
+  --on-solid-primary: #F5F0E8;
   --on-solid-destructive: #FFFFFF;
-  --on-solid-ember: #FFFFFF;
+  --on-solid-ember: #F5F0E8;
 }
-.dark {
+.dark, .theme-ink {
   --surface-card: var(--color-slate-2);
   --surface-popover: var(--color-slate-2);
-  --on-solid-primary: var(--color-slate-1);
-  --on-solid-destructive: var(--color-slate-1);
-  --on-solid-ember: var(--color-slate-1);
+  --on-solid-primary: #171717;
+  --on-solid-destructive: #171717;
+  --on-solid-ember: #171717;
+}
+/* An ink band keeps the day look for the conversion button: Ivory on #D22B1D (see tokens.css).
+   This sits after the night block above so it wins. */
+.theme-ink {
+  --on-solid-ember: #F5F0E8;
 }
 
 /* ================================================================
@@ -49,25 +54,31 @@
    ================================================================ */
 
 @theme inline {
-  /* Brand palette "Ink & Vermilion" (60/30/10): near-white page, white cards and
-     soft slate render stages (slate-*, 60%), near-black ink (violet-*, 30%: primary
-     actions, links, selected states), and signal vermilion (ember-*, 10%: cart count,
-     Featured tags, wordmark & and 3d, creator cues). In dark mode the primary flips
-     to near-white with dark ink.
-     Token names are kept so call sites don't change. Contrast pairs are
-     pinned by scripts/machines/brand-palette.test.mjs. */
+  /* Brand palette "Ink & Vermilion" on warm paper. Seven named brand colours:
+     Ink Black #171717, Warm Ivory #F5F0E8, Vermilion #E34234, Soft Stone #E8E0D5,
+     Charcoal #343434, White #FFFFFF and Muted Text #77716A (--color-ink, -ivory,
+     -vermilion, -stone, -charcoal, -white, -muted-text below). The 12-step scales
+     are built on them: slate = warm neutrals (ivory page, stone dividers, ink text),
+     violet = ink (primary: neutral solid buttons, links, selected states), ember =
+     vermilion (accent and the one conversion button). Vermilion is 3.6:1 against
+     Ivory, so text-bearing fills use the deeper step 10 (4.5:1) and text uses step
+     11; the exact brand value (step 9) is for rules, dots, graphics and display type.
+     Token names are kept so call sites don't change. Contrast pairs are pinned by
+     scripts/machines/brand-palette.test.mjs. */
 
-  /* ---- Ink (violet-*) — primary / customers. The name is historical. ---- */
-  --color-violet-1: #FAFAFB;  --color-violet-2: #F4F4F6;  --color-violet-3: #EFEFF2;
-  --color-violet-4: #E6E6EB;  --color-violet-5: #DCDCE2;  --color-violet-6: #CFCFD7;
-  --color-violet-7: #BDBDC8;  --color-violet-8: #9D9DAA;  --color-violet-9: #17171C;
-  --color-violet-10: #26262D; --color-violet-11: #17171C; --color-violet-12: #0B0B0F;
+  /* ---- Ink (violet-*) — primary: neutral solids, links, selection. The name is historical. ---- */
+  --color-violet-1: #FBF9F5;  --color-violet-2: #F5F0E8;  --color-violet-3: #EDE6DB;
+  --color-violet-4: #E8E0D5;  --color-violet-5: #DDD4C7;  --color-violet-6: #CFC5B7;
+  --color-violet-7: #B8AD9E;  --color-violet-8: #9B9285;  --color-violet-9: #171717;
+  --color-violet-10: #343434; --color-violet-11: #171717; --color-violet-12: #0B0B0B;
 
-  /* ---- Tangerine (ember-*) — action accent / creators ---- */
-  --color-ember-1: #FFFBF9;  --color-ember-2: #FFF6F2;  --color-ember-3: #FDEDE6;
-  --color-ember-4: #FBDFD4;  --color-ember-5: #F8CFC0;  --color-ember-6: #F2B9A4;
-  --color-ember-7: #E99B80;  --color-ember-8: #DE7650;  --color-ember-9: #CC4A1A;
-  --color-ember-10: #B94216; --color-ember-11: #A9420F; --color-ember-12: #55200B;
+  /* ---- Vermilion (ember-*) — accent and the conversion button. 9 is the brand colour
+     (graphics and large type), 10 the text-bearing fill (Ivory on it 4.5:1), 11 text
+     and hover. ---- */
+  --color-ember-1: #FFFBFA;  --color-ember-2: #FFF5F3;  --color-ember-3: #FDE9E5;
+  --color-ember-4: #FBDAD3;  --color-ember-5: #F8C7BD;  --color-ember-6: #F2AFA1;
+  --color-ember-7: #EC9080;  --color-ember-8: #E86654;  --color-ember-9: #E34234;
+  --color-ember-10: #D22B1D; --color-ember-11: #BD271A; --color-ember-12: #4A130C;
 
   /* ---- Moss — print partners ---- */
   --color-moss-1: #F9FEFB;  --color-moss-2: #F4FCF8;  --color-moss-3: #E9F9F0;
@@ -75,17 +86,19 @@
   --color-moss-7: #AFDFC7;  --color-moss-8: #8ECEAF;  --color-moss-9: #059669;
   --color-moss-10: #00875E; --color-moss-11: #16805A; --color-moss-12: #0F3F2C;
 
-  /* ---- Paper, slate + ink (slate-*) — neutral, most of the UI ---- */
-  --color-slate-1: #FAFAF9;  --color-slate-2: #F5F5F4;  --color-slate-3: #EFEFF2;
-  --color-slate-4: #E9E9ED;  --color-slate-5: #E4E4E8;  --color-slate-6: #E1E1E6;
-  --color-slate-7: #CBCBD3;  --color-slate-8: #8A8A94;  --color-slate-9: #7A7A85;
-  --color-slate-10: #6C6B76; --color-slate-11: #5B5A63; --color-slate-12: #16151A;
+  /* ---- Warm neutrals (slate-*) — most of the UI: Ivory page, Soft Stone (4) for
+     dividers and chips, brand Muted Text (9), body text in Ink (12). ---- */
+  --color-slate-1: #F5F0E8;  --color-slate-2: #FAF7F2;  --color-slate-3: #EFE9DF;
+  --color-slate-4: #E8E0D5;  --color-slate-5: #E0D7CA;  --color-slate-6: #D5CBBD;
+  --color-slate-7: #C2B7A8;  --color-slate-8: #8A8279;  --color-slate-9: #77716A;
+  --color-slate-10: #6F6962; --color-slate-11: #68625B; --color-slate-12: #171717;
 
   /* ---- Status — red / amber / green (status only, never decoration).
-     Amber is a yellow-ochre, kept >=15deg of hue away from Tangerine so a
-     warning never reads as the brand accent. ---- */
-  --color-red-1: #FFFCFB;   --color-red-3: #FFF0EE;   --color-red-6: #FFD2CC;
-  --color-red-9: #DC2626;   --color-red-10: #CC0515;  --color-red-11: #C4332E; --color-red-12: #601915;
+     Amber is a yellow-ochre and error red a crimson, each kept >=15deg of hue away
+     from Vermilion so neither reads as the brand accent (and an error always also
+     carries an icon or words). ---- */
+  --color-red-1: #FFFBFC;   --color-red-3: #FDEEF1;   --color-red-6: #F7C4CE;
+  --color-red-9: #C8173F;   --color-red-10: #AB1237;  --color-red-11: #A8112F; --color-red-12: #5C0A1D;
   --color-amber-1: #FFFDF5; --color-amber-3: #FEF6D8; --color-amber-6: #F3DC8C;
   --color-amber-9: #C99A06; --color-amber-10: #B38905; --color-amber-11: #7A5600; --color-amber-12: #3F2D00;
   --color-green-1: #F9FEFA; --color-green-3: #E8FAEA; --color-green-6: #C2EBC8;
@@ -97,12 +110,26 @@
   --color-warning: var(--color-amber-9);
   --color-destructive: var(--color-red-9);
   --color-moss: var(--color-moss-9);
-  --color-ember: var(--color-ember-9);
+  /* `ember` is the fill that carries text (badges, counts): step 10. `vermilion` is the
+     exact brand colour for graphics, rules, dots and display type. */
+  --color-ember: var(--color-ember-10);
+  --color-vermilion: var(--color-ember-9);
   --color-ember-foreground: var(--on-solid-ember);
+  /* The one conversion button: Vermilion with Ivory text (dark ink in night mode). */
+  --color-cta: var(--color-ember-10);
+  --color-cta-hover: var(--color-ember-11);
+  --color-cta-foreground: var(--on-solid-ember);
+
+  /* The seven brand colours, fixed in both modes. */
+  --color-ivory: #F5F0E8;
+  --color-stone: #E8E0D5;
+  --color-charcoal: #343434;
+  --color-white: #FFFFFF;
+  --color-muted-text: #77716A;
 
   /* Fixed scrim — deliberately does NOT flip with theme (a modal backdrop
      should stay dark in both light and dark mode). */
-  --color-ink: #16151A;
+  --color-ink: #171717;
 
   /* Semantic surface/ink pairs */
   --color-primary-surface: var(--color-violet-3);
@@ -121,7 +148,7 @@
   /* Audience accents — creators→ember, customers→violet, partners→moss.
      See docs/brand/01-strategy.md — this mapping is a platform-wide rule,
      not a one-off constant. */
-  --color-creator-accent: var(--color-ember-9);
+  --color-creator-accent: var(--color-ember-10);
   --color-customer-accent: var(--color-violet-9);
   --color-partner-accent: var(--color-moss-9);
 
@@ -140,7 +167,7 @@
   --color-accent: var(--color-slate-3);
   --color-accent-foreground: var(--color-slate-12);
   --color-destructive-foreground: var(--on-solid-destructive);
-  --color-border: var(--color-slate-6);
+  --color-border: var(--color-slate-4);
   --color-input: var(--color-slate-8);
   --color-ring: var(--color-violet-9);
 
@@ -153,11 +180,13 @@
   --radius-2xl: 1.5rem;
   --radius-full: 9999px;
 
-  /* Fonts */
-  --font-display: var(--font-rubik), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
-  /* Prices and IDs: Nunito Sans too, with figures that line up (tabular-nums where used). */
-  --font-mono: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Fonts. Playfair Display for selected editorial headings, Manrope for everything else:
+     interface headings, navigation, buttons, product information and prices. */
+  --font-editorial: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  /* Prices and IDs: Manrope with tabular figures (tabular-nums where used). */
+  --font-mono: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
   /* Motion */
   --animate-in: enter 0.2s ease-out;
@@ -172,7 +201,7 @@
 /* ================================================================
    Type scale — named roles, not ad hoc sizes. docs/brand/03-visual.md.
    All currency, dimensions, weights, percentages and IDs use the
-   data-* tokens (Plex Mono, tabular figures) — never the body face.
+   data-* tokens (Manrope, tabular figures).
    ================================================================ */
 @layer utilities {
   .text-display-lg { font-family: var(--font-display); font-size: 3.5rem; line-height: 1.05; font-weight: 600; }
@@ -347,12 +376,17 @@ body {
    Typography utilities
    ================================================================ */
 
-/* Display headings — Rubik */
+/* Interface headings — Manrope */
 .font-display {
   font-family: var(--font-display);
 }
 
-/* Monospace for data values — IBM Plex Mono */
+/* Editorial headings — Playfair Display, used sparingly */
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+/* Data values — Manrope with tabular figures */
 .font-data {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -413,13 +447,12 @@ body {
 /* ================================================================
    Gradient text utilities
    ================================================================ */
-/* Wordmark "&": solid Tangerine, the only coloured character in the logo.
-   A Tangerine-to-teal gradient passes through a muddy brown midpoint
-   (complementary hues), so it stays flat. Logotypes are exempt from WCAG 1.4.3,
+/* Wordmark "&" and "3d": solid Vermilion (#E34234), the only coloured characters in the logo.
+   A gradient would muddy it, so it stays flat. Logotypes are exempt from WCAG 1.4.3,
    and the name stays fully readable in ink without the accent. */
 /* The drawn logo: its height follows the font size set on the wrapper. */
 .wordmark-art { display: block; height: 1em; width: auto; }
-.wordmark-accent { fill: var(--color-ember); }
+.wordmark-accent { fill: var(--color-vermilion); }
 .wordmark--mono .wordmark-accent { fill: currentColor; }
 @media (forced-colors: active) {
   .wordmark-accent { fill: CanvasText; }

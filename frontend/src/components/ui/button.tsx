@@ -8,14 +8,19 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        // Neutral solid: Ink with Ivory text (Ivory with ink text at night).
         default:
-          "bg-primary text-primary-foreground hover:bg-primary/90",
+          "bg-primary text-primary-foreground hover:bg-violet-10",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        // Secondary: an Ink outline (Ivory in night mode and on the ink bands), a Stone wash and a
+        // vermilion edge on hover. Never red at rest.
         outline:
-          "border border-border bg-transparent hover:bg-accent hover:text-accent-foreground",
-        // Buttons that take money (Buy now, Checkout, Pay): the same teal as every primary action.
-        buy: "bg-primary text-primary-foreground hover:bg-primary/90",
+          "border border-foreground bg-transparent text-foreground hover:border-vermilion hover:bg-accent",
+        // The conversion button: Vermilion with Ivory text (dark ink in night mode). One per view:
+        // the hero's first button, Add to cart, Buy now, Checkout, Pay.
+        cta: "bg-cta text-cta-foreground hover:bg-cta-hover",
+        buy: "bg-cta text-cta-foreground hover:bg-cta-hover",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost:

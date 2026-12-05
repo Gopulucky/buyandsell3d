@@ -380,7 +380,7 @@ export default function NewProductPage() {
                   uploadStage !== "idle"
                     ? "border-ember-ink bg-muted/50 cursor-default"
                     : dragActive
-                    ? "border-ember-ink bg-ember/5 scale-[1.01] shadow-[0_0_0_4px_rgba(234,88,12,0.1)]"
+                    ? "border-ember-ink bg-ember/5 scale-[1.01] shadow-[0_0_0_4px_rgba(227,66,52,0.12)]"
                     : file
                     ? "border-success/60 bg-success/5"
                     : "border-border hover:border-ember/50 hover:bg-muted/30 group"

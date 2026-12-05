@@ -112,7 +112,7 @@ try {
   assert.equal(await page.evaluate(() => document.querySelector('.home-hero').nextElementSibling.id), 'featured');
   assert.equal(await page.locator('.storefront canvas').count(), 0);
   assert.equal(await page.locator('[data-reveal]').count(), 0);
-  // The live side of the shop is the solid button; printing, not open yet, is outlined and marked Soon.
+  // The live side of the shop is the vermilion conversion button (Ivory text); printing, not open yet, is an Ivory outline on the ink band and marked Soon.
   const actions = page.locator('.home-actions');
   const browse = actions.getByRole('link', { name: 'Browse digital models', exact: true });
   const soon = actions.getByRole('link', { name: /^Printed products\s*Soon$/ });
@@ -120,8 +120,8 @@ try {
   assert.equal(await soon.getAttribute('href'), '/marketplace?format=physical');
   assert.deepEqual(await actions.getByRole('link').evaluateAll(els => els.map(el => el.getAttribute('data-emphasis'))), ['primary', 'secondary']);
   const face = (locator) => locator.evaluate(el => { const s = getComputedStyle(el); return [s.backgroundColor, s.color, s.boxShadow, s.borderTopWidth]; });
-  assert.deepEqual((await face(browse)).slice(0, 3), ['rgb(23, 23, 28)', 'rgb(255, 255, 255)', 'none']);
-  assert.deepEqual(await face(soon), ['rgba(0, 0, 0, 0)', 'rgb(23, 23, 28)', 'none', '1px']);
+  assert.deepEqual((await face(browse)).slice(0, 3), ['rgb(210, 43, 29)', 'rgb(245, 240, 232)', 'none']);
+  assert.deepEqual(await face(soon), ['rgba(0, 0, 0, 0)', 'rgb(245, 240, 232)', 'none', '1px']);
   assert.equal(await browse.locator('svg').count(), 1);
   const ask = page.locator('.home-hero-ask');
   const askGap = await page.evaluate(() => document.querySelector('.home-hero-ask').getBoundingClientRect().top - document.querySelector('.home-actions').getBoundingClientRect().bottom);
@@ -147,17 +147,17 @@ try {
       lead: [parseFloat(lead.fontSize), Math.round(parseFloat(lead.lineHeight) / parseFloat(lead.fontSize) * 10) / 10, Math.round(parseFloat(lead.maxWidth) / ch)],
       button: [button.fontSize, button.fontWeight] };
   });
-  assert.ok(hero.leading >= 1.05 && hero.leading <= 1.1, `headline line height ${hero.leading}`);
-  assert.ok(hero.tracking <= -0.02 && hero.tracking >= -0.031, `headline tracking ${hero.tracking}em`);
+  assert.ok(hero.leading >= 1 && hero.leading <= 1.1, `headline line height ${hero.leading}`);
+  assert.ok(hero.tracking <= -0.015 && hero.tracking >= -0.031, `headline tracking ${hero.tracking}em`);
   assert.ok(hero.lead[0] >= 16 && hero.lead[0] <= 18 && hero.lead[1] === 1.6, `lead ${hero.lead}`);
   assert.ok(Math.abs(hero.lead[2] - 46) <= 1, `lead is capped at ${hero.lead[2]}ch`);
-  assert.deepEqual(hero.button, ['15px', '600']);
-  // The drawn wordmark in header and footer: ink letters, vermilion "&" and "3d", read as the name.
+  assert.deepEqual(hero.button, ['15px', '700']);
+  // The drawn wordmark in header and footer: ink letters in the header, Ivory on the ink footer band, vermilion "&" and "3d" in both, read as the name.
   const marks = await page.evaluate(() => [...document.querySelectorAll('nav.site-header .wordmark, footer .wordmark')].map(mark => {
     const art = mark.querySelector('svg');
     return [mark.closest('footer') ? 'footer' : 'header', mark.textContent, ...[...art.querySelectorAll('path')].map(path => getComputedStyle(path).fill), art.getBoundingClientRect().height >= 20];
   }));
-  assert.deepEqual(marks, ['header', 'footer'].map(place => [place, 'buy&sell3d', 'rgb(22, 21, 26)', 'rgb(204, 74, 26)', true]));
+  assert.deepEqual(marks, [['header', 'buy&sell3d', 'rgb(23, 23, 23)', 'rgb(227, 66, 52)', true], ['footer', 'buy&sell3d', 'rgb(245, 240, 232)', 'rgb(227, 66, 52)', true]]);
   assert.equal(await page.locator('nav.site-header').getByRole('link', { name: 'buy&sell3d', exact: true }).count(), 1);
   // The short mark is the browser-tab and home-screen icon.
   for (const rel of ['icon', 'apple-touch-icon']) {
@@ -200,7 +200,7 @@ try {
   // The header stays solid once the page has moved, so nothing shows through under the name.
   await page.evaluate(() => scrollTo(0, 420));
   await page.locator('nav.site-header[data-scrolled="true"]').waitFor();
-  assert.equal(await page.locator('nav.site-header').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 255, 255)');
+  assert.equal(await page.locator('nav.site-header').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(245, 240, 232)');
   await page.evaluate(() => scrollTo(0, 0));
   assert.equal(await page.locator('.storefront .market-product .market-product-reviews').count(), 0);
   assert.equal(await page.locator('.storefront .market-product .market-cart-button').count(), 0);
@@ -229,19 +229,19 @@ try {
   await visible(page.getByRole('link', { name: 'View Sample bench', exact: true }));
   const card = page.locator('.market-product').first();
   assert.deepEqual(await card.locator('.market-product-badge').allInnerTexts(), ['Digital', 'Printed']);
-  // Warm paper behind white cards; each format keeps its own colours.
+  // Warm Ivory behind white cards; each format keeps its own colours.
   const paint = (selector) => page.locator(selector).first().evaluate(el => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color]);
-  assert.equal((await paint('body'))[0], 'rgb(250, 250, 249)', 'paper page');
-  assert.equal((await paint('nav.site-header'))[0], 'rgb(255, 255, 255)', 'white header');
+  assert.equal((await paint('body'))[0], 'rgb(245, 240, 232)', 'Ivory page');
+  assert.equal((await paint('nav.site-header'))[0], 'rgb(245, 240, 232)', 'Ivory header');
   assert.equal((await paint('.market-product--card'))[0], 'rgb(255, 255, 255)', 'white card');
-  assert.equal((await paint('.market-product-image'))[0], 'rgb(239, 239, 242)', 'soft slate stage');
-  assert.deepEqual(await paint('.market-product-badge--digital'), ['rgb(239, 239, 242)', 'rgb(23, 23, 28)']);
-  assert.deepEqual(await paint('.market-product-badge--physical'), ['rgb(23, 23, 28)', 'rgb(255, 255, 255)']);
+  assert.equal((await paint('.market-product-image'))[0], 'rgb(245, 240, 232)', 'neutral Ivory picture stage');
+  assert.deepEqual(await paint('.market-product-badge--digital'), ['rgb(237, 230, 219)', 'rgb(23, 23, 23)']);
+  assert.deepEqual(await paint('.market-product-badge--physical'), ['rgb(23, 23, 23)', 'rgb(245, 240, 232)']);
   assert.equal(await card.locator('.market-product-category').textContent(), 'Home Decor');
   const type = (selector) => card.locator(selector).first().evaluate(el => { const s = getComputedStyle(el); return [s.fontSize, s.fontWeight]; });
-  assert.deepEqual(await type('.market-product-category'), ['11px', '500']);
-  assert.equal(await card.locator('.market-product-category').evaluate(el => getComputedStyle(el).letterSpacing), '0.88px');
-  assert.deepEqual(await type('h3'), ['16px', '600']);
+  assert.deepEqual(await type('.market-product-category'), ['12px', '600']);
+  assert.equal(await card.locator('.market-product-category').evaluate(el => getComputedStyle(el).letterSpacing), '1.2px');
+  assert.deepEqual(await type('h3'), ['16px', '700']);
   assert.deepEqual(await type('.market-product-creator'), ['13px', '400']);
   // A one-line and a two-line title: creators, prices and buttons still line up across the row.
   const aligned = await page.evaluate(() => {
@@ -251,7 +251,7 @@ try {
     return [tops('.market-product-creator'), tops('.market-product-price'), tops('.market-product-view'), Math.round(cards[0].querySelector('h3').getBoundingClientRect().height)];
   });
   assert.deepEqual(aligned.slice(0, 3), [1, 1, 1], 'rows line up');
-  assert.equal(aligned[3], 42, 'a short title keeps the room of two lines');
+  assert.equal(aligned[3], 43, 'a short title keeps the room of two lines');
   assert.match(await card.locator('.market-product-price').innerText(), /From\s*₹120(?![\d.])/);
   assert.equal(await card.getByRole('link', { name: 'QA catalogue', exact: true }).getAttribute('href'), '/creators/7');
   assert.equal(await card.getByRole('link', { name: 'View product', exact: true }).getAttribute('href'), '/marketplace/9001');
@@ -285,8 +285,8 @@ try {
   await card.locator('.market-product-price').scrollIntoViewIfNeeded();
   const priceBox = await card.locator('.market-product-price').boundingBox();
   await page.mouse.move(priceBox.x + priceBox.width / 2, priceBox.y + priceBox.height / 2);
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('.market-product-view')).backgroundColor === 'rgb(23, 23, 28)');
-  assert.equal(await card.locator('.market-product-view').evaluate(el => getComputedStyle(el).color), 'rgb(255, 255, 255)');
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.market-product-view')).backgroundColor === 'rgb(23, 23, 23)');
+  assert.equal(await card.locator('.market-product-view').evaluate(el => getComputedStyle(el).color), 'rgb(245, 240, 232)');
   await page.mouse.click(priceBox.x + priceBox.width / 2, priceBox.y + priceBox.height / 2);
   await page.waitForURL('**/marketplace/9001');
   // The heart on a card fills red when saved, only for that product, and takes it back.
@@ -298,8 +298,8 @@ try {
   await heart.click();
   await pressed('true');
   await page.mouse.move(2, 2);
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('.market-product-save')).color === 'rgb(220, 38, 38)');
-  assert.deepEqual(await heart.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el.querySelector('svg')).fill]), ['rgb(220, 38, 38)', 'rgb(220, 38, 38)']);
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.market-product-save')).color === 'rgb(189, 39, 26)');
+  assert.deepEqual(await heart.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el.querySelector('svg')).fill]), ['rgb(189, 39, 26)', 'rgb(189, 39, 26)']);
   assert.equal(await page.locator('.market-product-save[aria-pressed="true"]').count(), 1);
   assert.equal(page.url(), `${base}/marketplace`, 'saving does not open the product');
   await page.screenshot({ path: `${out}/heart-saved.png` });
@@ -402,7 +402,7 @@ try {
     assert.ok(await page.locator('.home-actions a').evaluateAll(els => els.every(el => el.offsetHeight <= 48 && el.scrollWidth <= el.clientWidth)),
       `a hero label wraps or spills at ${width}px with slightly wider text`);
     await widened.evaluate(el => el.remove());
-    assert.match(metrics.font, /rubik/i);
+    assert.match(metrics.font, /playfair/i);
     assert.ok(metrics.brandLoaded, `brand display font not loaded: ${metrics.font}`);
     await page.screenshot({path:`${out}/fixture-home-${width}.png`, fullPage: width === 375 || width === 1440});
   }

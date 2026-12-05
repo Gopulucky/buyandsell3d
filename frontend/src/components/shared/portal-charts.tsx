@@ -106,7 +106,7 @@ export function BarTrend({ data, color }: { data: Row[]; color: string }) {
             borderRadius: "12px",
             fontFamily: "var(--font-sans)",
           }}
-          cursor={{ fill: "rgba(255,255,255,0.03)" }}
+          cursor={{ fill: "color-mix(in srgb, var(--color-foreground) 6%, transparent)" }}
         />
         <Bar dataKey="orders" fill={color} radius={[4, 4, 0, 0]} />
       </BarChart>

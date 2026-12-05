@@ -15,7 +15,7 @@ const consoleLinks: SidebarLink[] = [
 
 /**
  * ConsoleShell — Print Partner Console layout.
- * Sidebar + top nav, no footer. Uses the marketplace palette (Deep teal identity);
+ * Sidebar + top nav, no footer. Uses the marketplace palette (Ink identity);
  * green appears only as success status. The shell stays on the shared
  * light/dark token system, no forced-dark background.
  */

@@ -457,7 +457,7 @@ export default function ProductDetailPage() {
             <div className="flex flex-col gap-2">
               <div ref={buyButtons} className="flex flex-col gap-2">
                 <div className="flex gap-2">
-                  <Button onClick={handleAddToCart} disabled={!canPurchase || adding} aria-busy={adding} className="flex-1">
+                  <Button variant="cta" onClick={handleAddToCart} disabled={!canPurchase || adding} aria-busy={adding} className="flex-1">
                     {adding ? "Adding…" : "Add to cart"}
                   </Button>
                   <WishlistButton productId={product.id} label="Save to wishlist" className="h-11 w-11 shrink-0" />
@@ -610,7 +610,7 @@ export default function ProductDetailPage() {
             <p className="truncate text-sm text-muted-foreground">{cartMessage || product.title}</p>
             <p className="text-lg font-semibold tabular-nums">{shownPrice?.main}</p>
           </div>
-          <Button onClick={handleAddToCart} disabled={adding} aria-busy={adding} className="shrink-0">{adding ? "Adding…" : "Add to cart"}</Button>
+          <Button variant="cta" onClick={handleAddToCart} disabled={adding} aria-busy={adding} className="shrink-0">{adding ? "Adding…" : "Add to cart"}</Button>
         </div>
       )}
     </MarketplaceShell>

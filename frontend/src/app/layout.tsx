@@ -16,19 +16,19 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://3dverse.com";
 // build never depends on Google Fonts. Files and OFL licences live in
 // ./fonts; regenerate with scripts/fonts/build_fonts.py.
 
-// Rubik: the brand voice (headings, product names). The wordmark is drawn, not typed.
-const rubik = localFont({
-  src: [{ path: "./fonts/Rubik-400-700.woff2", weight: "400 700", style: "normal" }],
-  variable: "--font-rubik",
+// Playfair Display: the editorial voice. Only the hero line and a few page and section titles.
+const playfair = localFont({
+  src: [{ path: "./fonts/PlayfairDisplay-400-800.woff2", weight: "400 800", style: "normal" }],
+  variable: "--font-playfair",
   display: "swap",
-  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
+  fallback: ["Georgia", "Times New Roman", "serif"],
 });
 
-// Nunito Sans: everything read or pressed (navigation, descriptions, prices, buttons).
-// Its digits are one width by default, so prices line up without a tnum feature.
-const nunitoSans = localFont({
-  src: [{ path: "./fonts/NunitoSans-400-700.woff2", weight: "400 700", style: "normal" }],
-  variable: "--font-nunito-sans",
+// Manrope: everything read or pressed (interface headings, navigation, buttons, product
+// information and prices). It has tabular figures (tnum), which the prices turn on.
+const manrope = localFont({
+  src: [{ path: "./fonts/Manrope-400-800.woff2", weight: "400 800", style: "normal" }],
+  variable: "--font-manrope",
   display: "swap",
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });
@@ -73,7 +73,7 @@ export default function RootLayout({
     preconnect(new URL(API_URL).origin);
   } catch {}
   return (
-    <html lang="en" className={`${rubik.variable} ${nunitoSans.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${playfair.variable} ${manrope.variable}`} suppressHydrationWarning>
       <body
         className="font-sans min-h-screen bg-background text-foreground flex flex-col antialiased"
       >

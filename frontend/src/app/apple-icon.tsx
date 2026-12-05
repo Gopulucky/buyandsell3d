@@ -10,10 +10,10 @@ export default function AppleIcon() {
   const width = 136;
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", background: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ width: "100%", height: "100%", background: "#F5F0E8", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <svg width={width} height={(width * mark.height) / mark.width} viewBox={`0 0 ${mark.width} ${mark.height}`}>
-          <path d={mark.ink} fill="#16151A" fillRule="evenodd" />
-          <path d={mark.accent} fill="#CC4A1A" fillRule="evenodd" />
+          <path d={mark.ink} fill="#171717" fillRule="evenodd" />
+          <path d={mark.accent} fill="#E34234" fillRule="evenodd" />
         </svg>
       </div>
     ),

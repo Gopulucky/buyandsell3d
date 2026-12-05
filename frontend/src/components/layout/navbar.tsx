@@ -250,9 +250,9 @@ export function Navbar() {
     ? "/admin/settings"
     : "/settings";
 
-  // Every portal wears the marketplace palette (frontend/design.md): Deep teal
-  // is identity. Only the creator path badge varies (Studio tangerine tint,
-  // Seller teal, Designer neutral), and the path is known from creatorPath.
+  // Every portal wears the marketplace palette (frontend/design.md): Ink
+  // is identity. Only the creator path badge varies (Studio vermilion tint,
+  // Seller ink, Designer neutral), and the path is known from creatorPath.
   const accentClass = isCreator
     ? creatorPath?.accent || "text-primary"
     : "text-primary";
@@ -265,7 +265,7 @@ export function Navbar() {
       <nav
         data-scrolled={scrolled}
         className={cn(
-          "site-header fixed top-0 left-0 right-0 z-50 h-16 bg-card border-b transition-colors duration-200",
+          "site-header fixed top-0 left-0 right-0 z-50 h-16 bg-background border-b transition-colors duration-200",
           scrolled ? "border-border" : "border-border/50"
         )}
       >

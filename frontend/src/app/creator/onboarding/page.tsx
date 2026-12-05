@@ -173,7 +173,7 @@ export default function OnboardingPage() {
     <div className="min-h-screen bg-background text-foreground">
       {/* Background glow */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(110,91,255,0.08),transparent_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(227,66,52,0.06),transparent_60%)]" />
       </div>
 
       <div className="max-w-3xl mx-auto px-6 py-12 relative z-10">
