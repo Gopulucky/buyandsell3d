@@ -344,7 +344,7 @@ export default function ProductDetailPage() {
               )}
               {avgRating && (
                 <a href="#reviews" className="inline-flex min-h-11 items-center gap-1 text-foreground">
-                  <Star size={14} aria-hidden="true" /> {avgRating} <span className="text-muted-foreground">({reviewCount})</span>
+                  <Star size={14} aria-hidden="true" className="fill-current text-[color:var(--store-star)]" /> {avgRating} <span className="text-muted-foreground">({reviewCount})</span>
                 </a>
               )}
               </div>
@@ -398,7 +398,7 @@ export default function ProductDetailPage() {
             {summary.length > 0 && (
               <div className="buy-summary" data-flow="buy-summary">
                 {summary.map((part, index) => (
-                  <div key={part.key} data-part={part.key}>
+                  <div key={part.key} data-part={part.key} data-tone={part.key === "printability" ? (part.label.includes("warnings") ? "warning" : "success") : undefined}>
                     <span>{part.label}</span>
                     {part.key === "licence" && licenceNote}
                     {part.key === "printability" && checkNote && (
@@ -457,7 +457,7 @@ export default function ProductDetailPage() {
               <p role="status" className="text-sm text-muted-foreground empty:hidden">{cartMessage}</p>
               {takesPayment && (
                 <ul className="pay-strip" aria-label="Payment">
-                  <li>UPI</li><li>Cards</li><li>Netbanking</li><li><Lock size={12} aria-hidden="true" />Secure checkout</li>
+                  <li>UPI</li><li>Cards</li><li>Netbanking</li><li><Lock size={12} aria-hidden="true" className="text-success-ink" />Secure checkout</li>
                 </ul>
               )}
               {/* The promise is the refund policy's own, for digital files. */}
@@ -536,7 +536,7 @@ export default function ProductDetailPage() {
                   <li key={r.id} className="py-4">
                     <p className="flex flex-wrap items-center gap-x-3 text-sm">
                       <span className="font-semibold">{r.reviewer_name || "Verified buyer"}</span>
-                      <span className="text-ember-ink" aria-label={`${r.rating} out of 5`}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
+                      <span className="text-[color:var(--store-star)]" aria-label={`${r.rating} out of 5`}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
                       <span className="text-muted-foreground">{formatDate(r.created_at)}</span>
                     </p>
                     <p className="mt-1 leading-relaxed text-muted-foreground">{r.text}</p>

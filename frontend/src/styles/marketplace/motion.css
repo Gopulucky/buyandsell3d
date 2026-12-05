@@ -13,7 +13,7 @@
 /* Two buttons: the first is the vermilion conversion button (what can be bought today), the second an outline. */
 .home-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: var(--space-xl); }
 .home-actions a { padding-inline: var(--space-lg); font-size: var(--type-button); font-weight: 700; }
-.home-soon { padding: 0.0625rem 0.5rem; border-radius: var(--radius-full); background: var(--format-digital); color: var(--format-digital-ink); font-size: 0.75rem; }
+.home-soon { padding: 0.0625rem 0.5rem; border-radius: var(--radius-full); background: var(--color-warning-surface); color: var(--color-warning-ink); font-size: 0.75rem; }
 .home-hero-ask { display: flex; width: fit-content; margin-top: var(--space-md); color: var(--band-muted); text-decoration-line: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); cursor: pointer; }
 .home-hero-ask:is(:hover, :focus-visible) { color: var(--band-fg); text-decoration-color: var(--color-vermilion); }
 .home-hero-photo { margin-top: var(--space-xl); }

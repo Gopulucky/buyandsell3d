@@ -130,6 +130,30 @@ test('the saved heart is red and visible against every surface it sits on', () =
   atLeast('#F2616B', D.slate[1], 3, 'saved heart on the night page (1.4.11)');
 });
 
+// Ink is the brand; colour carries meaning. Each functional colour is a token, used by its job only.
+test('functional colours: stars, info buttons and the saved heart are visible on every surface they sit on', () => {
+  assert.match(darkCss, /--store-star:\s*#9E7700/);
+  assert.match(darkCss, /--store-info:\s*#1A56B8/);
+  for (const [name, fg] of [['star', '#9E7700'], ['info', '#1A56B8']]) {
+    atLeast(fg, WHITE, 3, `${name} on a white card (1.4.11)`);
+    atLeast(fg, L.slate[1], 3, `${name} on ash (1.4.11)`);
+  }
+  for (const [name, fg] of [['star', '#EAB308'], ['info', '#7FA8F2']]) {
+    atLeast(fg, D.slate[2], 3, `${name} on a night card (1.4.11)`);
+    atLeast(fg, D.slate[1], 3, `${name} on the night page (1.4.11)`);
+  }
+});
+
+test('status ink passes AA wherever it is text: passed checks, warnings, the discount line', () => {
+  const LG = scale(lightCss, 'green');
+  const DG = scale(darkBlocks, 'green');
+  atLeast(LG[11], WHITE, 4.5, 'success ink on white');
+  atLeast(LG[11], L.slate[1], 4.5, 'success ink on ash');
+  atLeast(DG[11], D.slate[1], 4.5, 'success ink on the night page');
+  atLeast(LA[11], LA[3], 4.5, 'Soon tag: warning ink on its tint');
+  atLeast(DA[11], DA[3], 4.5, 'Soon tag at night');
+});
+
 test('the ink bands (hero, footer) pass AA with light type', () => {
   atLeast(IVORY, '#161616', 7, 'band headline on the ink band');
   atLeast(BAND_MUTED, '#161616', 4.5, 'band muted text on the ink band');

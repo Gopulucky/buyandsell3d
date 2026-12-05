@@ -216,7 +216,7 @@ export default function CartPage() {
 
           {summary.issue && <p role="status" className="mt-4 rounded-sm bg-warning-surface p-3 text-sm text-warning-ink">{ISSUE_TEXT[summary.issue]}</p>}
           <div className="mt-6 hidden lg:block">{checkoutButton}</div>
-          <p className="mt-4 hidden items-center justify-center gap-1.5 text-xs text-muted-foreground lg:flex"><Lock size={13} aria-hidden="true" />Secure payment by Razorpay. Prices in INR.</p>
+          <p className="mt-4 hidden items-center justify-center gap-1.5 text-xs text-muted-foreground lg:flex"><Lock size={13} aria-hidden="true" className="text-success-ink" />Secure payment by Razorpay. Prices in INR.</p>
           <p className="mt-3 hidden text-center lg:block"><Link href="/marketplace" className="text-sm underline underline-offset-4">Continue shopping</Link></p>
         </aside>
       </div>

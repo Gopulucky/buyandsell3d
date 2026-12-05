@@ -101,7 +101,7 @@
   --color-amber-1: #FFFDF5; --color-amber-3: #FEF6D8; --color-amber-6: #F3DC8C;
   --color-amber-9: #C99A06; --color-amber-10: #B38905; --color-amber-11: #7A5600; --color-amber-12: #3F2D00;
   --color-green-1: #F9FEFA; --color-green-3: #E8FAEA; --color-green-6: #C2EBC8;
-  --color-green-9: #16A34A; --color-green-10: #00943F; --color-green-11: #0F823A; --color-green-12: #0D401C;
+  --color-green-9: #16A34A; --color-green-10: #00943F; --color-green-11: #0C7433; --color-green-12: #0D401C;
 
   /* ---- Brand hue aliases (kept for existing call sites) ---- */
   --color-primary: var(--color-violet-9);
@@ -543,3 +543,7 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Toast icons carry the outcome: green for done, red for failed. */
+[data-sonner-toast][data-type="success"] [data-icon] { color: var(--color-success-ink); }
+[data-sonner-toast][data-type="error"] [data-icon] { color: var(--color-danger-ink); }
