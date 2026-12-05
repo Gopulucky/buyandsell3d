@@ -83,12 +83,14 @@ export default function AdminDashboard() {
           label="Platform Revenue"
           value={`$${data?.platform_revenue?.toFixed(2) || "0.00"}`}
           icon={DollarSign}
+          tone="success"
           trend={{ value: "+18.2%", direction: "up" }}
         />
         <StatCard
           label="Order Volume"
           value={data?.order_volume || 0}
           icon={Package}
+          tone="info"
           trend={{ value: "+5.4%", direction: "up" }}
         />
         <StatCard
@@ -101,6 +103,7 @@ export default function AdminDashboard() {
           label="Physical / Digital"
           value={`${data?.physical_orders || 0} / ${data?.digital_orders || 0}`}
           icon={Printer}
+          tone="warning"
         />
       </div>
 
@@ -113,7 +116,7 @@ export default function AdminDashboard() {
             <AreaTrend
               data={data?.chart_data || []}
               gradientId="colorAdminRev"
-              color="var(--color-slate-9)"
+              color="var(--color-green-9)"
               fillOpacity={0.2}
               fontSize={12}
               tooltipRadius="12px"
@@ -127,7 +130,7 @@ export default function AdminDashboard() {
         <Card className="p-6 border-border bg-card">
           <h3 className="text-xl font-bold mb-6 font-display text-foreground">Order Volume</h3>
           <div className="h-80 w-full">
-            <BarTrend data={data?.chart_data || []} color="var(--color-slate-9)" />
+            <BarTrend data={data?.chart_data || []} color="var(--store-info)" />
           </div>
         </Card>
       </div>

@@ -1,6 +1,6 @@
 /* Hallmark · shape: Catalogue · genre: modern-minimal · theme: brand · redesign: full · hero: Stage · nav: search-led · footer: index · signature: a real catalogue object · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V4 · weakest: E, check state transitions and small-screen navigation */
-/* Hallmark · hero-review: subagent ship · finish-review: subagent ship after image recapture · brand exception: existing buy&sell3d wordmark gradient retained */
+/* Hallmark · hero-review: subagent ship · finish-review: subagent ship after image recapture · brand exception: existing buy&sell3D wordmark gradient retained */
 /* Hallmark · dropped setImgFailed · Image errors now use the shared ProductImage fallback with recovery when the source changes. */
 /* Hallmark · dropped e.currentTarget.style.visibility · Category photos became text links; failed product images retain a labelled fallback. */
 /* Hallmark · dropped onMouseDown={() => handleSearch()} · Search suggestions now use click so keyboard activation works as well as pointer activation. */
@@ -28,8 +28,10 @@
   --on-solid-primary: #FFFFFF;
   --on-solid-destructive: #FFFFFF;
   --on-solid-ember: #FFFFFF;
+  --surface-info: #E3ECFA;
 }
 .dark, .theme-ink {
+  --surface-info: #16233B;
   --surface-card: var(--color-slate-2);
   --surface-popover: var(--color-slate-2);
   --on-solid-primary: #141414;
@@ -42,7 +44,7 @@
 }
 
 /* ================================================================
-   buy&sell3d Design Token System — see frontend/design.md and src/lib/brand.ts.
+   buy&sell3D Design Token System — see frontend/design.md and src/lib/brand.ts.
 
    Every brand colour uses the existing 12-step palette.
    Steps: 1-2 background · 3-5 component · 6-8 border · 9-10 solid fill ·
@@ -101,7 +103,7 @@
   --color-amber-1: #FFFDF5; --color-amber-3: #FEF6D8; --color-amber-6: #F3DC8C;
   --color-amber-9: #C99A06; --color-amber-10: #B38905; --color-amber-11: #7A5600; --color-amber-12: #3F2D00;
   --color-green-1: #F9FEFA; --color-green-3: #E8FAEA; --color-green-6: #C2EBC8;
-  --color-green-9: #16A34A; --color-green-10: #00943F; --color-green-11: #0F823A; --color-green-12: #0D401C;
+  --color-green-9: #16A34A; --color-green-10: #00943F; --color-green-11: #0C7433; --color-green-12: #0D401C;
 
   /* ---- Brand hue aliases (kept for existing call sites) ---- */
   --color-primary: var(--color-violet-9);
@@ -133,6 +135,9 @@
   /* Semantic surface/ink pairs */
   --color-primary-surface: var(--color-violet-3);
   --color-primary-ink: var(--color-violet-11);
+  /* Info: the blue that already carries links and (i) buttons, as a chip/KPI tint. */
+  --color-info-surface: var(--surface-info);
+  --color-info-ink: var(--store-info);
   --color-success-surface: var(--color-green-3);
   --color-success-ink: var(--color-green-11);
   --color-warning-surface: var(--color-amber-3);
@@ -238,7 +243,7 @@
    Keyframes
    ================================================================ */
 
-/* Layer-line build — the signature buy&sell3d progress motif */
+/* Layer-line build — the signature buy&sell3D progress motif */
 @keyframes layer-line-fill {
   0% {
     background-size: 100% 0%;
@@ -452,7 +457,7 @@ body {
    and the name stays fully readable in ink without the accent. */
 /* The drawn logo: its height follows the font size set on the wrapper. */
 .wordmark-art { display: block; height: 1em; width: auto; }
-.wordmark-accent { fill: var(--logo-accent, #6E6E6A); }
+.wordmark-accent { fill: var(--logo-accent, #1A56B8); }
 .wordmark--mono .wordmark-accent { fill: currentColor; }
 @media (forced-colors: active) {
   .wordmark-accent { fill: CanvasText; }
@@ -542,4 +547,31 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Toast icons carry the outcome: green for done, red for failed. */
+[data-sonner-toast][data-type="success"] [data-icon] { color: var(--color-success-ink); }
+[data-sonner-toast][data-type="error"] [data-icon] { color: var(--color-danger-ink); }
+
+/* Text links read blue; ink is for the brand and for actions. Underlined links and the explicit
+   text-primary links are text links; product titles, nav, footer and buttons keep their own colour. */
+a[class~="underline"], button[class~="underline"], a.text-primary:not(aside a, nav a), a.text-primary-ink:not(aside a, nav a) { color: var(--store-info); }
+a[class~="underline"]:hover, button[class~="underline"]:hover, a.text-primary:not(aside a, nav a):hover, a.text-primary-ink:not(aside a, nav a):hover { color: var(--store-info-hover); }
+
+/* Portal identity. The storefront is ink; each portal carries one filament colour so a seller, a
+   print partner and an admin can tell where they are at a glance. The shells set data-portal.
+   Components keep using primary/violet utilities, so the accent reaches buttons, active nav,
+   KPI icons, badges and focus rings without touching each page. Admin stays ink (see AdminShell:
+   its sidebar is an ink band). Plum = creators, teal = print partners. */
+[data-portal="creator"] {
+  --color-violet-3: #E9E2F4; --color-violet-9: #6D3FB0; --color-violet-10: #5A3194; --color-violet-11: #5B2F99;
+}
+[data-portal="partner"] {
+  --color-violet-3: #DCEEEB; --color-violet-9: #0B766E; --color-violet-10: #09625C; --color-violet-11: #075C56;
+}
+.dark [data-portal="creator"] {
+  --color-violet-3: #2A2140; --color-violet-9: #B79BE8; --color-violet-10: #CDB9F2; --color-violet-11: #CDB9F2;
+}
+.dark [data-portal="partner"] {
+  --color-violet-3: #12302D; --color-violet-9: #4FC4BA; --color-violet-10: #7ADAD1; --color-violet-11: #8FDCD4;
 }

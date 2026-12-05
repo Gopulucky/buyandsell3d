@@ -119,7 +119,7 @@ export default function DesignerOnlyDashboard() {
             <AreaTrend
               data={data?.chart_data || []}
               gradientId="colorRevenueFinDesigner"
-              color="var(--color-ember-9)"
+              color="var(--color-violet-9)"
               strokeWidth={2}
               tooltipRadius="4px"
               tickFormatter={(v) => `$${(v * 0.15).toFixed(0)}`}

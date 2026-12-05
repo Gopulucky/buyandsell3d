@@ -21,7 +21,7 @@ import { SUPPORT_EMAIL } from "@/lib/site";
 const SELLER_CONTACT = SUPPORT_EMAIL;
 
 /**
- * "Sell with buy&sell3d" entry point.
+ * "Sell with buy&sell3D" entry point.
  *
  * Creator accounts are approved manually, so this resolves three ways:
  *   - creator/admin  → straight into the Studio
@@ -59,7 +59,7 @@ export function SellWithBrandLink({ className }: { className?: string }) {
           className
         )}
       >
-        Sell with buy&sell3d
+        Sell with buy&sell3D
       </Link>
 
       <Dialog open={askOpen} onOpenChange={setAskOpen}>
@@ -68,7 +68,7 @@ export function SellWithBrandLink({ className }: { className?: string }) {
             <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center mb-2">
               <Store size={24} className="text-primary" />
             </div>
-            <DialogTitle className="text-xl">Start selling on buy&sell3d</DialogTitle>
+            <DialogTitle className="text-xl">Start selling on buy&sell3D</DialogTitle>
             <DialogDescription className="pt-1">
               You&apos;re signed in as a customer. Selling needs a separate creator
               account, and those are reviewed and approved by our team before they

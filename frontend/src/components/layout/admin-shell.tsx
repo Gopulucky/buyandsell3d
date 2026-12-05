@@ -31,17 +31,17 @@ const adminLinks: SidebarLink[] = [
 
 /**
  * AdminShell — Admin Panel layout.
- * Sidebar + top nav on the marketplace palette (Ink identity); red, amber
+ * Ink identity: the sidebar is an ink band, the page is ash. Red, amber
  * and green appear only as status.
  */
 export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-background text-foreground pt-16">
+    <div data-portal="admin" className="min-h-screen bg-background text-foreground pt-16">
       <SkipLink />
       <Navbar />
       <div className="flex">
         <div className="hidden md:block">
-          <Sidebar links={adminLinks} />
+          <Sidebar links={adminLinks} band />
         </div>
         <main id={MAIN_ID} tabIndex={-1} className="flex-1 min-w-0 focus:outline-none">
           {children}

@@ -38,7 +38,7 @@ export default function SellPage() {
 
   return <MarketplaceShell><div className="store-container pb-24">
     <header className="page-head">
-      <h1 className="display page-title mb-3">Sell with buy&sell3d</h1>
+      <h1 className="display page-title mb-3">Sell with buy&sell3D</h1>
       <p className="font-semibold text-ember-ink">{BRAND.sellerTagline}</p>
       <p className="page-lead">List digital model files or finished 3D prints for customers to buy. Your shopping account stays with you when you set up a creator account.</p>
     </header>

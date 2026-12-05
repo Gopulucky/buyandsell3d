@@ -1,7 +1,7 @@
-# Design: buy&sell3d storefront
+# Design: buy&sell3D storefront
 
 Shared by `/` and `/marketplace/home`. Both routes render the same homepage (short hero, then product cards, see below).
-Uses the existing buy&sell3d colour and type values captured from the project
+Uses the existing buy&sell3D colour and type values captured from the project
 and recorded below. `src/lib/brand.ts` holds the shared identity and copy.
 
 ## System
@@ -9,7 +9,7 @@ and recorded below. `src/lib/brand.ts` holds the shared identity and copy.
 - Genre: modern-minimal.
 - Shape: Catalogue under a short text hero. Minimal: white space, thin rules, no
   decoration, no scroll storytelling.
-- Theme: existing buy&sell3d brand; restrained colour, motion with a job.
+- Theme: existing buy&sell3D brand; restrained colour, motion with a job.
 - Cards and buttons are flat (owner's choice, 2026-11-29). The printed-layer edge, a
   stack of thin lines under a face, is no longer used: in a four-column grid it read as
   stacks or bundles. Keep it for bundle or collection cards, if those arrive.
@@ -27,11 +27,18 @@ below describe the earlier Ink & Vermilion values; where they disagree, `globals
 `brand-palette.test.mjs` win.** Ash page `#EAEAE8`, white plinths, ink `#141414` as the single action
 colour (`violet-*` and `ember-*` are both neutral ink scales, so `--color-cta` is ink), border `#CFCFCB`,
 muted text `#575754`, ink bands `#161616`, logo "&3d" in a quieter ink tone (`--logo-accent`). Status colours
-(green, amber, red) are the only chromatic colours. The one tint is the digital format tag, dusty blue
-`#D3DCE6`. Night: page `#141414`, cards `#1F1F1F`, primary `#EDEDEB`. Fonts: Instrument Serif
+(green, amber, red, blue) carry meaning and never decorate: red saved heart (`--store-heart`), green passed
+check, secure-payment lock, coupon discount and success toasts, amber stars (`--store-star`) and the "Soon" tag,
+blue (i) help buttons (`--store-info`), red remove and error. The brand itself stays ink. The one tint is the
+digital format tag, dusty blue `#D3DCE6`. Night: page `#141414`, cards `#1F1F1F`, primary `#EDEDEB`. Fonts: Instrument Serif
 (`--font-editorial`, upright and italic, one weight) and Hanken Grotesk (everything else, tabular figures);
 neither has the rupee sign, so `--font-rupee` (a one-glyph Manrope subset) is the fallback for it. Icons are
 the Figma set in `src/components/icons/figma-icons.tsx` (24px grid, 1.6 stroke), lucide for the rest.
+
+Text links are blue (`--store-info`, hover `--store-info-hover`), except inside `aside` and `nav`. Portals each carry one
+accent through the primary (`violet-*`) steps, set by `data-portal` on the shell and defined at the end of
+`globals.css`: creator plum `#6D3FB0`, print partner teal `#0B766E`, admin ink (its sidebar is an ink band). Status
+colours still mean status; `StatCard` takes a `tone` (accent, success, info, warning, danger) for KPIs that mean something.
 
 Previously: "Ink & Vermilion" palette, refined 2026-12-05 (Ivory page, Playfair + Manrope). Token names are
 unchanged (`slate-*` warm neutrals, `violet-*` ink, `ember-*` vermilion); only values moved.

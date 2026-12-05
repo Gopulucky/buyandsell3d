@@ -1,4 +1,4 @@
-﻿# Superpowers for buy&sell3d
+﻿# Superpowers for buy&sell3D
 
 Source: https://github.com/obra/superpowers
 Revision: 2ce8aa15d05bd57213e6f746f953aafb7ded7a8b

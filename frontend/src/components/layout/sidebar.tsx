@@ -16,35 +16,40 @@ export interface SidebarLink {
 
 interface SidebarProps {
   links: SidebarLink[];
+  /** Render the rail as an ink band (admin), using the night scale whatever the page mode. */
+  band?: boolean;
 }
 
 /**
  * Collapsible sidebar for the Print Partner Console and Admin.
  * 72px collapsed / 240px expanded per spec.
  *
- * Every portal shares the marketplace palette (frontend/design.md): the active
- * item is Ink. Vermilion and the status colours are never nav identity.
+ * The active item takes the portal accent (creator plum, partner teal, admin ink) through
+ * the primary tokens that globals.css re-points per data-portal. Status colours are never nav identity.
  */
 const ACTIVE_CLASS = "bg-primary-surface text-primary-ink";
 
-export function Sidebar({ links }: SidebarProps) {
+export function Sidebar({ links, band = false }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
   const activeClass = ACTIVE_CLASS;
+  // The longest matching href is the active one, so /partner is not also lit on /partner/settings.
+  const activeHref = links
+    .filter((l) => pathname === l.href || (l.href !== "/" && pathname.startsWith(l.href + "/")))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   return (
     <aside
       className={cn(
-        "sticky top-16 h-[calc(100vh-4rem)] z-40 flex flex-col border-r border-border bg-card transition-all duration-200",
+        "sticky top-16 h-[calc(100vh-4rem)] z-40 flex flex-col border-r border-border transition-all duration-200",
+        band ? "theme-ink" : "bg-card",
         collapsed ? "w-[72px]" : "w-[240px]"
       )}
     >
       {/* Navigation links */}
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
         {links.map((link) => {
-          const isActive =
-            pathname === link.href ||
-            (link.href !== "/" && pathname.startsWith(link.href + "/"));
+          const isActive = link.href === activeHref;
 
           const linkContent = (
             <Link

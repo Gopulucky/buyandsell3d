@@ -10,7 +10,7 @@ import { SkipLink, MAIN_ID } from "@/components/shared/skip-link";
  */
 export function StudioShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-background text-foreground pt-16">
+    <div data-portal="creator" className="min-h-screen bg-background text-foreground pt-16">
       <SkipLink />
       <Navbar />
       

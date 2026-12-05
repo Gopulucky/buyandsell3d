@@ -88,7 +88,7 @@ export function CustomerAuth({ create = false }: { create?: boolean }) {
       finish(token, user, "firebase");
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        dispatch({ type: "LINK_REQUIRED", message: "Already shopped here? Verify your email, then enter your previous buy&sell3d password below to connect your account and keep your orders." });
+        dispatch({ type: "LINK_REQUIRED", message: "Already shopped here? Verify your email, then enter your previous buy&sell3D password below to connect your account and keep your orders." });
         return;
       }
       throw err;
@@ -138,7 +138,7 @@ export function CustomerAuth({ create = false }: { create?: boolean }) {
   }
 
   return (
-    <AuthCard title={create ? "Your buy&sell3d account" : "Sign in to buy&sell3d"}
+    <AuthCard title={create ? "Your buy&sell3D account" : "Sign in to buy&sell3D"}
       description={create ? "One account to buy printed products and 3D files. No printer needed to shop printed products." : "Track your orders and access your purchased 3D files."}>
       <div className="space-y-5">
         {reason && <p role="status" className="rounded-lg bg-primary-surface px-3 py-2 text-center text-sm text-primary-ink">{reason}</p>}
@@ -148,7 +148,7 @@ export function CustomerAuth({ create = false }: { create?: boolean }) {
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <form onSubmit={submit} className="space-y-4" data-ready={ready} data-flow="customer-auth" data-state={auth.status} data-auth-mode={auth.mode.kind}>
           {pendingLink ? <>
-            <Label htmlFor="previous-password">Previous buy&sell3d password</Label>
+            <Label htmlFor="previous-password">Previous buy&sell3D password</Label>
             <PasswordInput id="previous-password" autoComplete="current-password" required value={previousPassword} onChange={(e) => setPreviousPassword(e.target.value)} />
           </> : <>
             <div><Label htmlFor="email" className="mb-2 block">Email</Label><Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></div>
@@ -168,7 +168,7 @@ export function CustomerAuth({ create = false }: { create?: boolean }) {
         </form>
         {!create && firebaseConfigured && <button type="button" className="text-xs text-primary underline" disabled={busy} onClick={() => dispatch({ type: "TOGGLE_LEGACY" })}>{legacy ? "Back to Google or email sign-in" : "Account made before Google sign-in? Use your old password"}</button>}
         {legacy && <p className="text-xs text-muted-foreground">Enter the email and password you used before.</p>}
-        <p className="text-sm text-center text-muted-foreground">{create ? "Already have an account? " : "New to buy&sell3d? "}<Link href={create ? "/login" : "/register"} onClick={(event) => { event.preventDefault(); router.push(`${create ? "/login" : "/register"}${window.location.search}`); }} className="text-primary underline">{create ? "Sign in" : "Create an account"}</Link></p>
+        <p className="text-sm text-center text-muted-foreground">{create ? "Already have an account? " : "New to buy&sell3D? "}<Link href={create ? "/login" : "/register"} onClick={(event) => { event.preventDefault(); router.push(`${create ? "/login" : "/register"}${window.location.search}`); }} className="text-primary underline">{create ? "Sign in" : "Create an account"}</Link></p>
         {create && <p className="text-xs text-muted-foreground text-center">By creating an account, you agree to our <Link href="/terms" className="underline">Terms</Link> and <Link href="/privacy" className="underline">Privacy Policy</Link>.</p>}
         <div className="border-t border-border pt-4 flex flex-col gap-3 text-center text-sm">
           <Link href="/marketplace" className="text-primary underline">Keep browsing without an account</Link>

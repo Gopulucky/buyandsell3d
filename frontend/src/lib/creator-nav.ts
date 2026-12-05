@@ -50,8 +50,8 @@ export const CREATOR_PATHS: CreatorPath[] = [
       "Offload overflow to print partners",
     ],
     icon: Factory,
-    accent: "text-ember-ink",
-    accentBg: "bg-ember/10",
+    accent: "text-primary-ink",
+    accentBg: "bg-primary-surface",
     canCollaborate: true,
   },
   {
@@ -59,15 +59,15 @@ export const CREATOR_PATHS: CreatorPath[] = [
     label: "Seller",
     tagline: "I just want to sell my designs",
     description:
-      "Sell your designs directly on the buy&sell3d marketplace. No printer, no partners, no logistics — you list, customers buy.",
+      "Sell your designs directly on the buy&sell3D marketplace. No printer, no partners, no logistics — you list, customers buy.",
     bullets: [
       "List and sell designs directly",
       "No hardware required",
       "No collaboration overhead",
     ],
     icon: Store,
-    accent: "text-primary",
-    accentBg: "bg-primary/10",
+    accent: "text-primary-ink",
+    accentBg: "bg-primary-surface",
     canCollaborate: false,
   },
   {
@@ -82,8 +82,8 @@ export const CREATOR_PATHS: CreatorPath[] = [
       "Partners handle printing and shipping",
     ],
     icon: Palette,
-    accent: "text-foreground",
-    accentBg: "bg-secondary",
+    accent: "text-primary-ink",
+    accentBg: "bg-primary-surface",
     canCollaborate: true,
   },
 ];
